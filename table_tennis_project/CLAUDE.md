@@ -13,7 +13,7 @@ Decisioni prese:
   inizio, fine, vincitore del punto, let; per il colpo impatto, giocatore (vicino o
   lontano), lato, tipo, esito;
 - **tipi di colpo**: servizio, top, flip, taglio, blocco, schiacciata, altro. *Altro* ha
-  un sottotipo facoltativo (pallonetto, smorzata, chop block, difesa), così si possono
+  un sottotipo facoltativo (pallonetto, smorzata, chop block, difesa, palleggio), così si possono
   creare classi nuove senza ritaggare;
 - **l'esito si ricava** dall'ultimo colpo dello scambio e dal vincitore del punto, non
   lo stima un modello (ADR-0001). Niente rete o fuori, niente forzato o non forzato;
@@ -73,8 +73,9 @@ Il repo è pubblico. I video amatoriali ritraggono persone reali:
 
 - **YouTube**: singolare, diagonale da un angolo, tavolo intero, almeno 1080p,
   segnapunti visibile nei video continui. 50-60 fps preferiti, 30 fps accettati e
-  segnati, sotto i 30 fps si scarta. Colonne `formato` (continuo, completo-tagliato, highlights) e `audio`
-  (reale, musica, assente).
+  segnati, sotto i 30 fps si scarta. Colonne `formato` (continuo, completo-tagliato, highlights), `audio`
+  (reale, musica, assente) e `livello` (basso, medio, alto; quanti colpi ci sono di
+  ciascun tipo dipende dal livello).
 - **Divisione** (ADR-0004): training, validazione e test per canale; validazione e test
   contengono solo video continui. Il test sono 1-2 canali YouTube tenuti da parte più
   almeno una partita filmata a protocollo, mai aperti durante lo sviluppo. I numeri
@@ -97,7 +98,7 @@ Il repo è pubblico. I video amatoriali ritraggono persone reali:
   riporta col denominatore ("412/451 impatti trovati", non "91%").
 - Impatti: trovati, mancati e falsi entro ±100 ms. Poi giocatore giusto, matrice di
   confusione di lato e di tipo, scambi trovati, vincitore del punto, esito.
-- Tutto separato per giocatore vicino e lontano, e per 30 e 60 fps.
+- Tutto separato per giocatore vicino e lontano, per 30 e 60 fps e per livello.
 - Baseline: per gli impatti il picco di velocità del polso; per il tipo il più frequente
   per posizione nello scambio. Un modello che non la batte non entra.
 - Le incongruenze col regolamento vanno in revisione, non si correggono in silenzio.
@@ -107,7 +108,9 @@ Il repo è pubblico. I video amatoriali ritraggono persone reali:
 
 - Set a 11 con almeno 2 punti di vantaggio; partite al meglio di 3, 5 o 7 set.
 - Ogni scambio assegna un punto, tranne il let.
-- Il servizio cambia ogni 2 punti; dal 10-10 cambia a ogni punto.
+- Il servizio cambia ogni 2 punti; dal 10-10 cambia a ogni punto. Gli amatori a volte
+  sbagliano il turno: chi serve si prende dal primo colpo, il regolamento è il
+  controllo e la differenza si segna (`fuori_turno`), non si corregge.
 - Si cambia campo a ogni set e, nel set decisivo, quando un giocatore arriva a 5.
 - Nel set successivo serve per primo chi ha ricevuto per primo nel set precedente.
 - Un punteggio finale che non è un punteggio legale (11-10, 12-9) indica un errore
@@ -120,3 +123,8 @@ Il repo è pubblico. I video amatoriali ritraggono persone reali:
 - I commenti spiegano perché, non cosa.
 - Il tagger nasce come copia adattata di `volleyball_score_project/strumenti/etichette.html`,
   non come libreria comune: i progetti sono indipendenti.
+- `strumenti/etichette.html`: il tagger, un solo file da aprire in Chrome o Safari.
+  Salva ciò che si osserva (giocatore vicino o lontano, lato, tipo, chi vince il punto);
+  A/B, punteggio, chi serve ed esito li ricava con una copia JavaScript del regolamento,
+  esportata a parte nel JSON sotto `ricavato`. Quando le regole saranno in Python, il
+  riferimento sono loro e quelle della pagina vanno tenute allineate.

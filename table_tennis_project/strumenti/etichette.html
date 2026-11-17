@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etichette tennistavolo</title>
+<!--
+  Pagina per etichettare i colpi di una partita di singolare (issue #22).
+  Si apre in Chrome o Safari, il video si sceglie da disco e non esce dal computer.
+  Il lavoro si salva da solo nel browser, legato al nome e alla dimensione del video;
+  "Esporta JSON" scarica le etichette, da spostare in data/labels/.
+  Nel file si salva ciò che si osserva (giocatore vicino o lontano alla camera). Chi è A
+  e chi è B, chi serve e il punteggio si ricavano dal regolamento: qui servono agli avvisi
+  e all'esportazione, il riferimento saranno le regole in Python.
+  Termini come in CONTEXT.md: lato = dritto/rovescio, giocatore = vicino/lontano.
+-->
+<style>
+  :root { --sfondo: #f5f5f2; --testo: #1d1d1b; --bordo: #d6d5cf; --tenue: #6b6a64;
+          --vicino: #2f6fb3; --lontano: #b5532f; --avviso: #b3261e; --ok: #2e7d32; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 -apple-system, system-ui, sans-serif; background: var(--sfondo); color: var(--testo); }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--bordo); flex-wrap: wrap; }
+  header label, .imp label { color: var(--tenue); }
+  input[type=text], input[type=number], select { padding: 2px 5px; border: 1px solid var(--bordo); border-radius: 4px; background: white; }
+  button { padding: 4px 10px; border: 1px solid var(--bordo); border-radius: 4px; background: white; cursor: pointer; }
+  button.attivo { background: #fff4c2; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; padding: 12px; height: calc(100vh - 50px); }
+  #colonna-video { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+  #schermo { position: relative; }
+  video { display: block; width: 100%; max-height: calc(100vh - 230px); background: black; border-radius: 4px; }
+  #sopra { position: absolute; left: 0; top: 0; pointer-events: none; }
+  #sopra.disegno { pointer-events: auto; cursor: crosshair; }
+  #barra { display: flex; gap: 16px; color: var(--tenue); flex-wrap: wrap; }
+  #eco { font-weight: 600; color: var(--testo); }
+  #pannello { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .scheda { background: white; border: 1px solid var(--bordo); border-radius: 6px; padding: 10px; }
+  .imp { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font-size: 13px; }
+  .imp .riga { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #punteggio { font-size: 22px; font-weight: 600; }
+  .colpo { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 6px; border-radius: 3px; color: white; cursor: pointer; font-size: 12px; }
+  .colpo.scelto { outline: 2px solid #f2c200; outline-offset: 1px; }
+  .vicino { background: var(--vicino); } .lontano { background: var(--lontano); }
+  .t-vicino { color: var(--vicino); font-weight: 600; } .t-lontano { color: var(--lontano); font-weight: 600; }
+  #avvisi { color: var(--avviso); }
+  #elenco { overflow-y: auto; flex: 1; min-height: 120px; }
+  .scambio { border-top: 1px solid var(--bordo); padding: 6px 0; }
+  .scambio .testa { display: flex; justify-content: space-between; cursor: pointer; gap: 8px; }
+  .scambio.corrente { background: #fffbe6; }
+  .scambio button { font-size: 11px; padding: 0 5px; margin-left: 4px; }
+  .problema { color: var(--avviso); font-size: 12px; }
+  .tenue { color: var(--tenue); }
+  kbd { border: 1px solid var(--bordo); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: white; font-size: 12px; }
+  #tasti-stato { padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+  #tasti-stato.attivi { background: #e3f1e4; color: var(--ok); }
+  #tasti-stato.fermi { background: #fbe4e2; color: var(--avviso); }
+  #legenda { font-size: 12px; border-collapse: collapse; width: 100%; }
+  #legenda td { padding: 2px 6px; border-top: 1px solid var(--bordo); vertical-align: top; }
+  #legenda td:first-child { white-space: nowrap; }
+  details summary { cursor: pointer; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <button id="scegli">Scegli video…</button>
+  <input type="file" id="file-video" accept="video/*" hidden>
+  <label>Partita <input type="text" id="partita" size="18"></label>
+  <button id="esporta">Esporta JSON</button>
+  <button id="importa">Importa JSON…</button>
+  <input type="file" id="file-json" accept=".json,application/json" hidden>
+  <label><input type="checkbox" id="pausa" checked> pausa all'impatto</label>
+  <label><input type="checkbox" id="riprendi" checked> riparti dopo il tipo</label>
+  <span id="tasti-stato"></span>
+  <span id="stato" class="tenue"></span>
+</header>
+<main>
+  <div id="colonna-video">
+    <div id="schermo"><video id="video" controls playsinline></video><canvas id="sopra"></canvas></div>
+    <div id="barra"><span id="tempo">0.000 s</span><span id="velocita">velocità 1×</span>
+      <span id="lavoro"></span><span id="eco"></span></div>
+    <details class="scheda" id="guida" open>
+      <summary><b>Tasti</b></summary>
+      <table id="legenda">
+        <tr><td><kbd>J</kbd></td><td><b>impatto</b>: nuovo colpo nell'istante in cui la pallina tocca la racchetta. Il giocatore lo propone la pagina (il primo è chi deve servire, poi si alternano)</td></tr>
+        <tr><td><kbd>D</kbd> <kbd>R</kbd></td><td>lato del colpo scelto: dritto / rovescio</td></tr>
+        <tr><td><kbd>S</kbd> <kbd>T</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>X</kbd> <kbd>A</kbd></td><td>tipo: servizio, top, flip, taglio, blocco, schiacciata, altro (con <kbd>A</kbd> la pagina chiede il sottotipo, facoltativo)</td></tr>
+        <tr><td><kbd>L</kbd></td><td>inverte il giocatore del colpo scelto (blu vicino, arancio lontano)</td></tr>
+        <tr><td><kbd>K</kbd></td><td>sposta l'impatto del colpo scelto al fotogramma attuale (dopo averlo cercato con <kbd>,</kbd> <kbd>.</kbd>)</td></tr>
+        <tr><td><kbd>↓</kbd> <kbd>↑</kbd></td><td><b>fine scambio</b>: punto al giocatore vicino / lontano. <kbd>E</kbd>: let, scambio senza punto. Su uno scambio già chiuso cambiano chi vince</td></tr>
+        <tr><td><kbd>O</kbd></td><td>inizio / fine di un tratto da escludere (replay, rallentatore, grafiche)</td></tr>
+        <tr><td><kbd>⌫</kbd> <kbd>⇧⌫</kbd></td><td>cancella il colpo scelto · cancella tutto il suo scambio</td></tr>
+        <tr><td><kbd>U</kbd></td><td>annulla l'ultima azione, qualunque sia</td></tr>
+        <tr><td><kbd>Spazio</kbd></td><td>play/pausa · <kbd>←</kbd><kbd>→</kbd> ±2 s · <kbd>,</kbd><kbd>.</kbd> un fotogramma · <kbd>-</kbd><kbd>+</kbd> velocità</td></tr>
+        <tr><td colspan="2" class="tenue"><b>Conta dove sei nel video</b>: <kbd>J</kbd> e i tasti di fine scambio agiscono sullo scambio in cui si trova il video, anche se torni indietro a uno già fatto. Gli scambi si tengono in ordine di tempo, in qualunque ordine li etichetti. Il colpo scelto è l'ultimo segnato; un clic su un colpo nell'elenco sceglie quello e porta il video lì.</td></tr>
+      </table>
+    </details>
+  </div>
+  <div id="pannello">
+    <details class="scheda" id="impostazione" open>
+      <summary><b>Impostazione del video</b> <span id="imp-stato" class="tenue"></span></summary>
+      <div class="imp">
+        <label>fps</label><span><input type="number" id="fps" min="1" max="240" style="width:60px"> <span id="fps-stima" class="tenue"></span></span>
+        <label>Formato</label><select id="formato"><option value="continuo">continuo</option><option value="completo-tagliato">completo-tagliato</option><option value="highlights">highlights</option></select>
+        <label>Al meglio di</label><select id="meglio"><option>3</option><option selected>5</option><option>7</option></select>
+        <label>Giocatore A</label><span><input type="text" id="maglia-a" size="12" placeholder="maglia"> <select id="mano-a"><option value="destro">destro</option><option value="mancino">mancino</option></select></span>
+        <label>Giocatore B</label><span><input type="text" id="maglia-b" size="12" placeholder="maglia"> <select id="mano-b"><option value="destro">destro</option><option value="mancino">mancino</option></select></span>
+        <label>Primo servizio</label><select id="primo"><option value="">?</option><option value="A">A</option><option value="B">B</option></select>
+        <div class="riga tenue">A è chi gioca vicino alla camera nel primo set. Le maglie servono solo a riconoscerli, niente nomi.</div>
+        <div class="riga"><button id="btn-angoli">Angoli del tavolo</button><span id="angoli-stato" class="tenue"></span></div>
+        <div class="riga"><button id="btn-segnapunti">Riquadro segnapunti</button><span id="sp-stato" class="tenue"></span>
+          <select id="sp-sinistra" title="a chi corrisponde la metà sinistra del segnapunti"><option value="">metà sinistra = ?</option><option value="A">metà sinistra = A</option><option value="B">metà sinistra = B</option></select></div>
+        <label>Finestra</label><span><input type="number" id="fin-prima" step="0.1" style="width:52px"> s prima, <input type="number" id="fin-dopo" step="0.1" style="width:52px"> s dopo l'impatto</span>
+      </div>
+    </details>
+    <div class="scheda">
+      <div class="tenue" id="set-info">Imposta il video, poi <kbd>J</kbd> al primo impatto.</div>
+      <div id="punteggio">–</div>
+      <div class="tenue" id="prossimo"></div>
+    </div>
+    <div class="scheda" id="qui"><span class="tenue">Nessuno scambio qui.</span></div>
+    <div class="scheda" id="avvisi"></div>
+    <div class="scheda" id="elenco"></div>
+  </div>
+</main>
+<script>
+"use strict";
+
+const VICINO = "vicino", LONTANO = "lontano";
+const TIPI = { S: "servizio", T: "top", F: "flip", G: "taglio", B: "blocco", X: "schiacciata", A: "altro" };
+const SOTTOTIPI = ["pallonetto", "smorzata", "chop block", "difesa", "palleggio"];
+const altroGiocatore = g => (g === VICINO ? LONTANO : VICINO);
+const altroAB = g => (g === "A" ? "B" : "A");
+const $ = id => document.getElementById(id);
+const video = $("video");
+
+// --- Stato --------------------------------------------------------------------------
+// scambi: [{id, t0, colpi: [{id, t, giocatore, lato, tipo, sottotipo, finestra, fonte}], esito, t_fine}]
+// esito: null finché lo scambio è aperto, poi "vicino" / "lontano" (chi vince il punto) o "let".
+// Gli scambi stanno sempre in ordine di tempo, qualunque sia l'ordine in cui si etichettano:
+// punteggio e servizio si ricavano da quell'ordine.
+function statoVuoto(nome) {
+  return { versione: 2, partita: nome, imp: { fps: null, formato: "continuo", meglio: 5,
+    maglia: { A: "", B: "" }, mano: { A: "destro", B: "destro" }, primo: "",
+    angoli: [], segnapunti: null, spSinistra: "", finestra: { prima: 0.5, dopo: 0.3 } },
+    scambi: [], esclusi: [], tempo_lavoro_s: 0, prossimoId: 1 };
+}
+let stato = statoVuoto("");
+let storia = [];
+let chiave = null;
+let scelto = null;          // id del colpo su cui agiscono D R tipo L K ⌫
+let pausaDaImpatto = false; // il video si è fermato per J: riparte quando il colpo è completo
+let ultimaAzione = 0;
+
+const nuovoId = () => stato.prossimoId++;
+const inizio = s => (s.colpi.length ? s.colpi[0].t : s.t0);
+
+function ordina() {
+  for (const s of stato.scambi) s.colpi.sort((x, y) => x.t - y.t);
+  stato.scambi.sort((x, y) => inizio(x) - inizio(y));
+}
+
+// Un lavoro salvato con la versione 1 non ha id né t0: li si aggiunge e lo si riordina.
+function normalizza(st) {
+  st.prossimoId = st.prossimoId || 1;
+  for (const s of st.scambi) {
+    if (!s.id) s.id = st.prossimoId++;
+    for (const c of s.colpi) if (!c.id) c.id = st.prossimoId++;
+    if (s.t0 === undefined) s.t0 = s.colpi.length ? s.colpi[0].t : (s.t_fine ?? 0);
+  }
+  st.versione = 2;
+  return st;
+}
+
+function salva() {
+  if (!chiave) return;
+  try { localStorage.setItem(chiave, JSON.stringify(stato)); $("stato").textContent = "salvato"; }
+  catch (e) { $("stato").textContent = "salvataggio non riuscito: esporta il JSON"; }
+}
+
+// Tempo di lavoro: somma degli intervalli tra un'azione e la successiva, ignorando le
+// pause oltre i due minuti. Serve a misurare quanto costa etichettare una partita.
+function contaLavoro() {
+  const ora = Date.now();
+  if (ultimaAzione && ora - ultimaAzione < 120000) stato.tempo_lavoro_s += (ora - ultimaAzione) / 1000;
+  ultimaAzione = ora;
+}
+
+function modifica(azione) {
+  storia.push(JSON.stringify({ stato, scelto }));
+  if (storia.length > 300) storia.shift();
+  azione();
+  ordina();
+  contaLavoro();
+  salva();
+  disegna();
+}
+
+function annulla() {
+  if (!storia.length) return false;
+  const lavoro = stato.tempo_lavoro_s;
+  ({ stato, scelto } = JSON.parse(storia.pop()));
+  stato.tempo_lavoro_s = lavoro;
+  salva();
+  caricaImpostazione();
+  disegna();
+  return true;
+}
+
+function trovaColpo(id) {
+  for (const s of stato.scambi) { const c = s.colpi.find(x => x.id === id); if (c) return { s, c }; }
+  return null;
+}
+const colpoScelto = () => (scelto ? (trovaColpo(scelto) || {}).c || null : null);
+
+// Lo scambio in cui si trova il video all'istante t: l'ultimo cominciato entro t (con
+// 50 ms di tolleranza, per un J premuto un attimo prima del primo colpo segnato).
+function scambioAl(t) {
+  let trovato = null;
+  for (const s of stato.scambi) if (inizio(s) <= t + 0.05) trovato = s;
+  return trovato;
+}
+
+// --- Regolamento --------------------------------------------------------------------
+// Set a 11 con 2 di vantaggio. Servizio ogni 2 punti, a ogni punto dal 10-10; nel set
+// successivo serve per primo chi ha ricevuto per primo. Cambio di campo a ogni set e,
+// nel set decisivo, quando un giocatore arriva a 5. A è vicino alla camera nel 1° set.
+// Negli highlights mancano punti: punteggio e servizio non si ricavano.
+const highlights = () => stato.imp.formato === "highlights";
+
+function contesto(set, a, b, cambio5) {
+  const primoDelSet = set % 2 === 1 ? stato.imp.primo : altroAB(stato.imp.primo);
+  const giocati = a + b;
+  const turno = a >= 10 && b >= 10 ? giocati - 10 : Math.floor(giocati / 2);
+  const battitore = stato.imp.primo && !highlights() ? (turno % 2 === 0 ? primoDelSet : altroAB(primoDelSet)) : null;
+  let vicino = set % 2 === 1 ? "A" : "B";
+  if (cambio5) vicino = altroAB(vicino);
+  return { battitore, vicino };
+}
+const giocatoreDi = (ab, vicinoAB) => (ab === vicinoAB ? VICINO : LONTANO);
+const abDi = (giocatore, vicinoAB) => (giocatore === VICINO ? vicinoAB : altroAB(vicinoAB));
+
+// Ripercorre gli scambi in ordine di tempo e restituisce, per ognuno, set, punteggio
+// prima dello scambio, chi serve, chi è vicino e chi vince; più lo stato dopo l'ultimo.
+function ripercorri() {
+  const meglio = +stato.imp.meglio, perVincere = Math.ceil(meglio / 2);
+  let set = 1, a = 0, b = 0, setA = 0, setB = 0, cambio5 = false, finita = false;
+  const per = [], setFiniti = [];
+  for (const s of stato.scambi) {
+    const ctx = contesto(set, a, b, cambio5);
+    const info = { set, a, b, setA, setB, ...ctx, finita, vincitore: null };
+    per.push(info);
+    if (s.esito !== VICINO && s.esito !== LONTANO) continue;
+    info.vincitore = abDi(s.esito, ctx.vicino);
+    if (info.vincitore === "A") a++; else b++;
+    if (set === meglio && !cambio5 && (a === 5 || b === 5)) cambio5 = true;
+    if (Math.max(a, b) >= 11 && Math.abs(a - b) >= 2) {
+      setFiniti.push(`${a}-${b}`);
+      if (a > b) setA++; else setB++;
+      set++; a = 0; b = 0; cambio5 = false;
+      if (setA === perVincere || setB === perVincere) finita = true;
+    }
+  }
+  return { per, ora: { set, a, b, setA, setB, ...contesto(set, a, b, cambio5), finita }, setFiniti };
+}
+
+// Esito di ogni colpo: in gioco, tranne l'ultimo di uno scambio con un punto, che è un
+// vincente se il suo giocatore vince il punto, altrimenti un errore (ADR-0001).
+function esitoColpo(s, i) {
+  if (s.esito !== VICINO && s.esito !== LONTANO) return s.esito === "let" ? "let" : "";
+  if (i < s.colpi.length - 1) return "in gioco";
+  return s.colpi[i].giocatore === s.esito ? "vincente" : "errore";
+}
+
+function problemiScambio(s, info, successivo, qui) {
+  const p = [];
+  const c = s.colpi;
+  if (c.length && c[0].tipo && c[0].tipo !== "S") p.push("non comincia con un servizio");
+  c.forEach((x, i) => { if (i > 0 && x.tipo === "S") p.push(`colpo ${i + 1}: servizio non all'inizio`); });
+  if (c.length && info.battitore && c[0].giocatore !== giocatoreDi(info.battitore, info.vicino))
+    p.push("serve chi non dovrebbe: manca o avanza un punto prima, il primo servizio è sbagliato, o i giocatori hanno sbagliato il turno (allora va lasciato così)");
+  c.forEach((x, i) => { if (i > 0 && x.giocatore === c[i - 1].giocatore) p.push(`colpi ${i} e ${i + 1} dello stesso giocatore`); });
+  if (s.esito !== null || !qui)
+    c.forEach((x, i) => { if (!x.lato || !x.tipo) p.push(`colpo ${i + 1} senza ${!x.lato ? "lato" : "tipo"}`); });
+  if (s.esito === null && !qui) p.push("scambio non chiuso");
+  if (s.esito && s.esito !== "let" && !c.length) p.push("punto senza colpi");
+  if (s.t_fine !== null && c.some(x => x.t > s.t_fine)) p.push("un colpo dopo la fine dello scambio");
+  if (successivo && s.t_fine !== null && s.t_fine > inizio(successivo)) p.push("finisce dopo l'inizio dello scambio successivo");
+  if (info.finita) p.push("la partita era già finita");
+  return p;
+}
+
+// --- Azioni -------------------------------------------------------------------------
+const istante = () => Math.round(video.currentTime * 1000) / 1000;
+
+function impostazioneCompleta() {
+  const manca = [];
+  if (!stato.imp.fps) manca.push("fps");
+  if (!stato.imp.primo && !highlights()) manca.push("primo servizio");
+  return manca;
+}
+
+// J: il colpo va nello scambio in cui si trova il video, se è aperto o se l'istante cade
+// prima della sua fine (un colpo dimenticato). Altrimenti comincia uno scambio nuovo,
+// che si mette al suo posto nel tempo.
+function impatto() {
+  const manca = impostazioneCompleta();
+  if (manca.length) { eco(`manca nell'impostazione: ${manca.join(", ")}`); return; }
+  const t = istante();
+  const fermo = $("pausa").checked && !video.paused;
+  let nuovo = false;
+  modifica(() => {
+    let s = scambioAl(t);
+    if (!s || (s.esito !== null && t > s.t_fine)) {
+      s = { id: nuovoId(), t0: t, colpi: [], esito: null, t_fine: null };
+      stato.scambi.push(s);
+      nuovo = true;
+    }
+    const prima = s.colpi.filter(x => x.t < t);
+    let giocatore;
+    if (prima.length) giocatore = altroGiocatore(prima[prima.length - 1].giocatore);
+    else {
+      ordina();
+      const info = ripercorri().per[stato.scambi.indexOf(s)];
+      giocatore = info.battitore ? giocatoreDi(info.battitore, info.vicino) : VICINO;
+    }
+    const colpo = { id: nuovoId(), t, giocatore, lato: null, tipo: prima.length ? null : "S",
+                    sottotipo: null, finestra: null, fonte: "manuale" };
+    s.colpi.push(colpo);
+    scelto = colpo.id;
+  });
+  if (fermo) { video.pause(); pausaDaImpatto = true; }
+  const c = colpoScelto();
+  eco(`${nuovo ? "nuovo scambio, " : ""}impatto ${c.giocatore}${c.tipo ? ", servizio" : ""}: ora D/R${c.tipo ? "" : " e tipo"}`);
+}
+
+function riparteSeCompleto() {
+  const c = colpoScelto();
+  if (pausaDaImpatto && $("riprendi").checked && c && c.lato && c.tipo) { pausaDaImpatto = false; video.play(); }
+}
+
+function impostaLato(lato) {
+  const c = colpoScelto();
+  if (!c) return;
+  modifica(() => { c.lato = lato; c.fonte = "manuale"; });
+  eco(lato + (c.tipo ? "" : ": manca il tipo"));
+  riparteSeCompleto();
+}
+
+function impostaTipo(lettera) {
+  const c = colpoScelto();
+  if (!c) return;
+  let sottotipo = null;
+  if (lettera === "A") {
+    const r = prompt(`Sottotipo, facoltativo:\n${SOTTOTIPI.map((x, i) => `${i + 1} ${x}`).join("\n")}\n(vuoto: nessuno)`, "");
+    liberaTasti();
+    if (r === null) return;
+    sottotipo = SOTTOTIPI[parseInt(r, 10) - 1] || null;
+  }
+  modifica(() => { c.tipo = lettera; c.sottotipo = sottotipo; c.fonte = "manuale"; });
+  eco(TIPI[lettera] + (sottotipo ? ` (${sottotipo})` : "") + (c.lato ? "" : ": manca D/R"));
+  riparteSeCompleto();
+}
+
+function invertiGiocatore() {
+  const c = colpoScelto();
+  if (c) modifica(() => { c.giocatore = altroGiocatore(c.giocatore); });
+  return c && c.giocatore;
+}
+
+function spostaImpatto() {
+  const c = colpoScelto();
+  if (!c) return false;
+  modifica(() => { c.t = istante(); });
+  return true;
+}
+
+// Dopo una cancellazione si sceglie il colpo precedente nel tempo, così ⌫ ripetuto
+// cancella all'indietro.
+function scegliPrimaDi(t) {
+  scelto = null;
+  for (const s of stato.scambi) for (const c of s.colpi) if (c.t <= t) scelto = c.id;
+}
+
+function cancellaColpo() {
+  const trovato = scelto && trovaColpo(scelto);
+  if (!trovato) return false;
+  const { s, c } = trovato;
+  modifica(() => {
+    s.colpi.splice(s.colpi.indexOf(c), 1);
+    if (!s.colpi.length && s.esito === null) stato.scambi.splice(stato.scambi.indexOf(s), 1);
+    scegliPrimaDi(c.t);
+  });
+  return true;
+}
+
+function eliminaScambio(s) {
+  if (!s) return false;
+  modifica(() => {
+    stato.scambi.splice(stato.scambi.findIndex(x => x.id === s.id), 1);
+    scegliPrimaDi(inizio(s));
+  });
+  return true;
+}
+
+// ⌫ cancella il colpo scelto; ⇧⌫ tutto il suo scambio (o, senza colpo scelto, quello
+// in cui si trova il video), dopo conferma.
+function cancella(tuttoLoScambio) {
+  if (!tuttoLoScambio) { if (cancellaColpo()) eco("colpo cancellato"); return; }
+  const trovato = scelto && trovaColpo(scelto);
+  const s = trovato ? trovato.s : scambioAl(video.currentTime);
+  if (!s) return;
+  const ok = confirm(`Eliminare tutto lo scambio (${s.colpi.length} colpi)?`);
+  liberaTasti();
+  if (ok && eliminaScambio(s)) eco("scambio eliminato");
+}
+
+function riapriScambio(id) {
+  modifica(() => { const s = stato.scambi.find(x => x.id === id); if (s) { s.esito = null; s.t_fine = null; } });
+}
+
+// ↓ ↑ E: chiudono lo scambio in cui si trova il video; se è già chiuso ne cambiano
+// l'esito. Un let senza scambio (rete al servizio non segnato) ne crea uno.
+function fineScambio(esito) {
+  const t = istante();
+  let s = scambioAl(t);
+  if (!s && esito !== "let") { eco("nessuno scambio qui: J al primo impatto"); return; }
+  if ($("pausa").checked) video.pause();
+  pausaDaImpatto = false;
+  const cambio = s && s.esito !== null;
+  modifica(() => {
+    if (!s) { s = { id: nuovoId(), t0: t, colpi: [], esito: null, t_fine: null }; stato.scambi.push(s); }
+    const ultimo = s.colpi.length ? s.colpi[s.colpi.length - 1].t : s.t0;
+    s.esito = esito;
+    // Correggere chi vince non sposta la fine; la allunga solo se si preme più avanti.
+    if (!cambio || t > s.t_fine) s.t_fine = Math.max(t, ultimo);
+  });
+  const testo = esito === "let" ? "let" : `punto al giocatore ${esito}`;
+  eco(cambio ? `scambio già chiuso, corretto: ${testo}` : testo);
+}
+
+function escludi() {
+  const t = istante();
+  const ultimo = stato.esclusi[stato.esclusi.length - 1];
+  if (ultimo && ultimo.t1 === null) {
+    if (t <= ultimo.t0) { eco("la fine del tratto escluso va dopo l'inizio"); return; }
+    modifica(() => { ultimo.t1 = t; });
+    eco("fine del tratto escluso");
+  } else {
+    modifica(() => { stato.esclusi.push({ t0: t, t1: null }); });
+    eco("inizio del tratto escluso: O di nuovo per chiuderlo");
+  }
+}
+
+// --- Disegno ------------------------------------------------------------------------
+function disegna() {
+  const { per, ora, setFiniti } = ripercorri();
+  const nome = ab => `${ab}${stato.imp.maglia[ab] ? ` (${stato.imp.maglia[ab]})` : ""}`;
+  aggiornaStatoImpostazione();
+  if (highlights()) {
+    $("set-info").textContent = `Highlights · ${stato.scambi.length} scambi`;
+    $("punteggio").textContent = "–";
+    $("prossimo").textContent = "Mancano punti: punteggio e servizio non si ricavano. Il primo colpo è proposto vicino, L lo inverte.";
+  } else {
+    $("set-info").innerHTML = ora.finita ? "Partita finita"
+      : `Set ${ora.set} · set vinti A ${ora.setA} – ${ora.setB} B` + (setFiniti.length ? ` · ${setFiniti.join(", ")}` : "");
+    $("punteggio").textContent = `A ${ora.a} – ${ora.b} B`;
+    $("prossimo").innerHTML = ora.battitore
+      ? `dopo l'ultimo scambio · vicino alla camera: <span class="t-vicino">${nome(ora.vicino)}</span> · serve: <span class="t-${giocatoreDi(ora.battitore, ora.vicino)}">${nome(ora.battitore)}</span>`
+      : "Indica il primo servizio nell'impostazione.";
+  }
+
+  const qui = scambioAl(video.currentTime);
+  const problemi = new Map();
+  stato.scambi.forEach((sc, i) => {
+    const p = problemiScambio(sc, per[i], stato.scambi[i + 1], sc === qui);
+    if (p.length) problemi.set(sc.id, p);
+  });
+  const esclusoAperto = stato.esclusi.length && stato.esclusi[stato.esclusi.length - 1].t1 === null;
+  $("avvisi").innerHTML = (problemi.size ? `${problemi.size} scambi con avvisi (in rosso nell'elenco)` : '<span style="color:var(--ok)">Nessun avviso</span>')
+    + (esclusoAperto ? '<div>Tratto escluso aperto: <kbd>O</kbd> per chiuderlo</div>' : "");
+
+  const elenco = $("elenco");
+  elenco.innerHTML = "";
+  for (let i = stato.scambi.length - 1; i >= 0; i--) {
+    const sc = stato.scambi[i], info = per[i];
+    const div = document.createElement("div");
+    div.className = "scambio" + (sc === qui ? " corrente" : "");
+    const esito = sc.esito === null ? "aperto" : sc.esito === "let" ? "let"
+      : highlights() ? `punto al ${sc.esito}` : `punto a ${info.vincitore} (${sc.esito})`;
+    const titolo = highlights() ? `Scambio ${i + 1}` : `Set ${info.set} · ${info.a}-${info.b}`;
+    div.innerHTML = `<div class="testa"><b>${titolo}</b><span class="tenue">${highlights() ? "" : `serve ${info.battitore || "?"} · `}${esito}`
+      + (sc.esito !== null ? `<button data-riapri="${sc.id}">riapri</button>` : "")
+      + `<button data-elimina="${sc.id}">elimina</button></span></div>`;
+    const riga = document.createElement("div");
+    riga.innerHTML = sc.colpi.map((c, j) => chip(sc, j, c)).join("") || '<span class="tenue">nessun colpo</span>';
+    div.append(riga);
+    for (const p of problemi.get(sc.id) || []) {
+      const d = document.createElement("div"); d.className = "problema"; d.textContent = p; div.append(d);
+    }
+    div.querySelector(".testa").onclick = e => {
+      if (e.target.dataset.riapri) { riapriScambio(+e.target.dataset.riapri); eco("scambio riaperto"); return; }
+      if (e.target.dataset.elimina) {
+        if (confirm(`Eliminare lo scambio ${highlights() ? i + 1 : `${info.a}-${info.b} del set ${info.set}`} con tutti i suoi colpi?`)) { eliminaScambio(sc); eco("scambio eliminato"); }
+        return;
+      }
+      video.pause();
+      video.currentTime = Math.max(0, inizio(sc) - 1);
+    };
+    elenco.append(div);
+  }
+  if (stato.esclusi.length) {
+    const d = document.createElement("div");
+    d.className = "scambio tenue";
+    d.textContent = "Tratti esclusi: " + stato.esclusi.map(e => `${e.t0.toFixed(1)}–${e.t1 === null ? "…" : e.t1.toFixed(1)} s`).join(", ");
+    elenco.append(d);
+  }
+  $("lavoro").textContent = `lavoro ${Math.round(stato.tempo_lavoro_s / 60)} min`;
+  disegnaQui();
+  disegnaSopra();
+}
+
+// Il riquadro dello scambio in cui si trova il video: si aggiorna anche mentre scorre.
+function disegnaQui() {
+  const s = scambioAl(video.currentTime);
+  const stato_ = !s ? null : s.esito === null ? "aperto" : s.esito === "let" ? "let" : `chiuso, punto al ${s.esito}`;
+  $("qui").innerHTML = s
+    ? `<div class="tenue">Scambio qui: ${stato_}</div>` + (s.colpi.map((c, j) => chip(s, j, c)).join("") || '<span class="tenue">nessun colpo</span>')
+    : '<span class="tenue">Nessuno scambio qui: J al primo impatto ne comincia uno.</span>';
+}
+
+function chip(sc, j, c) {
+  const nomeTipo = c.tipo ? TIPI[c.tipo] + (c.sottotipo ? ` ${c.sottotipo}` : "") : "?";
+  const lato = c.lato ? c.lato[0].toUpperCase() : "?";
+  const esito = esitoColpo(sc, j);
+  const segno = esito === "errore" ? " ✗" : esito === "vincente" ? " ★" : "";
+  const sel = scelto === c.id ? " scelto" : "";
+  return `<span class="colpo ${c.giocatore}${sel}" data-id="${c.id}" title="${c.t.toFixed(3)} s · ${c.giocatore}${esito ? " · " + esito : ""}">${lato} ${nomeTipo}${segno}</span>`;
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest(".colpo");
+  if (!el) return;
+  scelto = +el.dataset.id;
+  const c = colpoScelto();
+  if (!c) return;
+  video.pause();
+  video.currentTime = c.t;
+  disegna();
+});
+
+// --- Tavolo e segnapunti sopra il video ----------------------------------------------
+// Coordinate salvate in frazioni del fotogramma (0-1), indipendenti dalla dimensione a
+// schermo. Il video sta dentro l'elemento con le bande nere: si toglie quel margine.
+const tela = $("sopra"), pennello = tela.getContext("2d");
+let modoDisegno = null, trascina = null;
+
+function areaVideo() {
+  const w = video.clientWidth, h = video.clientHeight;
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const k = Math.min(w / vw, h / vh);
+  return { x: (w - vw * k) / 2, y: (h - vh * k) / 2, w: vw * k, h: vh * k };
+}
+
+function disegnaSopra() {
+  tela.width = video.clientWidth; tela.height = video.clientHeight;
+  const a = areaVideo();
+  const px = p => [a.x + p[0] * a.w, a.y + p[1] * a.h];
+  pennello.clearRect(0, 0, tela.width, tela.height);
+  pennello.lineWidth = 2;
+  const ang = stato.imp.angoli;
+  if (ang.length) {
+    pennello.strokeStyle = "#f2c200"; pennello.fillStyle = "#f2c200";
+    pennello.beginPath();
+    ang.forEach((p, i) => { const [x, y] = px(p); i ? pennello.lineTo(x, y) : pennello.moveTo(x, y); });
+    if (ang.length === 4) pennello.closePath();
+    pennello.stroke();
+    ang.forEach(p => { const [x, y] = px(p); pennello.fillRect(x - 3, y - 3, 6, 6); });
+  }
+  const r = trascina || stato.imp.segnapunti;
+  if (r) {
+    const [x0, y0] = px([r.x0, r.y0]), [x1, y1] = px([r.x1, r.y1]);
+    pennello.strokeStyle = "#3fd16b";
+    pennello.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+  }
+}
+
+function puntoDa(e) {
+  const a = areaVideo(), b = tela.getBoundingClientRect();
+  const x = (e.clientX - b.left - a.x) / a.w, y = (e.clientY - b.top - a.y) / a.h;
+  return [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))];
+}
+
+function entraDisegno(modo) {
+  if (!video.src) return;
+  modoDisegno = modoDisegno === modo ? null : modo;
+  video.pause();
+  tela.classList.toggle("disegno", !!modoDisegno);
+  $("btn-angoli").classList.toggle("attivo", modoDisegno === "angoli");
+  $("btn-segnapunti").classList.toggle("attivo", modoDisegno === "segnapunti");
+  if (modoDisegno === "angoli") modifica(() => { stato.imp.angoli = []; });
+  eco(modoDisegno === "angoli" ? "clicca i 4 angoli del tavolo" : modoDisegno === "segnapunti" ? "trascina un rettangolo intorno alle cifre" : "");
+}
+
+tela.addEventListener("mousedown", e => {
+  if (modoDisegno === "angoli") {
+    const p = puntoDa(e);
+    modifica(() => { stato.imp.angoli.push(p); });
+    if (stato.imp.angoli.length === 4) entraDisegno("angoli");
+  } else if (modoDisegno === "segnapunti") {
+    const [x, y] = puntoDa(e);
+    trascina = { x0: x, y0: y, x1: x, y1: y };
+  }
+});
+tela.addEventListener("mousemove", e => {
+  if (!trascina) return;
+  [trascina.x1, trascina.y1] = puntoDa(e);
+  disegnaSopra();
+});
+window.addEventListener("mouseup", () => {
+  if (!trascina) return;
+  const r = { x0: Math.min(trascina.x0, trascina.x1), y0: Math.min(trascina.y0, trascina.y1),
+              x1: Math.max(trascina.x0, trascina.x1), y1: Math.max(trascina.y0, trascina.y1) };
+  trascina = null;
+  if (r.x1 - r.x0 > 0.005 && r.y1 - r.y0 > 0.005) modifica(() => { stato.imp.segnapunti = r; });
+  entraDisegno("segnapunti");
+});
+new ResizeObserver(disegnaSopra).observe(video);
+
+// --- Impostazione -------------------------------------------------------------------
+function caricaImpostazione() {
+  const i = stato.imp;
+  $("partita").value = stato.partita;
+  $("fps").value = i.fps ?? "";
+  $("formato").value = i.formato;
+  $("meglio").value = String(i.meglio);
+  $("maglia-a").value = i.maglia.A; $("maglia-b").value = i.maglia.B;
+  $("mano-a").value = i.mano.A; $("mano-b").value = i.mano.B;
+  $("primo").value = i.primo;
+  $("sp-sinistra").value = i.spSinistra;
+  $("fin-prima").value = i.finestra.prima; $("fin-dopo").value = i.finestra.dopo;
+  aggiornaStatoImpostazione();
+}
+
+function aggiornaStatoImpostazione() {
+  const i = stato.imp;
+  $("angoli-stato").textContent = i.angoli.length === 4 ? "segnati" : `${i.angoli.length}/4`;
+  $("sp-stato").textContent = i.segnapunti ? "segnato" : "non visibile o non segnato";
+  const manca = impostazioneCompleta();
+  if (i.angoli.length !== 4) manca.push("angoli");
+  $("imp-stato").textContent = manca.length ? `· manca: ${manca.join(", ")}` : "· completa";
+}
+
+const CAMPI = {
+  fps: v => { stato.imp.fps = v ? +v : null; }, formato: v => { stato.imp.formato = v; },
+  meglio: v => { stato.imp.meglio = +v; }, "maglia-a": v => { stato.imp.maglia.A = v.trim(); },
+  "maglia-b": v => { stato.imp.maglia.B = v.trim(); }, "mano-a": v => { stato.imp.mano.A = v; },
+  "mano-b": v => { stato.imp.mano.B = v; }, primo: v => { stato.imp.primo = v; },
+  "sp-sinistra": v => { stato.imp.spSinistra = v; },
+  "fin-prima": v => { stato.imp.finestra.prima = +v; }, "fin-dopo": v => { stato.imp.finestra.dopo = +v; },
+};
+for (const [id, imposta] of Object.entries(CAMPI))
+  $(id).addEventListener("change", () => { modifica(() => imposta($(id).value)); aggiornaStatoImpostazione(); liberaTasti(); });
+$("partita").onchange = () => { stato.partita = $("partita").value.trim(); salva(); };
+$("btn-angoli").onclick = () => { entraDisegno("angoli"); aggiornaStatoImpostazione(); liberaTasti(); };
+$("btn-segnapunti").onclick = () => { entraDisegno("segnapunti"); liberaTasti(); };
+
+// Il browser non dice gli fps del file: li si stima dai fotogrammi mostrati durante la
+// riproduzione e li si propone solo se il campo è vuoto.
+const intervalli = [];
+let ultimoMedia = null;
+function misuraFps(_, meta) {
+  if (ultimoMedia !== null && !video.paused && video.playbackRate === 1) {
+    const d = meta.mediaTime - ultimoMedia;
+    if (d > 0 && d < 0.1) intervalli.push(d);
+  }
+  ultimoMedia = meta.mediaTime;
+  if (intervalli.length < 60) { video.requestVideoFrameCallback(misuraFps); return; }
+  const mediano = [...intervalli].sort((x, y) => x - y)[30];
+  const stima = Math.round(1 / mediano);
+  $("fps-stima").textContent = `stimati ${stima}`;
+  if (!stato.imp.fps) { modifica(() => { stato.imp.fps = stima; }); caricaImpostazione(); }
+}
+
+// --- Esportazione -------------------------------------------------------------------
+// Il JSON contiene le osservazioni (stato) e, a parte, ciò che la pagina ne ricava col
+// regolamento: set, punteggio, chi serve, A/B ed esito di ogni colpo. Chi serve è chi
+// gioca il primo colpo: in partita capita che i giocatori sbaglino il turno, e il
+// regolamento resta il controllo (battitore_regola, fuori_turno).
+function esporta() {
+  const aperti = stato.scambi.filter(s => s.esito === null).length;
+  if (aperti) { alert(`${aperti} scambi non chiusi (avviso in rosso nell'elenco): chiudili con ↓ ↑ o E, o eliminali, prima di esportare.`); return; }
+  const { per, setFiniti } = ripercorri();
+  const ricavato = stato.scambi.map((s, i) => {
+    const regola = per[i].battitore;
+    const battitore = s.colpi.length ? abDi(s.colpi[0].giocatore, per[i].vicino) : regola;
+    return {
+      set: per[i].set, punteggio_prima: `${per[i].a}-${per[i].b}`, battitore, battitore_regola: regola,
+      fuori_turno: battitore !== regola, vicino: per[i].vicino, vincitore: per[i].vincitore,
+      colpi: s.colpi.map((c, j) => ({ giocatore: abDi(c.giocatore, per[i].vicino), esito: esitoColpo(s, j) })),
+    };
+  });
+  const dati = { ...stato, video: { nome: chiave && chiave.split("|")[1], durata_s: video.duration || null },
+    ricavato: highlights() ? null : { set_finiti: setFiniti, scambi: ricavato } };
+  const blob = new Blob([JSON.stringify(dati, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${stato.partita || "partita"}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importa(testo) {
+  const dati = JSON.parse(testo);
+  const nuovo = statoVuoto(dati.partita || "");
+  for (const k of Object.keys(nuovo)) if (k in dati) nuovo[k] = dati[k];
+  modifica(() => { stato = normalizza(nuovo); scelto = null; });
+  caricaImpostazione();
+}
+
+// --- Eventi -------------------------------------------------------------------------
+$("scegli").onclick = () => $("file-video").click();
+$("file-video").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  video.src = URL.createObjectURL(f);
+  chiave = `etichette-tt|${f.name}|${f.size}`;
+  storia = []; scelto = null; ultimaAzione = 0;
+  let salvato = null;
+  try { salvato = localStorage.getItem(chiave); } catch (err) { $("stato").textContent = "salvataggio nel browser non disponibile: esporta spesso il JSON"; }
+  stato = salvato && confirm("C'è un lavoro salvato per questo video. Riprenderlo?") ? normalizza(JSON.parse(salvato)) : statoVuoto(f.name.replace(/\.[^.]+$/, ""));
+  ordina();
+  intervalli.length = 0; ultimoMedia = null;
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(misuraFps);
+  caricaImpostazione();
+  disegna();
+};
+$("esporta").onclick = esporta;
+$("importa").onclick = () => $("file-json").click();
+$("file-json").onchange = e => {
+  const f = e.target.files[0];
+  if (f) f.text().then(t => { if (!stato.scambi.length || confirm("Sostituire le etichette attuali?")) importa(t); });
+  e.target.value = "";
+};
+video.addEventListener("loadedmetadata", disegnaSopra);
+
+const VELOCITA = [0.25, 0.5, 1, 1.5, 2];
+function cambiaVelocita(passo) {
+  const i = Math.min(VELOCITA.length - 1, Math.max(0, VELOCITA.indexOf(video.playbackRate) + passo));
+  video.playbackRate = VELOCITA[i] ?? 1;
+  $("velocita").textContent = `velocità ${video.playbackRate}×`;
+}
+// Il riquadro "scambio qui" segue il video: si ridisegna solo quando cambia scambio.
+let ultimoQui;
+function seguiVideo() {
+  $("tempo").textContent = `${video.currentTime.toFixed(3)} s`;
+  const s = scambioAl(video.currentTime), id = s ? s.id : null;
+  if (id !== ultimoQui) { ultimoQui = id; disegna(); }
+}
+video.ontimeupdate = seguiVideo;
+video.addEventListener("seeked", seguiVideo);
+
+// Dopo un clic sui controlli del video Chrome tiene il fuoco lì e non passa più i tasti
+// alla pagina: lo si toglie appena arriva.
+const togliFuocoVideo = () => setTimeout(() => { if (document.activeElement === video) video.blur(); }, 0);
+for (const ev of ["focus", "mouseup", "seeked", "play", "pause"]) video.addEventListener(ev, togliFuocoVideo);
+
+function inUnCampo(el) {
+  return el && (el.tagName === "SELECT" || el.tagName === "TEXTAREA" ||
+    (el.tagName === "INPUT" && !["checkbox", "file", "button", "range"].includes(el.type)));
+}
+function aggiornaTasti() {
+  const fermi = inUnCampo(document.activeElement);
+  $("tasti-stato").className = fermi ? "fermi" : "attivi";
+  $("tasti-stato").textContent = fermi ? "tasti fermi: stai scrivendo in un campo (Esc)" : "tasti attivi";
+}
+function liberaTasti() {
+  const a = document.activeElement;
+  if (a && a !== document.body && a.blur) a.blur();
+  aggiornaTasti();
+}
+document.addEventListener("focusin", aggiornaTasti);
+document.addEventListener("focusout", () => setTimeout(aggiornaTasti, 0));
+for (const el of document.querySelectorAll("input[type=text], input[type=number]"))
+  el.addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+
+function eco(testo) {
+  $("eco").textContent = testo ? `· ${testo}` : "";
+  clearTimeout(eco.t);
+  eco.t = setTimeout(() => { $("eco").textContent = ""; }, testo.includes("manca") ? 4000 : 1800);
+}
+
+// In ascolto sulla finestra e in fase di cattura: arriva prima dei controlli del video.
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (modoDisegno) entraDisegno(modoDisegno); liberaTasti(); return; }
+  if (inUnCampo(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target !== document.body && e.target !== video && e.target.blur) e.target.blur();
+  if (!video.src) return;
+  const k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  const fotogramma = 1 / (stato.imp.fps || 30);
+  const azioni = {
+    J: impatto,
+    D: () => impostaLato("dritto"), R: () => impostaLato("rovescio"),
+    L: () => { const g = invertiGiocatore(); if (g) eco(`giocatore: ${g}`); },
+    K: () => { if (spostaImpatto()) eco("impatto spostato qui"); },
+    ArrowDown: () => fineScambio(VICINO), ArrowUp: () => fineScambio(LONTANO), E: () => fineScambio("let"),
+    O: escludi,
+    U: () => { if (annulla()) eco("annullato"); },
+    Backspace: () => cancella(e.shiftKey),
+    Delete: () => cancella(e.shiftKey),
+    " ": () => { pausaDaImpatto = false; video.paused ? video.play() : video.pause(); },
+    ArrowLeft: () => { video.currentTime = Math.max(0, video.currentTime - 2); },
+    ArrowRight: () => { video.currentTime += 2; },
+    ",": () => { video.pause(); video.currentTime = Math.max(0, video.currentTime - fotogramma); },
+    ".": () => { video.pause(); video.currentTime += fotogramma; },
+    "[": () => cambiaVelocita(-1), "]": () => cambiaVelocita(1),
+    // Sulla tastiera italiana del Mac [ e ] vogliono Option, che qui è ignorato.
+    "-": () => cambiaVelocita(-1), "+": () => cambiaVelocita(1),
+  };
+  const azione = TIPI[k] ? () => impostaTipo(k) : azioni[k];
+  if (!azione) return;
+  e.preventDefault(); e.stopPropagation();
+  try { azione(); } catch (err) { console.error(err); eco(`errore: ${err.message}`); }
+}, true);
+
+try { if (localStorage.getItem("etichette-tt|guida") === "chiusa") $("guida").open = false; } catch (e) {}
+$("guida").addEventListener("toggle", () => {
+  try { localStorage.setItem("etichette-tt|guida", $("guida").open ? "aperta" : "chiusa"); } catch (e) {}
+});
+
+caricaImpostazione();
+disegna();
+aggiornaTasti();
+</script>
+</body>
+</html>

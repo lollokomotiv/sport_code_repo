@@ -107,8 +107,13 @@ _Avoid_: smash, kill
 
 **Altro**:
 Tipo di colpo per ciò che non rientra negli altri sei. Ha un sottotipo facoltativo:
-pallonetto, smorzata, chop block, difesa.
+pallonetto, smorzata, chop block, difesa, palleggio.
 _Avoid_: varie, non classificato
+
+**Palleggio**:
+Sottotipo di *altro*: colpo piatto e regolare, di dritto o di rovescio, senza
+rotazione marcata, come quello del riscaldamento. In partita è raro.
+_Avoid_: scambio di dritto, scambio di rovescio, drive
 
 **Colpo d'attacco**:
 Un colpo di tipo top, flip o schiacciata.
