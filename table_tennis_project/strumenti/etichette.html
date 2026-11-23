@@ -87,6 +87,7 @@
         <tr><td><kbd>K</kbd></td><td>sposta l'impatto del colpo scelto al fotogramma attuale (dopo averlo cercato con <kbd>,</kbd> <kbd>.</kbd>)</td></tr>
         <tr><td><kbd>↓</kbd> <kbd>↑</kbd></td><td><b>fine scambio</b>: punto al giocatore vicino / lontano. <kbd>E</kbd>: let, scambio senza punto. Su uno scambio già chiuso cambiano chi vince</td></tr>
         <tr><td><kbd>O</kbd></td><td>inizio / fine di un tratto da escludere (replay, rallentatore, grafiche)</td></tr>
+        <tr><td><kbd>C</kbd></td><td><b>taglio</b> del video: va messo dopo il taglio, prima del primo scambio che riprende. Chiede set vinti e punteggio da cui si riparte (es. <code>1-0 0-0</code>)</td></tr>
         <tr><td><kbd>⌫</kbd> <kbd>⇧⌫</kbd></td><td>cancella il colpo scelto · cancella tutto il suo scambio</td></tr>
         <tr><td><kbd>U</kbd></td><td>annulla l'ultima azione, qualunque sia</td></tr>
         <tr><td><kbd>Spazio</kbd></td><td>play/pausa · <kbd>←</kbd><kbd>→</kbd> ±2 s · <kbd>,</kbd><kbd>.</kbd> un fotogramma · <kbd>-</kbd><kbd>+</kbd> velocità</td></tr>
@@ -141,7 +142,7 @@ function statoVuoto(nome) {
   return { versione: 2, partita: nome, imp: { fps: null, formato: "continuo", meglio: 5,
     maglia: { A: "", B: "" }, mano: { A: "destro", B: "destro" }, primo: "",
     angoli: [], segnapunti: null, spSinistra: "", finestra: { prima: 0.5, dopo: 0.3 } },
-    scambi: [], esclusi: [], tempo_lavoro_s: 0, prossimoId: 1 };
+    scambi: [], esclusi: [], tagli: [], tempo_lavoro_s: 0, prossimoId: 1 };
 }
 let stato = statoVuoto("");
 let storia = [];
@@ -166,6 +167,7 @@ function normalizza(st) {
     for (const c of s.colpi) if (!c.id) c.id = st.prossimoId++;
     if (s.t0 === undefined) s.t0 = s.colpi.length ? s.colpi[0].t : (s.t_fine ?? 0);
   }
+  st.tagli = st.tagli || [];
   st.versione = 2;
   return st;
 }
@@ -244,7 +246,21 @@ function ripercorri() {
   const meglio = +stato.imp.meglio, perVincere = Math.ceil(meglio / 2);
   let set = 1, a = 0, b = 0, setA = 0, setB = 0, cambio5 = false, finita = false;
   const per = [], setFiniti = [];
+  // Dopo un taglio del video si riparte da set vinti e punteggio indicati a mano.
+  const tagli = [...stato.tagli].sort((x, y) => x.t - y.t);
+  let prossimoTaglio = 0;
+  const riprendi = fino => {
+    while (prossimoTaglio < tagli.length && tagli[prossimoTaglio].t <= fino) {
+      const r = tagli[prossimoTaglio++];
+      if ((r.set_a !== setA || r.set_b !== setB) && a + b > 0) setFiniti.push(`${a}-${b} tagliato`);
+      setA = r.set_a; setB = r.set_b; a = r.a; b = r.b;
+      set = setA + setB + 1;
+      cambio5 = set === meglio && Math.max(a, b) >= 5;
+      finita = setA === perVincere || setB === perVincere;
+    }
+  };
   for (const s of stato.scambi) {
+    riprendi(inizio(s));
     const ctx = contesto(set, a, b, cambio5);
     const info = { set, a, b, setA, setB, ...ctx, finita, vincitore: null };
     per.push(info);
@@ -259,6 +275,7 @@ function ripercorri() {
       if (setA === perVincere || setB === perVincere) finita = true;
     }
   }
+  riprendi(Infinity);
   return { per, ora: { set, a, b, setA, setB, ...contesto(set, a, b, cambio5), finita }, setFiniti };
 }
 
@@ -450,6 +467,28 @@ function escludi() {
   }
 }
 
+// Un taglio del video: da qui la partita riprende da set vinti e punteggio che si
+// leggono sul segnapunti. I punti persi nel taglio non si etichettano.
+function taglio() {
+  if (highlights()) { eco("negli highlights il punteggio non si ricava: niente tagli"); return; }
+  const t = istante();
+  const r = prompt("Taglio qui. Da dove riprende la partita?\nSet vinti A-B e punteggio A-B del set in corso, es. 1-0 0-0", "");
+  if (r === null) return;
+  const m = r.trim().match(/^(\d+)\s*-\s*(\d+)\s+(\d+)\s*-\s*(\d+)$/);
+  if (!m) { eco("scrivi set vinti e punteggio, es. 1-0 0-0"); return; }
+  const [setA, setB, a, b] = m.slice(1).map(Number);
+  modifica(() => {
+    stato.tagli.push({ t, set_a: setA, set_b: setB, a, b });
+    if (stato.imp.formato === "continuo") stato.imp.formato = "completo-tagliato";
+  });
+  caricaImpostazione();
+  eco(`taglio: si riprende dal set ${setA + setB + 1}, ${a}-${b}; formato completo-tagliato`);
+}
+
+function eliminaTaglio(i) {
+  modifica(() => { stato.tagli.splice(i, 1); });
+}
+
 // --- Disegno ------------------------------------------------------------------------
 function disegna() {
   const { per, ora, setFiniti } = ripercorri();
@@ -507,6 +546,14 @@ function disegna() {
     };
     elenco.append(div);
   }
+  stato.tagli.forEach((r, i) => {
+    const d = document.createElement("div");
+    d.className = "scambio tenue";
+    d.innerHTML = `<div class="testa"><span>Taglio a ${r.t.toFixed(1)} s: riprende dal set ${r.set_a + r.set_b + 1}, set vinti ${r.set_a}-${r.set_b}, punteggio ${r.a}-${r.b}</span>`
+      + `<span><button data-taglio="${i}">elimina</button></span></div>`;
+    d.querySelector("button").onclick = () => { eliminaTaglio(i); eco("taglio eliminato"); };
+    elenco.append(d);
+  });
   if (stato.esclusi.length) {
     const d = document.createElement("div");
     d.className = "scambio tenue";
@@ -688,6 +735,8 @@ function misuraFps(_, meta) {
 function esporta() {
   const aperti = stato.scambi.filter(s => s.esito === null).length;
   if (aperti) { alert(`${aperti} scambi non chiusi (avviso in rosso nell'elenco): chiudili con ↓ ↑ o E, o eliminali, prima di esportare.`); return; }
+  const incompleti = stato.scambi.reduce((n, s) => n + s.colpi.filter(c => !c.lato || !c.tipo).length, 0);
+  if (incompleti && !confirm(`${incompleti} colpi senza lato o senza tipo (avviso in rosso nell'elenco). Esportare lo stesso?`)) return;
   const { per, setFiniti } = ripercorri();
   const ricavato = stato.scambi.map((s, i) => {
     const regola = per[i].battitore;
@@ -802,7 +851,7 @@ window.addEventListener("keydown", e => {
     L: () => { const g = invertiGiocatore(); if (g) eco(`giocatore: ${g}`); },
     K: () => { if (spostaImpatto()) eco("impatto spostato qui"); },
     ArrowDown: () => fineScambio(VICINO), ArrowUp: () => fineScambio(LONTANO), E: () => fineScambio("let"),
-    O: escludi,
+    O: escludi, C: taglio,
     U: () => { if (annulla()) eco("annullato"); },
     Backspace: () => cancella(e.shiftKey),
     Delete: () => cancella(e.shiftKey),

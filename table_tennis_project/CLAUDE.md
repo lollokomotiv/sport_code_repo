@@ -74,7 +74,7 @@ Il repo è pubblico. I video amatoriali ritraggono persone reali:
 - **YouTube**: singolare, diagonale da un angolo, tavolo intero, almeno 1080p,
   segnapunti visibile nei video continui. 50-60 fps preferiti, 30 fps accettati e
   segnati, sotto i 30 fps si scarta. Colonne `formato` (continuo, completo-tagliato, highlights), `audio`
-  (reale, musica, assente) e `livello` (basso, medio, alto; quanti colpi ci sono di
+  (reale, musica, assente) e `livello` (basso, medio, medio-alto, alto, rispetto agli amatori; quanti colpi ci sono di
   ciascun tipo dipende dal livello).
 - **Divisione** (ADR-0004): training, validazione e test per canale; validazione e test
   contengono solo video continui. Il test sono 1-2 canali YouTube tenuti da parte più
@@ -126,5 +126,10 @@ Il repo è pubblico. I video amatoriali ritraggono persone reali:
 - `strumenti/etichette.html`: il tagger, un solo file da aprire in Chrome o Safari.
   Salva ciò che si osserva (giocatore vicino o lontano, lato, tipo, chi vince il punto);
   A/B, punteggio, chi serve ed esito li ricava con una copia JavaScript del regolamento,
-  esportata a parte nel JSON sotto `ricavato`. Quando le regole saranno in Python, il
-  riferimento sono loro e quelle della pagina vanno tenute allineate.
+  esportata a parte nel JSON sotto `ricavato`. I JSON esportati vanno in `data/labels/`.
+  Un taglio del video (`C`) dice da che set vinti e punteggio si riparte; il set
+  interrotto finisce come "10-6 tagliato" e il video diventa completo-tagliato.
+- `lib/regole.py` è il riferimento per il regolamento; quello della pagina va tenuto
+  allineato. `python -m lib.etichette data/labels/*.json` controlla formato e problemi
+  di ogni file e segnala se il `ricavato` della pagina non coincide.
+- Python 3.12, venv in `.venv/`; test con `pytest` dalla cartella del progetto.
