@@ -1,2 +1,8 @@
 # Table Tennis. Python 3.12. Venv: table_tennis_project/.venv (in .gitignore)
 pytest>=8.0
+
+# Posa (ADR-0007): rtmlib scarica i modelli ONNX in ~/.cache/rtmlib
+numpy>=2.0
+opencv-python>=4.10
+onnxruntime>=1.20
+rtmlib>=0.0.16
