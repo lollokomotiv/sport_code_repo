@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida all'etichettatura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  /* Una colonna di lettura, tabelle come schede di consultazione. Blu e arancio sono i colori dei lati nella pagina di etichettatura. */
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --fg: #17212b;
+    --muted: #5b6875;
+    --rule: #d5dce3;
+    --accent: #1f4e79;
+    --vicino: #2f6fb3;
+    --lontano: #b5532f;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: "Source Sans 3", -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10161c; --surface: #18212a; --fg: #e3e9ef; --muted: #98a6b3; --rule: #2c3844;
+      --accent: #8db8e3; --vicino: #5d98d6; --lontano: #d77b55; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10161c; --surface: #18212a; --fg: #e3e9ef; --muted: #98a6b3; --rule: #2c3844;
+    --accent: #8db8e3; --vicino: #5d98d6; --lontano: #d77b55; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); font: 17px/1.6 var(--body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2.5rem 4rem;
+  }
+  main { max-width: 46rem; margin: 0 auto; display: grid; gap: 2.5rem; }
+  header { display: grid; gap: .6rem; }
+  h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.3rem, 7vw, 3.2rem); letter-spacing: .01em; }
+  h2 { font-size: 1.75rem; color: var(--accent); }
+  p, ul, ol { margin: 0; }
+  section { display: grid; gap: 1rem; min-width: 0; }
+  .sotto { color: var(--muted); }
+  nav ol { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; list-style: none; padding: 0; font-size: .95rem; }
+  nav a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  nav a:hover, nav a:focus-visible { border-color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ol.passi, ul.punti { display: grid; gap: .6rem; padding-left: 1.4rem; }
+  kbd {
+    font: 500 .85em var(--mono); background: var(--surface); color: var(--fg);
+    border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: .05em .4em; white-space: nowrap;
+  }
+  .lato { color: #fff; font-weight: 600; padding: .05em .45em; border-radius: 3px; white-space: nowrap; }
+  .lato.v { background: var(--vicino); } .lato.l { background: var(--lontano); }
+  .colori { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.4rem; align-items: center; }
+  .colori svg { width: 100%; height: auto; }
+  .colori > div { display: grid; gap: .8rem; min-width: 0; }
+  @media (max-width: 34rem) { .colori { grid-template-columns: minmax(0, 1fr); } .colori svg { max-width: 10rem; } }
+  .tabella { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: .97rem; }
+  th, td { text-align: left; padding: .55rem .8rem; vertical-align: top; border-top: 1px solid var(--rule); }
+  thead th { border-top: 0; font: 600 .78rem var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  td:first-child { white-space: nowrap; }
+  .errori td:first-child { white-space: normal; width: 42%; }
+  .codice { font: 500 .9rem var(--mono); color: var(--muted); }
+  .casi { display: grid; gap: 1.1rem; counter-reset: caso; list-style: none; padding: 0; }
+  .casi li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .2rem .6rem; counter-increment: caso; }
+  .casi li::before { content: counter(caso); font: 700 1.3rem/1.2 var(--display); color: var(--accent); }
+  footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Guida all'etichettatura</h1>
+    <p class="sotto">Tocchi e scambi con <kbd>etichette.html</kbd>: preparazione, lati, tasti, tipi di tocco, casi dubbi.</p>
+    <nav aria-label="Indice">
+      <ol>
+        <li><a href="#preparazione">Preparazione</a></li>
+        <li><a href="#lati">Lati</a></li>
+        <li><a href="#scambio">Scambio</a></li>
+        <li><a href="#tasti">Tasti</a></li>
+        <li><a href="#tipi">Tipi di tocco</a></li>
+        <li><a href="#dubbi">Casi dubbi</a></li>
+        <li><a href="#errori">Correzioni</a></li>
+        <li><a href="#esportazione">Esportazione</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section id="preparazione">
+    <h2>Preparazione</h2>
+    <p>Servono il file <kbd>etichette.html</kbd> e il video della partita sullo stesso computer, Chrome o Safari, una tastiera. Il video viene aperto da disco e non viene caricato da nessuna parte.</p>
+    <ol class="passi">
+      <li>Aprire <kbd>etichette.html</kbd> con Chrome o Safari.</li>
+      <li><b>Scegli video…</b> → file della partita. Se esiste un lavoro salvato per quel video, la pagina chiede se riprenderlo.</li>
+      <li><b>Partita</b>: nome della partita, poi Invio.</li>
+      <li><b>Inquadratura</b>: «dietro il fondo» con la camera dietro una linea di fondo, «laterale» con la camera di fianco al campo. <b>fps</b>: valore predefinito.</li>
+      <li>Video verticale: lo zoom sulla fascia del campo si attiva da solo. I cursori <b>alto</b> e <b>basso</b> sotto il video spostano la fascia.</li>
+    </ol>
+    <p>In alto a destra: <b>tasti attivi</b> quando la pagina riceve i tasti, <b>tasti fermi</b> quando il cursore è in un campo di testo (<kbd>Esc</kbd> lo libera).</p>
+  </section>
+
+  <section id="lati">
+    <h2>Lati: il colore è la metà campo</h2>
+    <div class="colori">
+      <svg viewBox="0 0 120 230" role="img" aria-label="Schema del campo visto dalla camera: metà lontana in arancio in alto, rete al centro, metà vicina in blu in basso, camera sotto la linea di fondo vicina">
+        <rect x="15" y="10" width="90" height="90" fill="var(--lontano)" opacity=".85"/>
+        <rect x="15" y="100" width="90" height="90" fill="var(--vicino)" opacity=".85"/>
+        <rect x="15" y="10" width="90" height="180" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
+        <line x1="8" y1="100" x2="112" y2="100" stroke="var(--fg)" stroke-width="3"/>
+        <text x="60" y="58" text-anchor="middle" fill="#fff" font-size="11" font-family="Source Sans 3, sans-serif" font-weight="600">lontano</text>
+        <text x="60" y="148" text-anchor="middle" fill="#fff" font-size="11" font-family="Source Sans 3, sans-serif" font-weight="600">vicino</text>
+        <text x="60" y="94" text-anchor="middle" fill="var(--fg)" font-size="8" font-family="Source Sans 3, sans-serif">rete</text>
+        <rect x="50" y="206" width="20" height="12" rx="2" fill="var(--fg)"/>
+        <circle cx="60" cy="212" r="3.5" fill="var(--bg)"/>
+        <text x="60" y="229" text-anchor="middle" fill="var(--muted)" font-size="8" font-family="Source Sans 3, sans-serif">camera</text>
+      </svg>
+      <div>
+        <p><span class="lato v">blu</span> metà vicina alla camera, <span class="lato l">arancio</span> metà lontana. Con l'inquadratura laterale: sinistra e destra.</p>
+        <p>Il colore indica la metà campo, non la squadra. Le squadre cambiano campo a ogni set; a inizio set la pagina chiede in quale metà gioca la nostra squadra.</p>
+        <p>Il lato di ogni tocco viene ricavato dalla sequenza e compare come colore subito dopo il tasto. Se è sbagliato si corregge con <kbd>L</kbd>, prima del tocco successivo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="scambio">
+    <h2>Sequenza di uno scambio</h2>
+    <p>Un tasto per ogni tocco, di entrambe le squadre, nell'istante del contatto con la palla. Punteggio e battitore sono calcolati dalla pagina.</p>
+    <ol class="passi">
+      <li><b>Prima battuta del set</b>: <kbd>1</kbd> sul colpo. La pagina chiede la metà della nostra squadra e la metà che batte: <kbd>V</kbd> vicina, <kbd>L</kbd> lontana (<kbd>S</kbd> sinistra, <kbd>D</kbd> destra con l'inquadratura laterale). Per le battute successive batte la metà che ha vinto lo scambio precedente.</li>
+      <li><b>Tocchi</b>: tasto del tipo, sul contatto, non sull'atterraggio della palla.</li>
+      <li><b>Palla morta</b>: <kbd>Z</kbd> vince la metà <span class="lato v">blu</span>, <kbd>X</kbd> vince l'<span class="lato l">arancio</span>.</li>
+      <li><b>Set successivo</b>: a set chiuso compare «set finito»; prima del primo tocco del set nuovo, <kbd>N</kbd>.</li>
+    </ol>
+    <p>Scambi lunghi: casella <b>pausa a ogni tocco</b>, velocità 0,5× con <kbd>[</kbd>, fotogramma per fotogramma con <kbd>,</kbd> e <kbd>.</kbd>.</p>
+  </section>
+
+  <section id="tasti">
+    <h2>Tasti</h2>
+    <div class="tabella">
+      <table>
+        <thead><tr><th>Tasto</th><th>Azione</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>1</kbd></td><td>battuta</td></tr>
+          <tr><td><kbd>2</kbd></td><td>ricezione</td></tr>
+          <tr><td><kbd>3</kbd></td><td>alzata</td></tr>
+          <tr><td><kbd>4</kbd></td><td>attacco</td></tr>
+          <tr><td><kbd>5</kbd></td><td>muro</td></tr>
+          <tr><td><kbd>6</kbd></td><td>difesa</td></tr>
+          <tr><td><kbd>7</kbd></td><td>free ball</td></tr>
+          <tr><td><kbd>L</kbd></td><td>inverte il lato dell'ultimo tocco</td></tr>
+          <tr><td><kbd>Z</kbd> <kbd>X</kbd></td><td>fine scambio: vince la metà blu / arancio</td></tr>
+          <tr><td><kbd>N</kbd></td><td>nuovo set</td></tr>
+          <tr><td><kbd>⌫</kbd></td><td>cancella l'ultimo tocco; se lo scambio era chiuso, lo riapre</td></tr>
+          <tr><td><kbd>U</kbd></td><td>annulla l'ultima azione</td></tr>
+          <tr><td><kbd>Spazio</kbd></td><td>play / pausa</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>−2 s / +2 s</td></tr>
+          <tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>fotogramma precedente / successivo</td></tr>
+          <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>più lento / più veloce</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sotto"><kbd>A</kbd>, <kbd>S</kbd>, <kbd>M</kbd>: non usati. Numeri di maglia: non si inseriscono.</p>
+  </section>
+
+  <section id="tipi">
+    <h2>Tipi di tocco</h2>
+    <div class="tabella">
+      <table>
+        <thead><tr><th>Tipo</th><th>Definizione</th></tr></thead>
+        <tbody>
+          <tr><td>Battuta <span class="codice">S</span></td><td>colpo di battuta, non il lancio</td></tr>
+          <tr><td>Ricezione <span class="codice">R</span></td><td>primo tocco della squadra che riceve la battuta</td></tr>
+          <tr><td>Alzata <span class="codice">E</span></td><td>tocco che prepara l'attacco, di solito il secondo</td></tr>
+          <tr><td>Attacco <span class="codice">A</span></td><td>colpo d'attacco, compresi pallonetto e attacco di seconda</td></tr>
+          <tr><td>Muro <span class="codice">B</span></td><td>a rete, subito dopo un attacco avversario; un muro a due o tre è un tocco solo</td></tr>
+          <tr><td>Difesa <span class="codice">D</span></td><td>primo tocco dopo un attacco o un muro avversario; anche la copertura dopo il muro</td></tr>
+          <tr><td>Free ball <span class="codice">F</span></td><td>palla mandata di là in palleggio o bagher, senza colpo d'attacco</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="dubbi">
+    <h2>Casi dubbi</h2>
+    <ol class="casi">
+      <li><p><b>Fine scambio</b>: <kbd>Z</kbd> / <kbd>X</kbd> appena la palla è morta (a terra, fuori, fischio).</p></li>
+      <li><p><b>Tocco a muro segnalato dall'arbitro ma non visibile</b>: muro segnato nell'istante in cui la palla passa sopra le mani.</p></li>
+      <li><p><b>Scambio assente dal video</b> (taglio della diretta, replay): non si segna. Si annotano set e punteggio. L'avviso della pagina su chi batte va ignorato.</p></li>
+      <li><p><b>Free ball o attacco</b>: attacco se c'è un colpo d'attacco, anche piano; free ball se la palla passa in palleggio o bagher.</p></li>
+      <li><p><b>Ricezione o difesa che passa direttamente</b>: resta ricezione o difesa.</p></li>
+      <li><p><b>Copertura dopo il muro</b>: difesa (<kbd>6</kbd>) seguita da <kbd>L</kbd>. Senza <kbd>L</kbd> la pagina assegna il tocco alla metà che ha murato.</p></li>
+      <li><p><b>Muro a due o tre</b>: un tocco.</p></li>
+      <li><p><b>Fallo fischiato</b> (invasione, doppia, rete, quattro tocchi): tocchi fino al fischio, scambio chiuso a favore di chi prende il punto.</p></li>
+      <li><p><b>Punto senza tocchi</b> (fallo di posizione prima della battuta, sanzione): non registrabile nella pagina. Si annotano set e punteggio.</p></li>
+      <li><p><b>Tipo incerto</b>: il più probabile; mai vuoto.</p></li>
+      <li><p><b>Battuta sul nastro</b>: se passa, battuta normale; se non passa, battuta e scambio all'altra metà.</p></li>
+    </ol>
+  </section>
+
+  <section id="errori">
+    <h2>Correzioni</h2>
+    <div class="tabella">
+      <table class="errori">
+        <thead><tr><th>Errore</th><th>Correzione</th></tr></thead>
+        <tbody>
+          <tr><td>ultimo tocco sbagliato</td><td><kbd>⌫</kbd>, poi il tasto giusto</td></tr>
+          <tr><td>colore dell'ultimo tocco sbagliato</td><td><kbd>L</kbd></td></tr>
+          <tr><td>vincitore dello scambio appena chiuso</td><td><kbd>U</kbd>, poi <kbd>Z</kbd> o <kbd>X</kbd></td></tr>
+          <tr><td>tipo di un tocco vecchio</td><td>menu del tocco nell'elenco a destra; × lo cancella</td></tr>
+          <tr><td>vincitore di uno scambio vecchio</td><td>non correggibile nella pagina: si annotano set e numero dello scambio</td></tr>
+          <tr><td>scambio vecchio da rifare</td><td>non cancellarlo: uno scambio nuovo finisce sempre in fondo all'elenco, fuori posto</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Il titolo di uno scambio nell'elenco riporta il video a quel punto. Gli avvisi in rosso segnalano sequenze che non tornano (per esempio una ricezione senza battuta): di solito un tocco mancante o un tipo sbagliato.</p>
+  </section>
+
+  <section id="esportazione">
+    <h2>Salvataggio ed esportazione</h2>
+    <ul class="punti">
+      <li>Il lavoro si salva nel browser, legato al file del video, e si riprende riaprendo lo stesso file. Cancellando i dati del browser va perso.</li>
+      <li><b>Esporta CSV</b> a fine set e a fine lavoro. Con uno scambio aperto l'esportazione è bloccata: va chiuso prima con <kbd>Z</kbd> o <kbd>X</kbd>.</li>
+      <li>Insieme al CSV: le annotazioni su scambi assenti, punti senza tocchi e vincitori da correggere.</li>
+    </ul>
+  </section>
+
+  <footer>Regole del 23 novembre 2026.</footer>
+</main>
+</body>
+</html>
