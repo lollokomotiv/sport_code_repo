@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pallina tennistavolo</title>
+<!--
+  Pagina per segnare la pallina nei frame intorno agli impatti già etichettati (issue #23).
+  Si apre in Chrome o Safari; video e campione si scelgono da disco e non escono dal
+  computer. Il campione lo prepara strumenti/campione_pallina.py (data/pallina/).
+  Il lavoro si salva da solo nel browser; "Esporta JSON" scarica
+  <video>_pallina.json, da spostare in data/pallina/.
+  Per ogni frame: dove sta la pallina (centro della striscia se è sfocata), oppure
+  "incerta", oppure "non si vede". Anche il "non si vede" serve: dice quanto spesso la
+  pallina è coperta o persa.
+-->
+<style>
+  :root { --sfondo: #f5f5f2; --testo: #1d1d1b; --bordo: #d6d5cf; --tenue: #6b6a64;
+          --vista: #2e7d32; --incerta: #c77700; --assente: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 -apple-system, system-ui, sans-serif; background: var(--sfondo); color: var(--testo); }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--bordo); flex-wrap: wrap; }
+  button { padding: 4px 10px; border: 1px solid var(--bordo); border-radius: 4px; background: white; cursor: pointer; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; padding: 12px; }
+  #sinistra { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  #zoom { width: min(100%, calc(100vh - 120px)); aspect-ratio: 1; background: black; border-radius: 4px; cursor: crosshair; }
+  #barra { display: flex; gap: 16px; color: var(--tenue); flex-wrap: wrap; }
+  #eco { font-weight: 600; color: var(--testo); }
+  #pannello { display: flex; flex-direction: column; gap: 10px; }
+  .scheda { background: white; border: 1px solid var(--bordo); border-radius: 6px; padding: 10px; }
+  #intero { width: 100%; background: black; cursor: crosshair; display: block; }
+  #striscia { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 6px; }
+  #striscia span { width: 22px; height: 18px; border-radius: 3px; border: 1px solid var(--bordo); font-size: 10px; text-align: center; cursor: pointer; }
+  #striscia span.corrente { outline: 2px solid #f2c200; outline-offset: 1px; }
+  #striscia span.impatto { font-weight: 700; }
+  .vista { background: var(--vista); color: white; } .incerta { background: var(--incerta); color: white; } .assente { background: var(--assente); color: white; }
+  .tenue { color: var(--tenue); }
+  kbd { border: 1px solid var(--bordo); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: white; font-size: 12px; }
+  #legenda { font-size: 12px; border-collapse: collapse; width: 100%; }
+  #legenda td { padding: 2px 6px; border-top: 1px solid var(--bordo); vertical-align: top; }
+  #legenda td:first-child { white-space: nowrap; }
+  /* Il video non si mostra ma deve restare nel documento: da nascosto Safari non decodifica i frame. */
+  #video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <button id="scegli-video">Video…</button>
+  <input type="file" id="file-video" accept="video/*" hidden>
+  <button id="scegli-campione">Campione…</button>
+  <input type="file" id="file-campione" accept=".json,application/json" hidden>
+  <button id="esporta">Esporta JSON</button>
+  <button id="importa">Importa JSON…</button>
+  <input type="file" id="file-json" accept=".json,application/json" hidden>
+  <label class="tenue">impatto <input type="number" id="vai" min="1" style="width:56px"></label>
+  <span id="stato" class="tenue">Scegli il video e il suo campione (data/pallina/&lt;video&gt;_campione.json).</span>
+</header>
+<main>
+  <div id="sinistra">
+    <canvas id="zoom" width="800" height="800"></canvas>
+    <div id="barra"><span id="dove"></span><span id="lavoro"></span><span id="eco"></span></div>
+  </div>
+  <div id="pannello">
+    <div class="scheda"><canvas id="intero" width="480" height="270"></canvas>
+      <div id="striscia"></div></div>
+    <div class="scheda" id="progresso">–</div>
+    <div class="scheda">
+      <table id="legenda">
+        <tr><td>clic</td><td><b>pallina qui</b> (nell'ingrandimento o nel frame intero), poi frame successivo. Se è sfocata, il centro della striscia</td></tr>
+        <tr><td><kbd>⇧</kbd> + clic</td><td>pallina <b>incerta</b>: forse è lei, forse no, o è mezza coperta</td></tr>
+        <tr><td><kbd>N</kbd></td><td><b>non si vede</b>: coperta, fuori quadro o persa nel mosso</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>frame precedente / successivo senza segnare</td></tr>
+        <tr><td><kbd>⌫</kbd></td><td>cancella il segno del frame</td></tr>
+        <tr><td><kbd>J</kbd></td><td>primo frame ancora da segnare</td></tr>
+        <tr><td><kbd>Z</kbd></td><td>ingrandimento: più stretto / più largo</td></tr>
+        <tr><td colspan="2" class="tenue">La croce gialla è il polso della racchetta di chi colpisce, dalla posa; il cerchio tratteggiato è la pallina del frame prima. Il frame dell'impatto etichettato ha lo 0 in grassetto nella striscia.</td></tr>
+      </table>
+    </div>
+  </div>
+</main>
+<video id="video" muted playsinline preload="auto"></video>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const video = $("video");
+const LATI_ZOOM = [240, 400, 700];
+
+let campione = null;
+let lavoro = null;
+let chiave = null;
+let i = 0, k = 0;        // impatto e frame nella sua finestra
+let livelloZoom = 1;
+let ultimaAzione = 0;
+let riquadro = null;     // parte del frame mostrata nell'ingrandimento
+
+function lavoroVuoto() {
+  return { versione: 1, video: campione.video, fps: campione.fps, seme: campione.seme, punti: {}, tempo_lavoro_s: 0 };
+}
+
+const impatto = () => campione.impatti[i];
+const frameOra = () => impatto().frames[k];
+
+function pronto() { return campione && video.src && video.readyState >= 1; }
+
+function vai() {
+  if (!pronto()) return;
+  // A metà del frame: un tempo sul bordo può mostrare quello prima.
+  const t = (frameOra().frame + 0.5) / campione.fps;
+  // Sullo stesso tempo il browser non manda "seeked": si ridisegna e basta.
+  if (Math.abs(video.currentTime - t) < 1e-6) disegna(); else video.currentTime = t;
+}
+
+function salva() {
+  if (!chiave) return;
+  try { localStorage.setItem(chiave, JSON.stringify(lavoro)); $("stato").textContent = "salvato"; }
+  catch (e) { $("stato").textContent = "salvataggio non riuscito: esporta il JSON"; }
+}
+
+// Tempo di lavoro come nell'altro tagger: si sommano gli intervalli tra un'azione e la
+// successiva, ignorando le pause oltre i due minuti.
+function contaLavoro() {
+  const ora = Date.now();
+  if (ultimaAzione && ora - ultimaAzione < 120000) lavoro.tempo_lavoro_s += (ora - ultimaAzione) / 1000;
+  ultimaAzione = ora;
+}
+
+function eco(testo) { $("eco").textContent = testo; }
+
+function centro() {
+  const f = frameOra();
+  if (f.polso) return f.polso;
+  // Senza posa: la pallina segnata più vicina in questa finestra, altrimenti il centro.
+  for (let d = 1; d < impatto().frames.length; d++) {
+    for (const j of [k - d, k + d]) {
+      const p = impatto().frames[j] && lavoro.punti[impatto().frames[j].frame];
+      if (p && p.x !== null) return [p.x, p.y];
+    }
+  }
+  return [video.videoWidth / 2, video.videoHeight / 2];
+}
+
+function disegna() {
+  if (!pronto()) return;
+  const W = video.videoWidth, H = video.videoHeight;
+  const L = Math.min(LATI_ZOOM[livelloZoom], W, H);
+  const [cx, cy] = centro();
+  const sx = Math.min(Math.max(0, cx - L / 2), W - L), sy = Math.min(Math.max(0, cy - L / 2), H - L);
+  riquadro = { sx, sy, L };
+
+  const z = $("zoom"), cz = z.getContext("2d");
+  const s = z.width / L;
+  cz.imageSmoothingEnabled = livelloZoom === 0 ? false : true;
+  cz.drawImage(video, sx, sy, L, L, 0, 0, z.width, z.height);
+  const inZoom = (x, y) => [(x - sx) * s, (y - sy) * s];
+
+  const f = frameOra();
+  if (f.polso) {
+    const [px, py] = inZoom(...f.polso);
+    cz.strokeStyle = "#f2c200"; cz.lineWidth = 2;
+    cz.beginPath(); cz.moveTo(px - 10, py); cz.lineTo(px + 10, py); cz.moveTo(px, py - 10); cz.lineTo(px, py + 10); cz.stroke();
+  }
+  const prima = k > 0 && lavoro.punti[impatto().frames[k - 1].frame];
+  if (prima && prima.x !== null) {
+    const [qx, qy] = inZoom(prima.x, prima.y);
+    cz.setLineDash([5, 4]); cz.strokeStyle = "white"; cz.lineWidth = 1.5;
+    cz.beginPath(); cz.arc(qx, qy, 14, 0, 2 * Math.PI); cz.stroke(); cz.setLineDash([]);
+  }
+  const qui = lavoro.punti[f.frame];
+  if (qui && qui.x !== null) {
+    const [qx, qy] = inZoom(qui.x, qui.y);
+    cz.strokeStyle = qui.stato === "incerta" ? "#ff9f1a" : "#3ddc5a"; cz.lineWidth = 2;
+    cz.beginPath(); cz.arc(qx, qy, 14, 0, 2 * Math.PI); cz.stroke();
+  } else if (qui) {
+    cz.fillStyle = "rgba(179,38,30,.85)"; cz.fillRect(0, 0, 210, 34);
+    cz.fillStyle = "white"; cz.font = "bold 18px system-ui"; cz.fillText("non si vede", 12, 23);
+  }
+
+  const t = $("intero"), ct = t.getContext("2d");
+  ct.drawImage(video, 0, 0, t.width, t.height);
+  const r = t.width / W;
+  ct.strokeStyle = "#f2c200"; ct.lineWidth = 1.5; ct.strokeRect(sx * r, sy * r, L * r, L * r);
+  if (qui && qui.x !== null) { ct.fillStyle = "#3ddc5a"; ct.beginPath(); ct.arc(qui.x * r, qui.y * r, 3, 0, 2 * Math.PI); ct.fill(); }
+
+  disegnaTesti();
+}
+
+function disegnaTesti() {
+  const imp = impatto(), f = frameOra();
+  const scarto = f.frame - imp.frame;
+  $("dove").textContent = `impatto ${i + 1}/${campione.impatti.length} · ${imp.giocatore} · ${imp.lato || "?"} ${imp.tipo || "?"} · frame ${scarto >= 0 ? "+" : ""}${scarto}`;
+  $("striscia").innerHTML = imp.frames.map((x, j) => {
+    const p = lavoro.punti[x.frame], d = x.frame - imp.frame;
+    return `<span data-j="${j}" class="${p ? p.stato : ""}${j === k ? " corrente" : ""}${d === 0 ? " impatto" : ""}">${d}</span>`;
+  }).join("");
+  const tutti = campione.impatti.flatMap(x => x.frames.map(y => lavoro.punti[y.frame])).filter(Boolean);
+  const conta = st => tutti.filter(p => p.stato === st).length;
+  const totale = campione.impatti.reduce((n, x) => n + x.frames.length, 0);
+  const secondi = tutti.length ? (lavoro.tempo_lavoro_s / tutti.length).toFixed(1) : "–";
+  $("progresso").innerHTML = `<b>${tutti.length}/${totale}</b> frame segnati · `
+    + `<span style="color:var(--vista)">vista ${conta("vista")}</span> · <span style="color:var(--incerta)">incerta ${conta("incerta")}</span> · `
+    + `<span style="color:var(--assente)">non si vede ${conta("assente")}</span><br><span class="tenue">${secondi} s per frame</span>`;
+  $("lavoro").textContent = `lavoro ${Math.round(lavoro.tempo_lavoro_s / 60)} min`;
+}
+
+function sposta(passo) {
+  const n = campione.impatti.length;
+  k += passo;
+  if (k >= impatto().frames.length) { if (i < n - 1) { i++; k = 0; } else { k = impatto().frames.length - 1; eco("ultimo frame del campione"); } }
+  if (k < 0) { if (i > 0) { i--; k = impatto().frames.length - 1; } else k = 0; }
+  vai();
+}
+
+function segna(x, y, stato) {
+  const f = frameOra();
+  contaLavoro();
+  lavoro.punti[f.frame] = { impatto: impatto().id, x: x === null ? null : Math.round(x * 10) / 10,
+                            y: y === null ? null : Math.round(y * 10) / 10, stato };
+  salva();
+  eco(stato === "assente" ? "non si vede" : stato);
+  sposta(1);
+}
+
+function primoDaSegnare() {
+  for (let a = 0; a < campione.impatti.length; a++)
+    for (let b = 0; b < campione.impatti[a].frames.length; b++)
+      if (!lavoro.punti[campione.impatti[a].frames[b].frame]) { i = a; k = b; vai(); return; }
+  eco("tutti i frame sono segnati: esporta il JSON");
+}
+
+function avvia() {
+  if (!campione || !video.src) return;
+  chiave = `pallina-tt|${campione.video}|${campione.seme}`;
+  let salvato = null;
+  try { salvato = localStorage.getItem(chiave); } catch (e) {}
+  lavoro = salvato && confirm("C'è un lavoro salvato per questo campione. Riprenderlo?") ? JSON.parse(salvato) : lavoroVuoto();
+  $("vai").max = campione.impatti.length;
+  i = 0; k = 0;
+  if (video.readyState >= 1) primoDaSegnare(); else video.addEventListener("loadedmetadata", primoDaSegnare, { once: true });
+}
+
+video.addEventListener("seeked", disegna);
+
+$("scegli-video").onclick = () => $("file-video").click();
+$("file-video").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  video.src = URL.createObjectURL(f);
+  if (campione && !f.name.startsWith(campione.video)) eco(`attenzione: il campione è di ${campione.video}, il video è ${f.name}`);
+  avvia();
+};
+$("scegli-campione").onclick = () => $("file-campione").click();
+$("file-campione").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  campione = JSON.parse(await f.text());
+  $("stato").textContent = `campione ${campione.video}: ${campione.impatti.length} impatti`;
+  avvia();
+};
+$("esporta").onclick = () => {
+  if (!lavoro) return;
+  const blob = new Blob([JSON.stringify(lavoro, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `${lavoro.video}_pallina.json`; a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("importa").onclick = () => $("file-json").click();
+$("file-json").onchange = async e => {
+  const f = e.target.files[0]; if (!f || !campione) { eco("scegli prima il campione"); return; }
+  const dati = JSON.parse(await f.text());
+  if (dati.video !== campione.video) { eco(`il file è di ${dati.video}, il campione di ${campione.video}`); return; }
+  lavoro = dati; salva(); primoDaSegnare();
+};
+$("vai").onchange = e => { const n = +e.target.value; if (campione && n >= 1 && n <= campione.impatti.length) { i = n - 1; k = 0; vai(); e.target.blur(); } };
+
+function clicSu(canvas, e, versoVideo) {
+  if (!pronto() || !lavoro || !riquadro) return;
+  const r = canvas.getBoundingClientRect();
+  const [x, y] = versoVideo((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  segna(x, y, e.shiftKey ? "incerta" : "vista");
+}
+$("zoom").addEventListener("click", e => clicSu($("zoom"), e, (u, v) => [riquadro.sx + u * riquadro.L, riquadro.sy + v * riquadro.L]));
+$("intero").addEventListener("click", e => clicSu($("intero"), e, (u, v) => [u * video.videoWidth, v * video.videoHeight]));
+$("striscia").addEventListener("click", e => { if (e.target.dataset.j !== undefined) { k = +e.target.dataset.j; vai(); } });
+
+window.addEventListener("keydown", e => {
+  if (!pronto() || !lavoro || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tasto = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  const azioni = {
+    N: () => segna(null, null, "assente"),
+    ArrowRight: () => sposta(1), ArrowLeft: () => sposta(-1),
+    Backspace: () => { delete lavoro.punti[frameOra().frame]; salva(); disegna(); eco("segno cancellato"); },
+    J: primoDaSegnare,
+    Z: () => { livelloZoom = (livelloZoom + 1) % LATI_ZOOM.length; disegna(); eco(`ingrandimento ${LATI_ZOOM[livelloZoom]} px`); },
+  };
+  if (!azioni[tasto]) return;
+  e.preventDefault();
+  azioni[tasto]();
+});
+</script>
+</body>
+</html>

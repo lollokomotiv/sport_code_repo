@@ -129,6 +129,9 @@ Il repo è pubblico. I video amatoriali ritraggono persone reali:
   esportata a parte nel JSON sotto `ricavato`. I JSON esportati vanno in `data/labels/`.
   Un taglio del video (`C`) dice da che set vinti e punteggio si riparte; il set
   interrotto finisce come "10-6 tagliato" e il video diventa completo-tagliato.
+- `strumenti/pallina.html`: la pallina nei frame entro ±0,1 s da impatti già
+  etichettati, come OSAI per OpenTTGames (solo finestre intorno agli eventi). Il
+  campione lo sceglie `strumenti/campione_pallina.py` dalla posa; tutto in `data/pallina/`.
 - `lib/regole.py` è il riferimento per il regolamento; quello della pagina va tenuto
   allineato. `python -m lib.etichette data/labels/*.json` controlla formato e problemi
   di ogni file e segnala se il `ricavato` della pagina non coincide.
