@@ -1,9 +1,9 @@
 # La challenge: Analytics Cup 2.0
 
 Cosa sappiamo dell'edizione in corso e cosa cambia rispetto alla 2026. Le regole
-formali della 2026 (template, limiti di parole e figure) stanno nel
-[`CLAUDE.md`](../CLAUDE.md) §5 e in [`plans/02`](../plans/02-costruire-la-submission.md):
-valgono finché non esce il template nuovo.
+formali della 2.0 sono qui sotto, in «Regole della consegna» (lette il
+30/11/2026); la checklist operativa sta in
+[`plans/02`](../plans/02-costruire-la-submission.md).
 
 ## Fonte
 
@@ -41,23 +41,58 @@ dettagli resta da riaprirla nel browser.
   decisione difensiva: le stesse famiglie delle piste A e B.
 - **"Practical value for teams and practitioners"** diventa un criterio da
   aggiungere ai filtri delle piste.
-- **Il template probabilmente cambia.** Il piano 02 parla di un fork di
-  `PySport/analytics_cup_<track>`: senza track, il nome e la struttura del
-  template 2.0 sono da verificare quando esce.
+- **Il template non c'è più.** *Aggiornamento del 30/11/2026:* la 2.0 chiede un
+  repo pubblico qualsiasi, un README e un video, non un fork di
+  `PySport/analytics_cup_<track>`. Vedi sotto.
+
+## Regole della consegna
+
+Lette il 30/11/2026 dalla [pagina di consegna su
+pretalx](https://pretalx.pysport.org/analytics-cup-2/cfp) e dal [regolamento
+2.0](https://pysport.org/analytics-cup/editions/analytics-cup2/rules). La pagina
+di PySport si carica via JavaScript: il testo è stato estratto dal bundle del
+sito.
+
+**Cosa si consegna:**
+
+1. un **video YouTube** pubblico di **max 3 minuti**, presentato e con la voce
+   di chi partecipa: cosa si è fatto, perché, come, e le implicazioni e il
+   potenziale open source. *La pagina pretalx parla anche di "one-minute
+   pitch": è una svista, il regolamento dice tre minuti;*
+2. un **repo GitHub pubblico** con tutto il codice (dati esclusi), con licenza
+   open source e file `LICENSE.md`. Deve *"work out of the box"*;
+3. un **`README.md` di max 1000 parole**, con **max 2 figure o tabelle in
+   totale**, scritto "in your own words" e coerente con il video. Deve contenere
+   le istruzioni per riprodurre i risultati in un ambiente pulito.
+
+**Vincoli:**
+
+- solo il dataset SkillCorner della gara, o delle edizioni precedenti. Video o
+  altre partite = squalifica immediata;
+- niente software proprietario (Excel, Tableau, Power BI);
+- lavoro nuovo, fatto per la gara: librerie esistenti ammesse se dichiarate;
+- individuale o in coppia; una sola regione (Europa o USA);
+- squalifica anche per consegna in ritardo e per codice che non gira.
+
+**Giudizio**, cinque criteri al 20%: rilevanza, metodo, originalità,
+comunicazione, potenziale open source (*"Can others reproduce, reuse or develop
+the work further?"*).
+
+**Premi:** sei finalisti per regione, 500 € ciascuno; al vincitore regionale una
+borsa di 1500 € per trasformare il progetto in un pacchetto Python o in una pull
+request a un pacchetto esistente.
 
 ## Date
 
-Su pretalx l'evento **Analytics Cup 2.0** (`analytics-cup-2`) va dal **09/09/2026
-al 18/12/2026** ([API](https://pretalx.pysport.org/api/events/analytics-cup-2/),
-letta il 04/10/2026). Il 18/12 è la fine dell'evento su pretalx: con ogni
-probabilità è la chiusura delle consegne, da confermare sul sito.
+*Confermate il 30/11/2026.*
+
+| Data | Cosa |
+|---|---|
+| **19/12/2026 00:01 UTC** | chiusura delle consegne su pretalx (01:01 ora italiana) |
+| 08/01/2027 | annuncio dei finalisti |
+| 17/02/2027 | finale europea a Parigi, solo in presenza. *L'abbinamento 17/02 Parigi e 24/02 Boston è dedotto dall'ordine delle date sul sito* |
+
+Le iscrizioni sono chiuse; l'utente è iscritto.
 
 Cosa è già stato presentato nell'edizione precedente, e i repo 2.0 già visibili:
 [`gia-presentato.md`](gia-presentato.md).
-
-## Da verificare
-
-- che il 18/12/2026 sia la chiusura delle consegne; regioni e finali;
-- quale dataset di basket, e se il dataset di calcio resta quello SkillCorner
-  A-League;
-- formato della consegna e criteri di giudizio.

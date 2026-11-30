@@ -162,6 +162,30 @@ repos`), solo calcio, solo repo che si dichiarano esplicitamente Analytics Cup
 - **analytics_cup_2.0_defense (piperojas0618)**: README vuoto, contenuto non
   letto. [repo](https://github.com/piperojas0618/analytics_cup_2.0_defense)
 
+### Aggiornamento del 30/11/2026
+
+Stessa ricerca (`gh search repos "analytics cup"`), ripetuta. Letti solo
+descrizione e inizio del README, non il codice, tranne `backline`, letto per
+intero. Sono i repo che toccano le piste della shortlist (#5):
+
+| Repo | Cosa fa | Pista toccata |
+|---|---|---|
+| [nowayfootball/backline](https://github.com/nowayfootball/backline) | Ci si può fidare di una metrica difensiva di squadra da tracking broadcast? Copertura in camera, confronto fra in camera e fuori camera a parità di posizione della palla, ripetibilità. Risposta: solo nel blocco basso, non come tratto di squadra. Pacchetto con `trust.check(metrica)`, test, CI, licenza MIT | **forma vista e stimata: coperta per intero** |
+| [Arnoldek11/read-and-position](https://github.com/Arnoldek11/read-and-position) | Prevede la prossima azione dell'attacco con il pose, poi misura il *Positioning Value Lost* di ogni difensore, separando ciò che non poteva vedere | valore concesso per difensore, body pose |
+| [Arnoldek11/sightline](https://github.com/Arnoldek11/sightline) | Divide il valore perso in *Vision Loss* e *Decision Loss*, con pose e tracking. Work in progress | valore concesso, decisione contro esecuzione |
+| [sroy0211/…PCPLS](https://github.com/sroy0211/Analytics-Cup-2.0-PCPLS-Passing-Lane-Suppression) | Credito ai difensori per i passaggi che non vengono giocati: linee chiuse 0,5 s prima del passaggio, modello di scelta, valutazioni per 90' con intervalli. Dashboard e Colab | valore concesso per difensore |
+| [akarayaz/collective-press](https://github.com/akarayaz/collective-press) | La forma di una pressione collettiva (difensori che convergono, supporto, compattezza) e il suo effetto sul recupero entro 5 s. Unità: l'ingaggio avvenuto | vicino a esce o tiene, ma seleziona sull'azione |
+| [itzmore-mph/blindside](https://github.com/itzmore-mph/blindside) | Pressione dal lato cieco del portatore, dal body pose, con l'incertezza della misura | body pose |
+| [luukasaeg/open-before-it-arrives](https://github.com/luukasaeg/open-before-it-arrives) | Orientamento del corpo alla ricezione, dal body pose | body pose |
+| [ek-projects/defensive-re-expansion-debt](https://github.com/ek-projects/defensive-re-expansion-debt) | Come la difesa si riallarga dopo la rottura della penultima linea | forma, rotture di linea |
+| [aabheer7360/analytics-cup-compact-block](https://github.com/aabheer7360/analytics-cup-compact-block) | Come gli attaccanti entrano negli spazi centrali di un blocco compatto | forma |
+
+**Conseguenza per la scelta (#6):** forma vista e stimata e valore concesso per
+difensore hanno concorrenti diretti, il body pose ne ha quattro. Nessun repo
+visibile confronta l'uscita con il mantenimento a parità di situazione, cioè
+selezionando anche i difensori che potevano uscire e non l'hanno fatto.
+`collective-press` è il più vicino, ma studia solo le pressioni avvenute.
+
 ## Cosa resta scoperto
 
 Sui sei sotto-temi citati dal tema 2.0, solo rispetto alle 50 consegne 1.0 qui

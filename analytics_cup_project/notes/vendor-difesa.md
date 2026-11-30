@@ -318,3 +318,42 @@ palla, il 18% oltre i 40 m (`explorations/00-quanto-e-osservato.ipynb`). La
 responsabilità calcolata su un giocatore estrapolato eredita l'errore
 dell'estrapolazione. Il campione è di 16.072 passaggi su 20 partite, circa metà
 dei 29.931 del Mondiale usato da *Blame* (triage, scheda *Blame*).
+
+---
+
+## 4. Aggiornamento del 30/11/2026: SkillCorner su "esce o tiene"
+
+Domanda: SkillCorner ha già metriche o articoli che valutano la scelta del
+difensore fra uscire e tenere, o che distinguono difensori aggressivi e di
+contenimento? Letti il sito ([skillcorner.com/it](https://skillcorner.com/it),
+indice degli articoli, prima pagina di 15) e gli articoli pertinenti. Le figure
+sono immagini: se ne conosce solo la didascalia.
+
+| Articolo | Data | Cosa misura | Unità | Valuta la scelta? |
+|---|---|---|---|---|
+| [Argentina's armoury of centre-backs](https://skillcorner.com/articles/argentinian-centre-backs) (Scouted) | 23/11/2026 | tre archetipi di centrale: *Shield* (difende l'area), *Spear* (difende lo spazio), *Sword* (difende l'uomo). Il *Sword* è descritto con cinque quote: ingaggi che partono a 8 m o più dal portatore, arrivo 3 km/h più veloce del bersaglio, quota di `pressure`, ingaggi che finiscono in recupero, interruzione o fallo, secondi ingaggi nello stesso possesso. Testo: *"a defender who resolves rather than contains"* | **solo ingaggi avvenuti** | **no**: *"The Sword is not a better defender than the Spear or Shield, and vice versa."* L'xShot dei possessi ingaggiati serve a dire *quando* escono, non se conviene |
+| [Game Intelligence Applied: Analyzing Centre-Backs' Defensive Behaviour](https://skillcorner.com/articles/game-intelligence-applied-analyzing-centre-backs-defensive-behaviour) (L. Passarotti) | 07/05/2026 | indici in z-score (0–100) di *stepping forward*, *covering space in behind*, *recovery runs*, protezione di area e porta, filtrando gli OBE per altezza della linea, direzione, canale | **solo ingaggi avvenuti** | **no**. Lascia aperte proprio queste domande: *"Do they successfully force the opponent backward, or are they bypassed?"*; per i centrali che ingaggiano poco, *"an area that asks for further analysis"* |
+| Serie *Metric Explainer: On-Ball Engagements* ([pressing](https://skillcorner.com/articles/metric-explainer-on-ball-engagements-pressing), [pressure](https://skillcorner.com/articles/metric-explainer-on-ball-engagements-pressure), [counter press](https://skillcorner.com/articles/metric-explainer-on-ball-engagements-counter-press), [recovery press](https://skillcorner.com/articles/metric-explainer-on-ball-engagements-recovery-press)) | 29/10–24/11/2026 | per ogni tipo di ingaggio una frequenza (per 30' di possesso avversario) e una quota di esito: *Force Backward %*, *Direct Regain*, *Stop or Reduce Danger %* | **solo ingaggi avvenuti** | **no**: l'esito dell'uscita è misurato, l'alternativa del tenere no |
+| [SCOUTED: Brazil, the centre-back goldmine](https://skillcorner.com/articles/scouted-brazilian-centre-backs) | 08/04/2025 | capacità fisiche dei centrali (PSV-99, tempo per arrivare a 20 e 25 km/h, accelerazioni esplosive) | partita | no |
+
+"Aggressive" e "contain" compaiono nel pezzo sui centrali argentini (*Sword*
+contro gli altri archetipi) e, riferiti alla squadra, negli explainer (*"from an
+aggressive high press to a more contained block"*). Nessuna metrica individuale
+di "contenimento".
+
+**Per la pista esce o tiene.** SkillCorner descrive **lo stile** (quanto spesso
+un difensore esce, da quanto lontano, quanto forte) e **l'esito dell'uscita**
+quando avviene. Non misura le situazioni in cui il difensore poteva uscire e non
+l'ha fatto, quindi non confronta le due alternative. È la stessa selezione
+sull'azione notata per exPressV2 in [`plans/01`](../plans/01-scegliere-la-domanda.md).
+L'articolo di Passarotti chiama aperte proprio queste domande: si possono citare
+come motivazione.
+
+Gli archetipi sono utili come **linguaggio**: un difensore *Sword* esce spesso,
+la pista dice se, nelle situazioni in cui usciva, conveniva. Limite: gli
+archetipi sono costruiti su 2.476 centrali di 47 campionati, noi abbiamo 20
+partite di un campionato solo. La pista non può ricostruirli, può solo usarne i
+nomi.
+
+**Non letto:** le pagine 2–15 dell'indice degli articoli e le versioni italiane.
+Articoli più vecchi sulla difesa potrebbero mancare.

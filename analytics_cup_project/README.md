@@ -4,17 +4,30 @@ Spazio di preparazione alla **SkillCorner X PySport Analytics Cup**, su dati di
 tracking broadcast open source.
 
 Questa cartella non è la submission: è il workbench, cioè esplorazioni, piani e
-ipotesi scartate. La submission è un fork separato del template PySport, sta in
+ipotesi scartate. La submission è un repo pubblico separato, sta in
 `submission/` ed è esclusa da questo repo. Vedi [CLAUDE.md](CLAUDE.md).
 
 ## Stato
 
 | | |
 |---|---|
-| Edizione target | **2027** (la 2026 si è chiusa col finale di Parigi, 5 febbraio 2026) |
-| Track | *da decidere* — Research o Analyst |
-| Fork submission | *non ancora creato* — il template 2027 non è ancora pubblicato |
+| Edizione | **Analytics Cup 2.0**, calcio, tema *Defensive Positioning*. Iscrizione fatta |
+| Consegna | entro il **19/12/2026 00:01 UTC** su [pretalx](https://pretalx.pysport.org/analytics-cup-2/cfp): video da max 3 minuti, repo pubblico, README da max 1000 parole. Regole in [`notes/challenge.md`](notes/challenge.md) |
+| Pista | **Esce o tiene**: quando un difensore può arrivare sul ricevitore durante il volo del passaggio, conviene uscire o tenere la posizione? Scelta il 30/11/2026, vedi [`plans/01`](plans/01-scegliere-la-domanda.md) |
+| Repo di submission | *da creare* (non è più un fork: la 2.0 non ha template) |
 | Dati | clonati in `sport_data/skillcorner-opendata/` |
+
+## Come si è arrivati alla pista
+
+Le decisioni stanno nelle issue della mappa
+[Analytics Cup: scegliere la pista per la 2.0](https://github.com/lollokomotiv/sport_code_repo/issues/1):
+
+1. cosa è già stato presentato sulla difesa (#2) e cosa propongono i paper (#3);
+2. sei piste grezze (#4), poi una shortlist di tre (#5);
+3. cosa offrono i vendor (#7);
+4. due verifiche sui dati: valore concesso per difensore (#8) ed esce o tiene (#9);
+5. la scelta (#6), dopo aver visto i repo 2.0 già pubblici: le altre due piste
+   della shortlist hanno già concorrenti diretti, "esce o tiene" no.
 
 ## Struttura
 
@@ -22,7 +35,7 @@ ipotesi scartate. La submission è un fork separato del template PySport, sta in
 plans/          filoni di lavoro, numerati per priorità
 explorations/   notebook esplorativi, una domanda ciascuno
 notes/          risorse, glossari, letteratura
-submission/     fork del template PySport (gitignored, non ancora creato)
+submission/     repo della consegna (gitignored, non ancora creato)
 ```
 
 ## Setup
@@ -47,7 +60,7 @@ I file di tracking sono su **Git LFS** (~90 MB ciascuno): servono `git lfs insta
 e `git lfs pull` per scaricarli davvero. Senza, sul disco trovi solo dei puntatori
 da 133 byte.
 
-In alternativa, e obbligatoriamente nella submission, `kloppy` scarica una partita
+In alternativa, e nella submission (che deve girare su una macchina pulita), `kloppy` scarica una partita
 alla volta direttamente da GitHub:
 
 ```python
@@ -57,8 +70,7 @@ dataset = skillcorner.load_open_data(match_id=1886347, coordinates="skillcorner"
 
 ## Riferimenti
 
-- [Analytics Cup](https://pysport.org/analytics-cup) · [regolamento](https://pysport.org/analytics-cup/rules)
+- [Analytics Cup](https://pysport.org/analytics-cup) · [regolamento 2.0](https://pysport.org/analytics-cup/editions/analytics-cup2/rules) · [consegna su pretalx](https://pretalx.pysport.org/analytics-cup-2/cfp)
 - [SkillCorner/opendata](https://github.com/SkillCorner/opendata) — dati, 17 notebook tutorial, viz tools
-- Template submission: [Research](https://github.com/PySport/analytics_cup_research) · [Analyst](https://github.com/PySport/analytics_cup_analyst)
-- Submission dell'edizione 2026: [presentazioni](https://skillcorner.com/event-2026/analytics-cup-2026-presentations)
+- Submission dell'edizione 1.0 (2026): [presentazioni](https://skillcorner.com/event-2026/analytics-cup-2026-presentations), template [Research](https://github.com/PySport/analytics_cup_research) · [Analyst](https://github.com/PySport/analytics_cup_analyst) (non valgono per la 2.0)
 - Risorse e librerie: [notes/risorse.md](notes/risorse.md)

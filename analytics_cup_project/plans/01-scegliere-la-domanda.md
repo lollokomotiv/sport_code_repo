@@ -1,5 +1,47 @@
 # 01 — Scegliere track e domanda
 
+## Decisione del 30/11/2026: esce o tiene
+
+**La domanda:** quando un difensore può arrivare sul ricevitore durante il volo
+del passaggio, conviene uscire o tenere la posizione, e in quali situazioni?
+
+- **Livello 1**, sulle 20 partite, è la consegna. Il body pose (livello 2, 2
+  partite) resta come **analisi aggiuntiva, solo se resta tempo** dopo che il
+  livello 1 è chiuso e il repo gira da zero. Ci sono già quattro repo 2.0 sul
+  pose: se entra, entra come dimostrazione di metodo, non come risultato.
+- **Tipo di contributo:** metodo più tool. Le situazioni di scelta si devono
+  poter costruire da qualsiasi partita in formato SkillCorner.
+- **Perché questa:** è l'unica pista della shortlist senza un concorrente
+  visibile ([`notes/gia-presentato.md`](../notes/gia-presentato.md),
+  aggiornamento del 30/11). SkillCorner misura lo stile e l'esito delle uscite
+  avvenute, non il confronto con il tenere
+  ([`notes/vendor-difesa.md`](../notes/vendor-difesa.md) §4). La verifica sui dati
+  è fatta ([#9](https://github.com/lollokomotiv/sport_code_repo/issues/9),
+  [`explorations/06`](../explorations/06-esce-o-tiene-verifica.ipynb)).
+- **Le tre condizioni della #9** valgono: separare la copertura (esce un
+  compagno) dal mantenimento (non esce nessuno); restringere "poteva uscire" con
+  la distanza al rilascio; finestra di decisione uguale al volo del pallone.
+
+**Prossimo passo: il protocollo, fissato prima di guardare i risultati.** Da
+decidere insieme:
+
+1. la soglia di distanza al rilascio che restringe "poteva uscire";
+2. l'esito, con code leggere (lezione della #8): candidati il recupero o
+   l'interruzione entro 5 s e l'avanzamento del ricevitore;
+3. i confondenti dell'aggiustamento: zona, τ_p, compagni sotto soglia, lunghezza
+   del passaggio;
+4. l'incertezza: bootstrap per partita, poi l'analisi togliendo una partita alla
+   volta;
+5. la robustezza: confronto a parità di posizione della palla fra situazioni
+   osservate e non (il metodo di `backline`, non la semplice restrizione alle
+   osservate); senza il ~20% di uscite già partite al rilascio;
+6. una simulazione di potenza al campione reale, per leggere un eventuale
+   risultato nullo.
+
+Quanto segue è la storia della scelta, lasciata come traccia.
+
+---
+
 **Bloccato da [00](00-capire-i-dati.md).** Scegliere la domanda prima di sapere
 cosa i dati reggono è il modo più comune di sprecare mesi.
 

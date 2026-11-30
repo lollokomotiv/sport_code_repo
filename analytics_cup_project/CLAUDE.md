@@ -76,18 +76,18 @@ Il lavoro vive in **due posti distinti**, e la distinzione non è cosmetica.
 | | Dove | Cosa | Git |
 |---|---|---|---|
 | **Workbench** | `analytics_cup_project/` (questa cartella) | esplorazioni, piani, idee scartate, note | versionato in `sport_code_repo` |
-| **Submission** | `analytics_cup_project/submission/` | il fork del template PySport | **repo separato**, in `.gitignore` |
+| **Submission** | `analytics_cup_project/submission/` | il repo pubblico della consegna | **repo separato**, in `.gitignore` |
 
-La submission è un **fork di `PySport/analytics_cup_<track>`**, con la sua
-history e il suo remote. Sta dentro questa cartella solo per comodità sul disco
-(gli import dal workbench funzionano senza acrobazie), ma git tiene le due
-storie separate e deve continuare a farlo.
+La submission è un **repo GitHub pubblico a sé**, con la sua history e il suo
+remote. Nella 2.0 non c'è un template da forkare. Sta dentro questa cartella
+solo per comodità sul disco (gli import dal workbench funzionano senza
+acrobazie), ma git tiene le due storie separate e deve continuare a farlo.
 
 **Non aggiungere `submission/` al git di `sport_code_repo`.** Se lo fai, git lo
-tratta come embedded repo e il fork smette di essere pushabile dove serve.
+tratta come embedded repo e il repo di consegna smette di essere pushabile dove serve.
 
 Il workbench non è materiale di scarto: racconta come ci sei arrivato, che è la
-parte che il fork non può mostrare. Le idee che non funzionano si annotano, non
+parte che il repo della consegna non può mostrare. Le idee che non funzionano si annotano, non
 si cancellano.
 
 ## 3. I dati non si copiano mai nella submission
@@ -110,7 +110,7 @@ riscaricando da GitHub ogni volta è lento:
 ```
 
 Due modalità, due scopi: locale per la velocità, `load_open_data` per la
-riproducibilità. Il notebook di submission deve girare su una macchina pulita che
+riproducibilità. Il codice della consegna deve girare su una macchina pulita che
 non ha mai visto il tuo filesystem, ed è un requisito scritto, non una buona
 pratica.
 
@@ -146,27 +146,36 @@ conclusione è condizionata a quel contesto.
 dimensioni variano per partita — 104×68, 105×68 e 106×68 fra le 20 disponibili —
 e stanno in `{id}_match.json`: vanno lette, non assunte.
 
-I limiti si dichiarano nei risultati. Con un abstract da 500 parole la tentazione
+I limiti si dichiarano nei risultati. Con un README da 1000 parole e un video da 3 minuti la tentazione
 di tagliarli è forte, ed è il taglio sbagliato.
 
 ## 5. I vincoli formali sono stretti
 
-Dal template di submission:
+Regole dell'edizione 2.0, lette il 30/11/2026 sul
+[regolamento](https://pysport.org/analytics-cup/editions/analytics-cup2/rules) e
+sulla [pagina di consegna](https://pretalx.pysport.org/analytics-cup-2/cfp).
+Il template della 1.0 (notebook da 2000 parole, abstract da 500) **non vale più**.
 
-- `submission.ipynb` nella **root** del fork, **max 2000 parole**
-- tutto il resto del codice in `src/`, **importato** nel notebook — il notebook
-  è narrazione e chiamate, non implementazione
-- abstract nel `README.md`, **max 500 parole**, struttura fissa:
-  Introduction / Methods / Results / Conclusion
-- **max 2 figure, oppure 2 tabelle, oppure 1 figura + 1 tabella**
-- consegna su [pretalx.pysport.org](https://pretalx.pysport.org)
-- solo strumenti **open source**, partecipazione **individuale**
+- **video YouTube di max 3 minuti**, presentato con la voce dell'utente: cosa si
+  è fatto, perché, come, e implicazioni e potenziale open source
+- **repo GitHub pubblico** con tutto il codice, licenza open source e un file
+  `LICENSE.md`. Deve **girare out of the box**: il codice che non gira è causa
+  di squalifica
+- **`README.md` di max 1000 parole**, con **max 2 figure o tabelle in totale**,
+  coerente con il video, con le istruzioni per riprodurre tutto in un ambiente
+  pulito
+- solo i dati SkillCorner della gara: dati aggiuntivi (video, altre partite)
+  significano squalifica immediata
+- niente software proprietario; individuale o in coppia
+- consegna su pretalx entro il **19/12/2026 00:01 UTC**
 
-Violarli *"may result in a point deduction or disqualification"*.
+Giudizio su cinque criteri, 20% ciascuno: **rilevanza, metodo, originalità,
+comunicazione, potenziale open source** (si può riusare, riprodurre, sviluppare?).
 
 Il limite di 2 figure condiziona **che tipo di risultato** puoi presentare, non
-solo l'impaginazione. Tienilo presente quando scegli la domanda: un risultato che
-ha bisogno di sei pannelli per essere capito non è presentabile qui.
+solo l'impaginazione: un risultato che ha bisogno di sei pannelli per essere
+capito non è presentabile qui. E il potenziale open source vale quanto il
+metodo: il codice della consegna è un pacchetto, non un notebook con funzioni.
 
 ## 6. Struttura del workbench
 
@@ -183,7 +192,7 @@ notes/letteratura/   una scheda per paper, con verdetto di fattibilità
 docs/           i paper originali e le Research Directions (non versionati)
 figures/        output visivi; figures/post/ per i media dei post
 posts/          testi dei post pubblicati, con fonte e commit (skill post-x)
-submission/     il fork (gitignored)
+submission/     il repo della consegna (gitignored)
 ```
 
 Venv: `.venv/` in questa cartella (Python 3.12.8, da `requirements.txt`, in `.gitignore`).
