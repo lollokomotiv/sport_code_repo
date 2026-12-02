@@ -36,6 +36,11 @@ successivo possibile e aspetta conferma prima di procedere. In caso di ambiguit�
 fai una domanda mirata invece di svolgere una mole di lavoro su un'assunzione non
 verificata.
 
+**La pagina del percorso.** Un'iterazione che cambia la tesi (una decisione del
+protocollo, un risultato, una correzione) finisce aggiornando e ripubblicando
+`notes/percorso-esce-o-tiene.html`, la pagina da cui l'utente segue il lavoro senza
+ricostruirlo dalla chat. Procedura nella skill `pagina-tesi`.
+
 **Eccezione: i compiti con un criterio di uscita deterministico** — test che
 passano, file prodotti, conteggi verificabili — si possono affidare a un `/goal`
 invece che a passi singoli. Tre condizioni:

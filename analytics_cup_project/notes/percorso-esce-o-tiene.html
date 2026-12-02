@@ -1,0 +1,905 @@
+<title>Esce o tiene</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  Esce o tiene: il percorso della tesi, passo per passo. Pagina del workbench, in italiano.
+  File: analytics_cup_project/notes/percorso-esce-o-tiene.html, pubblicato come Artifact.
+
+  Struttura: header (domanda, data) + 12 <section id="...">, ognuna con un badge di stato:
+    tesi, percorso, situazione, gruppi, esito, confondenti, stima, potenza, robustezza,
+    limiti, registro, glossario.
+  Stati: b-fatto (deciso e calcolato), b-deciso (regola fissata, calcolo da fare),
+         b-corso (in corso), b-fare (da fare), b-prov (tesi provvisoria).
+
+  Per aggiornare dopo un passo che cambia la tesi:
+    1. badge della sezione e pallino nell'indice (classe "dot d-...");
+    2. la riga del passo in #percorso, e la riga "oggi";
+    3. una riga in #registro (decisione o correzione, con la data);
+    4. la data in header e in fondo all'indice.
+  Numeri solo da plans/01, dai notebook e dagli script: mai inventati.
+  I risultati della simulazione di potenza vanno in #potenza-risultati.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: indice laterale fisso + colonna di lettura (come la guida ai dati); sotto i 900px l'indice va in cima. */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#17211C; --muted:#56635B; --line:#D5DCD5; --soft:#E9EEE9;
+  --accent:#0E7A4C; --accent-ink:#0B5E3B;
+  --team-a:#2F5BD3; --team-a-soft:#A9BBEE; --team-b:#C9750E;
+  --warn:#8F4700; --warn-bg:#FBF1E4;
+  --pitch:#E2EBE2; --pitch-line:#9FB2A4;
+  --code-bg:#EAEFEA;
+  --st-done:#0B5E3B; --st-done-bg:#DDEFE4; --st-dec:#2448B0; --st-dec-bg:#E3E9FA;
+  --reach-bg:#CBE4D3; --bar-low:#B7C3BB;
+  --font-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101612; --surface:#172019; --ink:#E3EAE5; --muted:#9BA9A0; --line:#2B372F; --soft:#1C2620;
+    --accent:#3DB37C; --accent-ink:#66C997;
+    --team-a:#6E8FEA; --team-a-soft:#3A4E8C; --team-b:#D98E35;
+    --warn:#E9A55A; --warn-bg:#2A2117;
+    --pitch:#16241B; --pitch-line:#3E5547;
+    --code-bg:#19231C;
+    --st-done:#66C997; --st-done-bg:#173325; --st-dec:#8FA9F0; --st-dec-bg:#1E2847;
+    --reach-bg:#1F3D2B; --bar-low:#3F4E45;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101612; --surface:#172019; --ink:#E3EAE5; --muted:#9BA9A0; --line:#2B372F; --soft:#1C2620;
+  --accent:#3DB37C; --accent-ink:#66C997;
+  --team-a:#6E8FEA; --team-a-soft:#3A4E8C; --team-b:#D98E35;
+  --warn:#E9A55A; --warn-bg:#2A2117;
+  --pitch:#16241B; --pitch-line:#3E5547;
+  --code-bg:#19231C;
+  --st-done:#66C997; --st-done-bg:#173325; --st-dec:#8FA9F0; --st-dec-bg:#1E2847;
+  --reach-bg:#1F3D2B; --bar-low:#3F4E45;
+  color-scheme:dark;
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.page{display:grid;grid-template-columns:14.5rem minmax(0,1fr);gap:3.5rem;max-width:74rem;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2.5rem 5rem}
+main{min-width:0;max-width:47rem}
+
+/* indice */
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1.5rem);align-self:start;max-height:calc(100vh - 3rem);overflow:auto;font-size:.9rem}
+.toc-title{font-family:var(--font-display);font-stretch:85%;font-weight:700;font-size:1.05rem;letter-spacing:.01em;margin:0 0 .75rem}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
+.toc a{display:grid;grid-template-columns:2rem 1fr .6rem;align-items:center;padding:.3rem .5rem;border-radius:5px;color:var(--ink);text-decoration:none}
+.toc a:hover{background:var(--soft)}
+.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.toc .n{font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+.toc .meta{margin-top:1.25rem;font-size:.78rem;color:var(--muted);line-height:1.5}
+.dot{width:.5rem;height:.5rem;border-radius:50%;justify-self:end}
+.d-fatto{background:var(--st-done)}
+.d-deciso{background:var(--st-dec)}
+.d-corso{background:var(--warn)}
+.d-fare{border:1.5px dashed var(--muted);box-sizing:border-box}
+.d-prov{border:1.5px solid var(--accent);box-sizing:border-box}
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr);gap:1.75rem;padding-block:1.5rem 4rem}
+  nav.toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;padding:1rem;background:var(--surface)}
+  .toc ol{grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))}
+}
+
+/* tipografia */
+h1,h2,h3{font-family:var(--font-display);font-stretch:85%;text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.85rem;font-weight:750;display:flex;gap:.6rem;align-items:baseline}
+h2 .n{font-family:var(--font-mono);font-size:.95rem;font-weight:500;color:var(--accent);font-stretch:normal}
+h3{font-size:1.2rem;font-weight:700;margin-top:2rem}
+.eyebrow{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.lead{font-size:1.1rem;color:var(--ink);max-width:40rem}
+.byline{font-size:.85rem;color:var(--muted)}
+p{margin:0}
+.prose > * + *{margin-top:1rem}
+.prose > h3 + *{margin-top:.6rem}
+section{scroll-margin-top:1rem;padding-top:2.75rem;margin-top:2.75rem;border-top:1px solid var(--line)}
+header.top{display:grid;gap:.9rem}
+a{color:var(--accent-ink);text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+code{font-family:var(--font-mono);font-size:.84em;background:var(--code-bg);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+ul.plain{margin:0;padding-left:1.15rem;display:grid;gap:.45rem}
+.num{font-variant-numeric:tabular-nums}
+strong{font-weight:600}
+
+/* intestazione di sezione con stato */
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 1rem}
+.badge{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;font-weight:500;
+  padding:.2rem .6rem;border-radius:999px;border:1px solid transparent;white-space:nowrap;line-height:1.3}
+.badge::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor;box-sizing:border-box}
+.b-fatto{color:var(--st-done);background:var(--st-done-bg)}
+.b-deciso{color:var(--st-dec);background:var(--st-dec-bg)}
+.b-corso{color:var(--warn);background:var(--warn-bg)}
+.b-fare{color:var(--muted);border:1px dashed var(--muted)}
+.b-fare::before{background:transparent;border:1.5px dashed currentColor}
+.b-prov{color:var(--accent-ink);border:1px solid var(--accent)}
+.b-prov::before{background:transparent;border:1.5px solid currentColor}
+
+/* tabelle */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:.5rem .7rem;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--soft);white-space:nowrap}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td code{white-space:nowrap}
+td.good{color:var(--st-done);font-weight:600}
+td.bad{color:var(--warn);font-weight:600}
+tr.sep td{background:var(--soft);font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;padding-block:.3rem}
+
+/* riquadri */
+.trap{border:1px solid var(--line);background:var(--warn-bg);border-radius:6px;padding:.85rem 1rem;display:grid;gap:.35rem}
+.trap .lbl,.note .lbl{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);font-weight:500}
+.note{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:.85rem 1rem;display:grid;gap:.35rem}
+.note .lbl{color:var(--muted)}
+.box{border:2px solid var(--accent);border-radius:10px;background:var(--surface);padding:1.4rem 1.4rem 1.6rem;display:grid;gap:.7rem}
+.box .q{font-family:var(--font-display);font-stretch:88%;font-size:1.35rem;font-weight:650;line-height:1.3;text-wrap:balance}
+.box .lbl{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);font-weight:500}
+.box p.sub{font-size:.9rem;color:var(--muted)}
+.placeholder{border:1.5px dashed var(--line);border-radius:6px;padding:1rem;color:var(--muted);font-size:.9rem;text-align:center}
+
+/* figure */
+figure{margin:0;display:grid;gap:.6rem}
+.fig-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:.6rem}
+.fig-scroll svg{display:block;width:100%;height:auto}
+.svg-w{min-width:600px}
+.svg-m{min-width:480px}
+figcaption{font-size:.85rem;color:var(--muted);line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.legend svg{width:14px;height:14px;flex:none}
+
+/* classi SVG */
+.pitch-bg{fill:var(--pitch)}
+.reach{fill:var(--reach-bg);stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4}
+.pa{fill:var(--team-a);stroke:var(--surface);stroke-width:1.5}
+.pb{fill:var(--team-b);stroke:var(--surface);stroke-width:1.5}
+.pb.out{fill:var(--surface);stroke:var(--team-b);stroke-width:2}
+.ball{fill:var(--ink);stroke:var(--surface);stroke-width:1}
+.target{stroke:var(--ink);stroke-width:1.5;fill:none}
+.pass-ln{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.vel{stroke:var(--muted);stroke-width:1.6;fill:none}
+.arrow-head{fill:var(--muted)}
+.arrow-ink{fill:var(--ink)}
+.lbl-svg{fill:var(--ink);font-family:var(--font-body);font-weight:500;font-size:12px}
+.lbl-mute{fill:var(--muted);font-family:var(--font-body);font-size:11.5px}
+.lbl-mono{fill:var(--ink);font-family:var(--font-mono);font-size:11.5px}
+.lbl-mono-mute{fill:var(--muted);font-family:var(--font-mono);font-size:11px}
+.lbl-acc{fill:var(--accent-ink);font-family:var(--font-body);font-weight:600;font-size:12px}
+.halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.halo-p{paint-order:stroke;stroke:var(--pitch);stroke-width:4px;stroke-linejoin:round}
+.scale-ln{stroke:var(--ink);stroke-width:1.5}
+/* linea del tempo */
+.tl-flight{fill:var(--soft)}
+.tl-out{fill:var(--st-done-bg)}
+.tl-gia{fill:var(--warn)}
+.tl-new{fill:var(--team-b)}
+.tl-tick{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.tl-axis{stroke:var(--muted);stroke-width:1}
+/* albero e flussi */
+.j-box{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}
+.j-box.main{stroke:var(--accent);stroke-width:2.2}
+.j-box.side{stroke:var(--muted);stroke-dasharray:4 3}
+.j-title{fill:var(--ink);font-family:var(--font-display);font-stretch:88%;font-size:15px;font-weight:700}
+.j-num{fill:var(--ink);font-family:var(--font-mono);font-size:12px;font-weight:500}
+.j-sub{fill:var(--muted);font-family:var(--font-body);font-size:11.5px}
+.j-edge{stroke:var(--muted);stroke-width:1.4;fill:none}
+.j-edge.main{stroke:var(--accent);stroke-width:1.8}
+.j-key{fill:var(--accent-ink);font-family:var(--font-mono);font-size:11px}
+.j-key.mute{fill:var(--muted)}
+.chip{fill:var(--soft);stroke:var(--line);stroke-width:1}
+.chip.rep{fill:var(--st-done-bg);stroke:var(--accent);stroke-width:1.5}
+/* quadranti */
+.q-good{fill:var(--st-done-bg)}
+.q-bad{fill:var(--warn-bg)}
+.q-mid{fill:var(--surface)}
+.q-band{fill:var(--soft);fill-opacity:.9}
+.q-axis{stroke:var(--ink);stroke-width:1.4}
+.q-t{font-family:var(--font-display);font-stretch:88%;font-size:17px;font-weight:700;fill:var(--ink)}
+.q-t.good{fill:var(--st-done)}
+.q-t.bad{fill:var(--warn)}
+.q-s{font-family:var(--font-body);font-size:11.5px;fill:var(--muted)}
+.q-frame{fill:none;stroke:var(--line);stroke-width:1}
+/* barre divergenti */
+.db-hi{fill:var(--accent)}
+.db-lo{fill:var(--bar-low)}
+.db-ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.db-zero{stroke:var(--ink);stroke-width:1.2}
+
+/* barre orizzontali */
+.bars{display:grid;grid-template-columns:minmax(8rem,max-content) minmax(0,1fr) 4.2rem;gap:.45rem .8rem;align-items:center;font-size:.86rem}
+.bars .track{height:12px;background:var(--soft);border-radius:0 4px 4px 0;position:relative}
+.bars .fill{height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.bars .fill.mute{background:var(--bar-low)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+.bars-cap{font-size:.8rem;color:var(--muted)}
+
+/* percorso */
+.steps{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.steps li{display:grid;grid-template-columns:4.6rem minmax(0,1fr) auto;gap:.3rem 1rem;padding:.75rem 1rem;border-top:1px solid var(--line);align-items:baseline}
+.steps li:first-child{border-top:0}
+.steps .when{font-family:var(--font-mono);font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.steps .what{display:grid;gap:.1rem;min-width:0}
+.steps .what b{font-weight:600}
+.steps .what span{font-size:.88rem;color:var(--muted)}
+.steps .what a{font-size:.8rem}
+.steps li.today{display:flex;align-items:center;gap:.7rem;padding:.4rem 1rem;background:var(--warn-bg);font-family:var(--font-mono);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--warn)}
+.steps li.today::after{content:"";flex:1;border-top:1.5px solid var(--warn)}
+.steps .pn{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);font-weight:400}
+@media (max-width:560px){.steps li{grid-template-columns:minmax(0,1fr) auto}.steps .when{grid-column:1/-1}}
+
+/* limiti */
+.limits{display:grid;gap:.9rem}
+.limit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.limit h4{margin:0 0 .3rem;font-family:var(--font-display);font-stretch:88%;font-size:1.02rem;font-weight:700}
+.limit .imp{font-size:.9rem;color:var(--muted)}
+.limit .imp b{display:block;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);font-weight:500;margin-bottom:.2rem}
+.limit p{font-size:.92rem}
+@media (max-width:640px){.limit{grid-template-columns:minmax(0,1fr)}}
+
+/* glossario */
+dl.gloss{margin:0;display:grid;grid-template-columns:minmax(9rem,max-content) minmax(0,1fr);gap:.55rem 1.2rem;font-size:.92rem}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:0;color:var(--ink)}
+@media (max-width:560px){dl.gloss{grid-template-columns:minmax(0,1fr);gap:.1rem}dl.gloss dd{margin-bottom:.6rem}}
+
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
+footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
+</style>
+
+<div class="page">
+<nav class="toc" aria-label="Indice">
+  <p class="toc-title">Indice</p>
+  <ol>
+    <li><a href="#tesi"><span class="n">1</span><span>La tesi e cosa abbiamo trovato</span><span class="dot d-prov"></span></a></li>
+    <li><a href="#percorso"><span class="n">2</span><span>Dove siamo</span><span></span></a></li>
+    <li><a href="#situazione"><span class="n">3</span><span>La situazione di scelta</span><span class="dot d-fatto"></span></a></li>
+    <li><a href="#gruppi"><span class="n">4</span><span>Chi esce e chi tiene</span><span class="dot d-fatto"></span></a></li>
+    <li><a href="#esito"><span class="n">5</span><span>Come finisce l'azione</span><span class="dot d-fatto"></span></a></li>
+    <li><a href="#confondenti"><span class="n">6</span><span>Confronto alla pari</span><span class="dot d-fatto"></span></a></li>
+    <li><a href="#stima"><span class="n">7</span><span>Come si stima</span><span class="dot d-fatto"></span></a></li>
+    <li><a href="#potenza"><span class="n">8</span><span>Simulazione di potenza</span><span class="dot d-fatto"></span></a></li>
+    <li><a href="#robustezza"><span class="n">9</span><span>Controlli di robustezza</span><span class="dot d-fatto"></span></a></li>
+    <li><a href="#limiti"><span class="n">10</span><span>Limiti</span><span></span></a></li>
+    <li><a href="#registro"><span class="n">11</span><span>Registro</span><span></span></a></li>
+    <li><a href="#glossario"><span class="n">12</span><span>Glossario</span><span></span></a></li>
+  </ol>
+  <p class="meta">Aggiornata il 02/12/2026.<br>Prossimo passo: il repo pubblico.</p>
+</nav>
+
+<main>
+<header class="top">
+  <p class="eyebrow">Analytics Cup 2.0 · pista scelta il 30/11/2026</p>
+  <h1>Esce o tiene</h1>
+  <p class="lead">Quando un difensore può arrivare sul ricevitore mentre il pallone è in volo, conviene uscire o tenere la posizione? E in quali situazioni? Qui si segue il lavoro passo per passo: cosa abbiamo deciso, perché, cosa abbiamo trovato e cosa manca.</p>
+  <p class="byline">Aggiornata il 02/12/2026, dopo i risultati e i controlli di robustezza. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>12</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
+</header>
+
+<!-- 1 -->
+<section id="tesi" class="prose">
+  <div class="sec-head"><h2><span class="n">§1</span>La tesi e cosa abbiamo trovato</h2><span class="badge b-prov">provvisoria</span></div>
+  <div class="box">
+    <span class="lbl">Tesi, dopo risultati e robustezza (02/12)</span>
+    <p class="q">Quando un difensore può arrivare sul ricevitore, uscire mentre il pallone è in volo toglie all'attacco circa 4 metri, ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia non cambia come finisce il possesso.</p>
+    <p class="sub">Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
+  </div>
+
+  <h3>Cosa misuriamo</h3>
+  <ul class="plain">
+    <li><strong>L'unità è la situazione:</strong> un passaggio riuscito con almeno un difensore che poteva uscire sul ricevitore. Tutte le squadre insieme.</li>
+    <li><strong>Il risultato</strong> è di quanto uscire cambia tre cose, a parità di situazione: la quota di palle perse dall'attacco, la quota di giocate in avanti, i metri guadagnati dall'attacco subito dopo. L'EPV di SkillCorner si guarda accanto, solo come controllo.</li>
+    <li><strong>Poi lo stesso calcolo dentro pochi tipi di situazione</strong>, per dire dove conviene.</li>
+    <li><strong>Squadre e giocatori non sono risultati.</strong> Le squadre entrano solo come correzione.</li>
+  </ul>
+
+  <div class="trap">
+    <span class="lbl">Cosa confrontiamo, esattamente</span>
+    <p><strong>Uscire durante il volo contro aspettare il controllo.</strong> "Esce" vuol dire che un difensore parte verso il ricevitore mentre il pallone viaggia. "Tiene" vuol dire che nessuno parte durante il volo: dopo la ricezione un difensore può comunque andare sul portatore. Il confronto quindi non è "pressare contro non pressare", ma "aggredire mentre la palla è in aria contro aspettare che il ricevitore la controlli".</p>
+    <p><strong>La scelta è della difesa, non del singolo.</strong> Basta che esca uno dei difensori che potevano arrivare; non distinguiamo se il più vicino o un altro. Chi esce e chi copre condividono l'esito.</p>
+    <p><strong>"Qualcuno può uscire" non vale sempre.</strong> Succede in 8.575 passaggi riusciti su 11.322, circa 3 su 4. Negli altri nessun difensore arriva sul ricevitore in tempo e non c'è una scelta da giudicare.</p>
+    <p><strong>È una media su tutte le squadre dell'A-League.</strong> Non dice che una squadra dovrebbe pressare di più. "Chi dovrebbe uscire e chi coprire" è un'altra domanda, per difensore, che lasciamo come sviluppo.</p>
+  </div>
+
+  <h3>La figura</h3>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-m" viewBox="0 0 600 430" role="img" aria-label="Risultati: per ogni tipo di situazione, variazione delle palle perse in orizzontale e delle giocate in avanti in verticale, con intervalli al 95%. Totale, ricevitore che arretra e dentro al campo stanno nel quadrante in cui uscire conviene; fascia, ricevitore fermo e ricevitore che avanza hanno intervalli che comprendono lo zero.">
+        <rect class="q-good" x="325.0" y="195.0" width="235.0" height="175.0"/>
+        <rect class="q-frame" x="90" y="20" width="470" height="350"/>
+        <line class="q-axis" x1="90" y1="195.0" x2="560" y2="195.0"/>
+        <line class="q-axis" x1="325.0" y1="20" x2="325.0" y2="370"/>
+        <text class="q-t good" x="550" y="358" text-anchor="end">uscire conviene</text>
+        <text class="q-t bad" x="100" y="44">uscire non conviene</text>
+        <line x1="314.0" y1="243.2" x2="409.8" y2="243.2" stroke="var(--ink)" stroke-width="2"/><line x1="362.2" y1="276.8" x2="362.2" y2="206.7" stroke="var(--ink)" stroke-width="2"/><circle cx="362.2" cy="243.2" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg halo" x="372.2" y="259.2" text-anchor="start">totale</text><line x1="287.3" y1="275.0" x2="433.1" y2="275.0" stroke="#f47230" stroke-width="2"/><line x1="359.5" y1="321.3" x2="359.5" y2="218.7" stroke="#f47230" stroke-width="2"/><circle cx="359.5" cy="275.0" r="5" fill="#f47230" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg halo" x="369.5" y="289.0" text-anchor="start">ricevitore arretra</text><line x1="295.8" y1="215.3" x2="455.6" y2="215.3" stroke="#00a888" stroke-width="2"/><line x1="377.7" y1="258.6" x2="377.7" y2="171.8" stroke="#00a888" stroke-width="2"/><circle cx="377.7" cy="215.3" r="5" fill="#00a888" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg halo" x="387.7" y="207.3" text-anchor="start">ricevitore fermo</text><line x1="233.2" y1="240.6" x2="450.0" y2="240.6" stroke="#d28e05" stroke-width="2"/><line x1="344.9" y1="318.6" x2="344.9" y2="162.5" stroke="#d28e05" stroke-width="2"/><circle cx="344.9" cy="240.6" r="5" fill="#d28e05" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg halo" x="334.9" y="232.6" text-anchor="end">ricevitore avanza</text><line x1="222.0" y1="165.9" x2="363.2" y2="165.9" stroke="#257de0" stroke-width="2"/><line x1="288.6" y1="207.4" x2="288.6" y2="122.7" stroke="#257de0" stroke-width="2"/><circle cx="288.6" cy="165.9" r="5" fill="#257de0" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg halo" x="278.6" y="157.9" text-anchor="end">fascia</text><line x1="369.7" y1="309.4" x2="475.1" y2="309.4" stroke="#e24d8b" stroke-width="2"/><line x1="425.3" y1="353.2" x2="425.3" y2="254.5" stroke="#e24d8b" stroke-width="2"/><circle cx="425.3" cy="309.4" r="5" fill="#e24d8b" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg halo" x="435.3" y="325.4" text-anchor="start">dentro</text>
+        <text class="lbl-mono-mute" x="90.0" y="386" text-anchor="middle">-10</text><text class="lbl-mono-mute" x="207.5" y="386" text-anchor="middle">-5</text><text class="lbl-mono-mute" x="325.0" y="386" text-anchor="middle">0</text><text class="lbl-mono-mute" x="442.5" y="386" text-anchor="middle">+5</text><text class="lbl-mono-mute" x="560.0" y="386" text-anchor="middle">+10</text><text class="lbl-mono-mute" x="82" y="374.0" text-anchor="end">-10</text><text class="lbl-mono-mute" x="82" y="286.5" text-anchor="end">-5</text><text class="lbl-mono-mute" x="82" y="199.0" text-anchor="end">0</text><text class="lbl-mono-mute" x="82" y="111.5" text-anchor="end">+5</text><text class="lbl-mono-mute" x="82" y="24.0" text-anchor="end">+10</text>
+        <text class="lbl-svg" x="560" y="410" text-anchor="end">palle perse dall'attacco, esce − tiene (punti percentuali) →</text>
+        <text class="lbl-svg" x="0" y="0" text-anchor="middle" transform="translate(40 195.0) rotate(-90)">giocate in avanti, esce − tiene (punti) →</text>
+      </svg>
+    </div>
+    <figcaption>Ogni punto è la stima per un tipo di situazione, le croci sono gli intervalli al 95% (bootstrap per partita). Se una croce attraversa un asse, su quell'esito non si vede una differenza. La costruzione bassa, esplorativa, è nella tabella sotto. Fonte: <code>explorations/11-risultati.ipynb</code>.</figcaption>
+  </figure>
+
+  <h3>I numeri</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tipo</th><th class="r">Palle perse</th><th class="r">Giocate in avanti</th><th>Lettura</th><th class="r">Metri</th></tr></thead>
+    <tbody>
+      <tr><td><strong>totale</strong></td><td class="r">+1,6 [−0,5, +3,6]</td><td class="r">−2,8 [−4,7, −0,7]</td><td class="good">conviene</td><td class="r">−4,1</td></tr>
+      <tr><td>ricevitore arretra</td><td class="r">+1,5 [−1,6, +4,6]</td><td class="r">−4,6 [−7,2, −1,4]</td><td class="good">conviene</td><td class="r">−3,0</td></tr>
+      <tr><td>ricevitore fermo</td><td class="r">+2,2 [−1,2, +5,6]</td><td class="r">−1,2 [−3,6, +1,3]</td><td>non si vede</td><td class="r">−4,0</td></tr>
+      <tr><td>ricevitore avanza</td><td class="r">+0,9 [−3,9, +5,3]</td><td class="r">−2,6 [−7,1, +1,9]</td><td>non si vede</td><td class="r">−5,7</td></tr>
+      <tr><td>dentro</td><td class="r">+4,3 [+1,9, +6,4]</td><td class="r">−6,5 [−9,0, −3,4]</td><td class="good">conviene</td><td class="r">−4,0</td></tr>
+      <tr><td>fascia</td><td class="r">−1,6 [−4,4, +1,6]</td><td class="r">+1,7 [−0,7, +4,1]</td><td>non si vede</td><td class="r">−4,3</td></tr>
+      <tr><td>costruzione bassa (esplorativa)</td><td class="r">+1,5 [−3,8, +7,5]</td><td class="r">−2,1 [−7,9, +4,3]</td><td>non si vede</td><td class="r">−0,6</td></tr>
+    </tbody>
+  </table></div>
+  <p class="bars-cap">Differenza esce − tiene: punti percentuali per le quote (base: 17,5% di palle perse, 22,5% di giocate in avanti), metri per l'avanzamento. Tutte le differenze sui metri, tranne la costruzione bassa, hanno l'intervallo sotto zero.</p>
+  <ul class="plain">
+    <li><strong>Il risultato più netto è dentro contro fascia.</strong> La differenza è fuori dal rumore su tutti e due gli esiti: palle perse −5,8 [−8,7, −2,1], giocate in avanti +8,2 [+4,2, +11,5]. È il contrario dell'idea della linea laterale alleata di chi pressa.</li>
+    <li><strong>I tre tipi di ricevitore non si distinguono</strong> sull'esito principale: la simulazione diceva che servivano circa 9 punti di differenza. Sui metri sì: uscire su chi avanza toglie 5,7 m, su chi arretra 3,0.</li>
+    <li><strong>Regge</strong> togliendo una partita alla volta e mettendo la partita al posto delle squadre. Solo 4 situazioni escono per sovrapposizione.</li>
+    <li><strong>L'EPV va nella stessa direzione</strong> (−0,48 punti di probabilità di segnare), ma è circolare: il modello vede dove sono i difensori.</li>
+    <li><strong>Due timori controllati.</strong> Le giocate di prima non sfuggono al gruppo "esce": quando si esce sono di più (21% contro 15%). E i metri si spostano su tutta la distribuzione, non per poche azioni estreme.</li>
+    <li><strong>Cautela:</strong> l'intervallo delle giocate in avanti sul totale arriva a −0,7, vicino allo zero, e gli intervalli sono un po' ottimisti (§8).</li>
+  </ul>
+
+  <h3>La regola di lettura, fissata prima</h3>
+  <p>"Sopra" o "sotto" zero vuol dire tutto l'intervallo al 95% da una parte. Per chi difende sono favorevoli più palle perse e meno giocate in avanti.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Esiti</th><th>Lettura</th></tr></thead>
+    <tbody>
+      <tr><td>almeno uno favorevole, nessuno sfavorevole</td><td class="good">uscire conviene</td></tr>
+      <tr><td>almeno uno sfavorevole, nessuno favorevole</td><td class="bad">uscire non conviene</td></tr>
+      <tr><td>uno favorevole e uno sfavorevole</td><td>scambio</td></tr>
+      <tr><td>tutti e due gli intervalli comprendono lo zero</td><td>non si vede</td></tr>
+    </tbody>
+  </table></div>
+  <p>Completata il 02/12, prima dei risultati: la prima versione non copriva tre combinazioni. I metri e l'EPV si riportano accanto e non entrano nella regola.</p>
+</section>
+
+<!-- 2 -->
+<section id="percorso" class="prose">
+  <div class="sec-head"><h2><span class="n">§2</span>Dove siamo</h2></div>
+  <p>I sette punti del protocollo in <code>plans/01</code>, nell'ordine in cui li facciamo, più quello che serve per consegnare. La simulazione di potenza (punto 7) è stata anticipata prima dei risultati.</p>
+  <div class="legend">
+    <span><span class="badge b-fatto">fatto</span> deciso e calcolato</span>
+    <span><span class="badge b-deciso">deciso</span> regola fissata, calcolo da fare</span>
+    <span><span class="badge b-corso">in corso</span></span>
+    <span><span class="badge b-fare">da fare</span></span>
+  </div>
+  <ol class="steps">
+    <li><span class="when">30/11</span><span class="what"><b>Soglia "poteva uscire" <span class="pn">punto 1</span></b><span>τ_p sotto 2,18 s: chi è sotto soglia poteva arrivare sul ricevitore.</span><a href="#situazione">§3</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">01/12</span><span class="what"><b>Esito <span class="pn">punto 2</span></b><span>Come finisce il possesso del ricevitore, e i metri guadagnati.</span><a href="#esito">§5</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">01–02/12</span><span class="what"><b>Confronto fra situazioni <span class="pn">punto 3</span></b><span>Un esito per situazione: si confrontano le situazioni in cui qualcuno esce con quelle in cui non esce nessuno.</span><a href="#gruppi">§4</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">02/12</span><span class="what"><b>Confondenti e tipi di situazione <span class="pn">punto 4</span></b><span>Per cosa si corregge il confronto, e in quali tipi lo si ripete.</span><a href="#confondenti">§6</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">02/12</span><span class="what"><b>Stimatore e incertezza <span class="pn">punto 5</span></b><span>AIPW, bootstrap per partita, una partita tolta alla volta, regola di lettura.</span><a href="#stima">§7</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">02/12</span><span class="what"><b>Simulazione di potenza <span class="pn">punto 7</span></b><span>Sul totale si vede un effetto di 3,2 punti di palle perse, nei tipi 4,5–5,7, fra due tipi circa 9.</span><a href="#potenza">§8</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">02/12</span><span class="what"><b>Risultati</b><span>Uscire riduce le giocate in avanti e toglie 4 m; ruba palloni solo dentro al campo.</span><a href="#tesi">§1</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">02/12</span><span class="what"><b>Robustezza <span class="pn">punto 6</span></b><span>Reggono i metri, "conviene" dentro al campo e "non si vede" in fascia; regge meno la media sul totale.</span><a href="#robustezza">§9</a></span><span class="badge b-fatto">fatto</span></li>
+    <li class="today">oggi, 02/12</li>
+    <li><span class="when">8–11/12</span><span class="what"><b>Repo pubblico</b><span>Pacchetto in inglese, test, dati scaricati da remoto, prova in un ambiente pulito.</span></span><span class="badge b-fare">da fare</span></li>
+    <li><span class="when">12–15/12</span><span class="what"><b>README e video</b><span>README di al massimo 1000 parole e 2 figure; video di al massimo 3 minuti, con la tua voce.</span></span><span class="badge b-fare">da fare</span></li>
+    <li><span class="when">16/12</span><span class="what"><b>Consegna su pretalx</b><span>La chiusura è il 19/12/2026 alle 00:01 UTC (01:01 in Italia). 17 e 18/12 sono margine.</span></span><span class="badge b-fare">da fare</span></li>
+  </ol>
+</section>
+
+<!-- 3 -->
+<section id="situazione" class="prose">
+  <div class="sec-head"><h2><span class="n">§3</span>La situazione di scelta</h2><span class="badge b-fatto">fatto · 30/11</span></div>
+  <p>Si parte da un passaggio riuscito fra due compagni. Dal momento in cui il pallone parte (il <strong>rilascio</strong>) a quando il compagno lo controlla (la <strong>ricezione</strong>) passano in mediana 1,3 secondi. In quel volo ogni difensore vicino ha una scelta: partire verso il ricevitore o restare dov'è.</p>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-w" viewBox="0 0 720 160" role="img" aria-label="Linea del tempo di una situazione: al rilascio si fotografa la situazione; durante il volo un difensore può uscire, e l'uscita è nuova se parte dopo i primi 2 frame; dalla ricezione si misura l'esito fino a 5 secondi.">
+        <line class="tl-tick" x1="70" y1="38" x2="70" y2="108"/>
+        <line class="tl-tick" x1="300" y1="38" x2="300" y2="108"/>
+        <line class="tl-tick" x1="680" y1="38" x2="680" y2="108"/>
+        <text class="lbl-svg" x="70" y="30" text-anchor="middle">rilascio</text>
+        <text class="lbl-svg" x="300" y="30" text-anchor="middle">ricezione</text>
+        <text class="lbl-svg" x="680" y="30" text-anchor="end">5 s dopo la ricezione</text>
+        <rect class="tl-gia" x="70" y="56" width="40" height="8"/>
+        <rect class="tl-new" x="110" y="56" width="190" height="8"/>
+        <text class="lbl-mute" x="90" y="50" text-anchor="middle">già in corso</text>
+        <text class="lbl-mute" x="205" y="50" text-anchor="middle">uscita nuova</text>
+        <rect class="tl-flight" x="70" y="76" width="230" height="28"/>
+        <rect class="tl-out" x="300" y="76" width="380" height="28"/>
+        <text class="lbl-mono" x="185" y="94" text-anchor="middle">volo · mediana 1,3 s</text>
+        <text class="lbl-mono" x="490" y="94" text-anchor="middle">misura dell'esito</text>
+        <text class="lbl-mute" x="185" y="126" text-anchor="middle">finestra della scelta</text>
+        <text class="lbl-mute" x="490" y="126" text-anchor="middle">fino al primo fra 5 s, gioco fermo e perdita</text>
+        <text class="lbl-mute" x="70" y="148">al rilascio si fotografa la situazione: posizioni, velocità, contesto</text>
+      </svg>
+    </div>
+    <figcaption>Non in scala: i primi 2 frame (0,2 s) sono allargati. Tutto quello che descrive la situazione è misurato al rilascio, prima della scelta: misurarlo dopo vorrebbe dire usare qualcosa che l'uscita ha già cambiato.</figcaption>
+  </figure>
+
+  <h3>Chi poteva uscire</h3>
+  <p>Non tutti i difensori potevano davvero arrivare sul ricevitore. Per ognuno calcoliamo <strong>τ_p</strong>: il tempo minimo per arrivare al punto in cui il ricevitore riceve, partendo dalla posizione e dalla velocità al rilascio. Il modello del moto è quello di <code>lib/pressione.py</code>: il giocatore accelera fino a un massimo di 10 m/s.</p>
+  <p>La soglia è <strong>2,18 s</strong>: il 90% delle uscite vere (pressure e pressing partite durante il volo) ha τ_p sotto quel valore. Chi è sotto soglia "poteva uscire".</p>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-m" viewBox="0 0 600 320" role="img" aria-label="Schema in scala: il cerchio di 13 metri attorno al punto di ricezione è dove arriva in 2,18 secondi un difensore fermo. Un difensore vicino e fermo è dentro; uno a 15 metri che corre verso il punto è dentro; uno vicino che va altrove è fuori; uno lontano è fuori.">
+        <defs>
+          <marker id="va" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+        </defs>
+        <rect class="pitch-bg" x="0" y="0" width="600" height="320" rx="6"/>
+        <circle class="reach" cx="300" cy="165" r="91"/>
+        <line class="pass-ln" x1="224" y1="222" x2="295" y2="168"/>
+        <circle class="target" cx="300" cy="165" r="6"/>
+        <circle class="pa" cx="218" cy="227" r="7"/>
+        <circle class="ball" cx="228" cy="219" r="3.2"/>
+        <circle class="pa" cx="322" cy="128" r="7"/>
+        <line class="vel" x1="317" y1="137" x2="305" y2="156" marker-end="url(#va)"/>
+        <circle class="pb" cx="340" cy="150" r="7"/>
+        <circle class="pb" cx="205" cy="127" r="7"/>
+        <line class="vel" x1="214" y1="130" x2="238" y2="140" marker-end="url(#va)"/>
+        <circle class="pb out" cx="360" cy="217" r="7"/>
+        <line class="vel" x1="366" y1="223" x2="386" y2="243" marker-end="url(#va)"/>
+        <circle class="pb out" cx="425" cy="110" r="7"/>
+        <text class="lbl-svg halo-p" x="208" y="246" text-anchor="end">passatore</text>
+        <text class="lbl-svg halo-p" x="312" y="124" text-anchor="end">ricevitore</text>
+        <text class="lbl-svg halo-p" x="310" y="178">punto di ricezione</text>
+        <text class="lbl-acc halo-p" x="351" y="154">dentro</text>
+        <text class="lbl-acc halo-p" x="195" y="122" text-anchor="end">dentro: corre verso il punto</text>
+        <text class="lbl-svg halo-p" x="394" y="228">fuori: vicino, ma va altrove</text>
+        <text class="lbl-svg halo-p" x="436" y="114">fuori: lontano</text>
+        <text class="lbl-mute halo-p" x="300" y="274" text-anchor="middle">da fermo, in 2,18 s si arriva fino a 13,0 m</text>
+        <line class="scale-ln" x1="24" y1="300" x2="94" y2="300"/>
+        <line class="scale-ln" x1="24" y1="295" x2="24" y2="305"/>
+        <line class="scale-ln" x1="94" y1="295" x2="94" y2="305"/>
+        <text class="lbl-mono" x="59" y="290" text-anchor="middle">10 m</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" class="pa"/></svg>attacco</span>
+      <span><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" class="pb"/></svg>difensore sotto soglia: poteva uscire</span>
+      <span><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" class="pb out"/></svg>sopra soglia</span>
+      <span><svg viewBox="0 0 14 14" aria-hidden="true"><line x1="1" y1="7" x2="13" y2="7" class="vel"/></svg>velocità al rilascio</span>
+    </div>
+    <figcaption>Schema in scala con posizioni inventate. La regola invece è quella vera. τ_p conta anche la velocità: chi corre già verso il punto entra da più lontano, e chi è vicino ma va altrove resta fuori.</figcaption>
+  </figure>
+  <ul class="plain">
+    <li><strong>Da fermo, 2,18 s vogliono dire 13,0 m.</strong> Fra 13 e 16 m entra solo chi sta già correndo verso quel punto.</li>
+    <li><strong>"Poteva uscire" non vuol dire "poteva arrivare prima del pallone".</strong> Da fermo, in 1,3 s si coprono 5,7 m. Vuol dire arrivare sul ricevitore poco dopo il controllo. Uscire vuol dire partire durante il volo.</li>
+    <li><strong>Quanti sono:</strong> 24.377 coppie difensore × passaggio sotto soglia, in 8.575 situazioni, su 11.322 passaggi riusciti nelle 20 partite.</li>
+    <li><strong>La soglia in metri</strong> (15,8 m, senza velocità) resta come controllo di robustezza.</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section id="gruppi" class="prose">
+  <div class="sec-head"><h2><span class="n">§4</span>Chi esce e chi tiene</h2><span class="badge b-fatto">fatto · 01–02/12</span></div>
+  <p><strong>Cosa conta come uscire.</strong> Un ingaggio <code>pressure</code> o <code>pressing</code> di SkillCorner, cioè un difensore che va ad aggredire il portatore. Le rincorse da dietro (<code>recovery_press</code>) e le contropressioni dopo una palla persa (<code>counter_press</code>) non contano: in quei casi il difensore non sceglie fra lasciare la posizione e tenerla.</p>
+  <p><strong>Uscita nuova o già in corso.</strong> SkillCorner fa partire a 2 frame dal rilascio le uscite che erano già in corso quando il pallone è partito. Per quelle il passaggio non viene prima della scelta, quindi restano fuori dal confronto. Non sono poche: il 36,8% delle uscite nel volo.</p>
+  <p><strong>Il confronto si fa fra situazioni, non fra difensori.</strong> L'esito è uno per situazione: chi esce e il compagno che copre hanno lo stesso esito. Per questo il gruppo si assegna alla situazione intera.</p>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-w" viewBox="0 0 720 330" role="img" aria-label="Albero dei gruppi: su 8.575 situazioni, 2.085 hanno un'uscita nuova sotto soglia; di queste 1.893 sono esce e 192 miste. Delle 6.490 senza, 3.490 sono tiene e 3.000 restano fuori. Il confronto principale è 1.893 contro 3.490.">
+        <rect class="j-box" x="170" y="10" width="380" height="48" rx="6"/>
+        <text class="j-num" x="360" y="30" text-anchor="middle">8.575 situazioni</text>
+        <text class="j-sub" x="360" y="48" text-anchor="middle">c'è un'uscita nuova di un difensore sotto soglia?</text>
+        <path class="j-edge" d="M360 58 V74 H180 V104"/>
+        <path class="j-edge" d="M360 58 V74 H540 V104"/>
+        <text class="j-key" x="250" y="92" text-anchor="middle">sì · 2.085</text>
+        <text class="j-key mute" x="470" y="92" text-anchor="middle">no · 6.490</text>
+        <rect class="j-box" x="20" y="104" width="320" height="54" rx="6"/>
+        <text class="j-sub" x="180" y="126" text-anchor="middle">nello stesso volo c'è anche un'uscita</text>
+        <text class="j-sub" x="180" y="144" text-anchor="middle">già in corso o una rincorsa?</text>
+        <rect class="j-box" x="380" y="104" width="320" height="54" rx="6"/>
+        <text class="j-sub" x="540" y="126" text-anchor="middle">parte qualcun altro durante il volo,</text>
+        <text class="j-sub" x="540" y="144" text-anchor="middle">anche sopra soglia?</text>
+        <path class="j-edge main" d="M180 158 V180 H90 V210"/>
+        <path class="j-edge" d="M180 158 V180 H270 V210"/>
+        <path class="j-edge main" d="M540 158 V180 H450 V210"/>
+        <path class="j-edge" d="M540 158 V180 H630 V210"/>
+        <text class="j-key" x="135" y="174" text-anchor="middle">no</text>
+        <text class="j-key mute" x="225" y="174" text-anchor="middle">sì</text>
+        <text class="j-key" x="495" y="174" text-anchor="middle">no</text>
+        <text class="j-key mute" x="585" y="174" text-anchor="middle">sì</text>
+        <rect class="j-box main" x="15" y="210" width="150" height="64" rx="6"/>
+        <text class="j-title" x="90" y="233" text-anchor="middle">esce</text>
+        <text class="j-num" x="90" y="250" text-anchor="middle">1.893</text>
+        <text class="j-sub" x="90" y="266" text-anchor="middle">nel confronto</text>
+        <rect class="j-box side" x="195" y="210" width="150" height="64" rx="6"/>
+        <text class="j-title" x="270" y="233" text-anchor="middle">mista</text>
+        <text class="j-num" x="270" y="250" text-anchor="middle">192</text>
+        <text class="j-sub" x="270" y="266" text-anchor="middle">solo controllo</text>
+        <rect class="j-box main" x="375" y="210" width="150" height="64" rx="6"/>
+        <text class="j-title" x="450" y="233" text-anchor="middle">tiene</text>
+        <text class="j-num" x="450" y="250" text-anchor="middle">3.490</text>
+        <text class="j-sub" x="450" y="266" text-anchor="middle">nel confronto</text>
+        <rect class="j-box side" x="555" y="210" width="150" height="64" rx="6"/>
+        <text class="j-title" x="630" y="233" text-anchor="middle">fuori</text>
+        <text class="j-num" x="630" y="250" text-anchor="middle">3.000</text>
+        <text class="j-sub" x="630" y="266" text-anchor="middle">non confrontate</text>
+        <path class="j-edge main" d="M90 274 V300 H450 V274"/>
+        <text class="j-key" x="270" y="318" text-anchor="middle">confronto principale: 1.893 contro 3.490</text>
+      </svg>
+    </div>
+    <figcaption>"Tiene" vuol dire che nessuno parte durante il volo; un difensore può comunque aggredire dopo la ricezione. "Fuori" sono le situazioni con sole uscite già in corso, sole rincorse o contropressioni, o sole uscite di difensori sopra soglia.</figcaption>
+  </figure>
+</section>
+
+<!-- 5 -->
+<section id="esito" class="prose">
+  <div class="sec-head"><h2><span class="n">§5</span>Come finisce l'azione</h2><span class="badge b-fatto">fatto · 01/12</span></div>
+  <p>Uscire ha un obiettivo, togliere la palla o almeno impedire di giocare in avanti, e un rischio, essere saltati. L'esito deve vedere tutte e due le cose. Gli esiti li abbiamo guardati solo tutti insieme, mai divisi fra chi esce e chi tiene.</p>
+
+  <h3>Esito principale: come finisce il possesso del ricevitore</h3>
+  <div class="bars">
+    <span>perde palla</span><span class="track"><span class="fill" style="width:20.8%;display:block"></span></span><span class="v">20,8%</span>
+    <span>gioca indietro o di lato</span><span class="track"><span class="fill mute" style="width:57.5%;display:block"></span></span><span class="v">57,5%</span>
+    <span>gioca in avanti</span><span class="track"><span class="fill" style="width:20.3%;display:block"></span></span><span class="v">20,3%</span>
+    <span>fallo subito</span><span class="track"><span class="fill mute" style="width:1.4%;display:block"></span></span><span class="v">1,4%</span>
+  </div>
+  <p class="bars-cap">8.300 situazioni del primo confronto (notebook 08): 1.725 perde palla, 4.773 indietro o di lato, 1.684 in avanti, 113 falli tenuti a parte, 5 escluse. "Perde palla" comprende possesso perso, passaggio sbagliato o in fuorigioco, rinvio. "In avanti" comprende il passaggio riuscito in avanti e il tiro. Sulle 5.363 situazioni del confronto vero (esce e tiene insieme) le quote sono più basse: perde palla 17,5%, indietro o di lato 59,4%, in avanti 22,5%, falli 0,6%. Le situazioni messe "fuori" perdono palla più spesso.</p>
+
+  <h3>Esito secondario: i metri</h3>
+  <p>I metri guadagnati dall'attacco verso la porta avversaria, presi dalla posizione del pallone nel tracking, fra la ricezione e il primo di tre momenti: 5 s dopo, il gioco fermo, la perdita della palla. La misura si ferma a 5 s nel 60% dei casi, alla perdita nel 26%, al gioco fermo nel 14%. Mediana +2,0 m; la metà centrale sta fra −3 e +12 m.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Esito principale</th><th class="r">Metri, mediana</th><th class="r">Metà centrale</th></tr></thead>
+    <tbody>
+      <tr><td>gioca in avanti</td><td class="r">+12,8</td><td class="r">da +3,1 a +23,7</td></tr>
+      <tr><td>perde palla</td><td class="r">+1,1</td><td class="r">da 0,0 a +4,9</td></tr>
+      <tr><td>gioca indietro o di lato</td><td class="r">0,0</td><td class="r">da −9,2 a +9,6</td></tr>
+    </tbody>
+  </table></div>
+  <p>Il controllo che conta è passato: chi gioca in avanti guadagna nettamente di più. I due esiti misurano cose diverse. Il principale dice se l'attacco tiene palla e se va avanti; il secondario dice quanto terreno guadagna finché ha la palla.</p>
+  <div class="trap">
+    <span class="lbl">Due correzioni del 01/12</span>
+    <p>La prima versione seguiva il pallone anche dopo la perdita: un passaggio intercettato contava i metri del suo volo, e "perde palla" aveva una mediana di +4,3 m. Ora la misura si ferma alla perdita.</p>
+    <p>La seconda versione fermava la misura solo quando l'avversario prendeva palla, e con il pallone vagante non scattava (548 casi). Ora la perdita si legge anche dagli eventi dell'attacco.</p>
+  </div>
+
+  <h3>Perché affiancati e senza pesi</h3>
+  <p>Per unire i due esiti in un numero bisognerebbe dire quante giocate in avanti vale un pallone rubato. È una scelta arbitraria, e farla dopo aver visto i risultati non è ammesso. L'alternativa era un modello di valore come l'EPV di SkillCorner, scartato per le code pesanti: il 10% delle situazioni con i valori più grandi porta il 64% del totale, contro il 30% dei metri. Con code così poche azioni decidono tutto.</p>
+</section>
+
+<!-- 6 -->
+<section id="confondenti" class="prose">
+  <div class="sec-head"><h2><span class="n">§6</span>Confronto alla pari</h2><span class="badge b-fatto">fatto · 02/12</span></div>
+  <p>Un <strong>confondente</strong> è qualcosa che spinge sia la scelta di uscire sia l'esito. Esempio: quando il ricevitore arretra verso la propria porta, i difensori escono di più. Ma chi riceve arretrando gioca meno in avanti comunque, anche se nessuno esce. Se non correggiamo, diamo all'uscita un effetto che viene dal movimento del ricevitore.</p>
+  <p>Un confondente si include perché può contare, non perché è sbilanciato. Lo sbilanciamento dice quanto pesa la correzione. Lo misuriamo con la <strong>differenza standardizzata</strong>: la differenza fra le medie dei due gruppi divisa per la loro deviazione standard. Sopra 0,1 in valore assoluto si considera sbilanciato.</p>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-w" viewBox="0 0 720 368" role="img" aria-label="Differenze standardizzate fra esce e tiene, misurate al rilascio: ricevitore verso la porta avversaria meno 0,31; distanza dal centro più 0,23; lunghezza del passaggio più 0,20; profondità meno 0,15; difensori sotto soglia meno 0,15; le altre sotto 0,1 in valore assoluto.">
+        <text class="lbl-mute" x="500" y="22" text-anchor="end">← più basso quando si esce</text>
+        <text class="lbl-mute" x="520" y="22">più alto quando si esce →</text>
+        <line class="db-ref" x1="455.7" y1="36" x2="455.7" y2="334"/>
+        <line class="db-ref" x1="564.3" y1="36" x2="564.3" y2="334"/>
+        <!-- righe: centro y = 56 + 26*i, barra alta 14; scala 542,86 px per unità, zero a x=510 -->
+        <text class="lbl-svg" x="270" y="60" text-anchor="end">ricevitore: verso la porta avversaria</text>
+        <rect class="db-hi" x="341.7" y="49" width="168.3" height="14"/>
+        <text class="lbl-mono halo" x="335.7" y="60" text-anchor="end">−0,31</text>
+        <text class="lbl-svg" x="270" y="86" text-anchor="end">distanza dal centro</text>
+        <rect class="db-hi" x="510" y="75" width="124.9" height="14"/>
+        <text class="lbl-mono halo" x="640.9" y="86">+0,23</text>
+        <text class="lbl-svg" x="270" y="112" text-anchor="end">lunghezza del passaggio</text>
+        <rect class="db-hi" x="510" y="101" width="108.6" height="14"/>
+        <text class="lbl-mono halo" x="624.6" y="112">+0,20</text>
+        <text class="lbl-svg" x="270" y="138" text-anchor="end">profondità verso la porta di chi difende</text>
+        <rect class="db-hi" x="428.6" y="127" width="81.4" height="14"/>
+        <text class="lbl-mono halo" x="422.6" y="138" text-anchor="end">−0,15</text>
+        <text class="lbl-svg" x="270" y="164" text-anchor="end">difensori sotto soglia</text>
+        <rect class="db-hi" x="428.6" y="153" width="81.4" height="14"/>
+        <text class="lbl-mono halo" x="422.6" y="164" text-anchor="end">−0,15</text>
+        <text class="lbl-svg" x="270" y="190" text-anchor="end">ricevitore: distanza dal punto di ricezione</text>
+        <rect class="db-lo" x="466.6" y="179" width="43.4" height="14"/>
+        <text class="lbl-mono halo" x="460.6" y="190" text-anchor="end">−0,08</text>
+        <text class="lbl-svg" x="270" y="216" text-anchor="end">τ_p minimo</text>
+        <rect class="db-lo" x="510" y="205" width="32.6" height="14"/>
+        <text class="lbl-mono halo" x="548.6" y="216">+0,06</text>
+        <text class="lbl-svg" x="270" y="242" text-anchor="end">ricevitore: verso il passatore</text>
+        <rect class="db-lo" x="477.4" y="231" width="32.6" height="14"/>
+        <text class="lbl-mono halo" x="471.4" y="242" text-anchor="end">−0,06</text>
+        <text class="lbl-svg" x="270" y="268" text-anchor="end">ricevitore: velocità</text>
+        <rect class="db-lo" x="482.9" y="257" width="27.1" height="14"/>
+        <text class="lbl-mono halo" x="476.9" y="268" text-anchor="end">−0,05</text>
+        <text class="lbl-svg" x="270" y="294" text-anchor="end">durata del volo</text>
+        <rect class="db-lo" x="493.7" y="283" width="16.3" height="14"/>
+        <text class="lbl-mono halo" x="487.7" y="294" text-anchor="end">−0,03</text>
+        <text class="lbl-svg" x="270" y="320" text-anchor="end">minuto (escluso dal modello)</text>
+        <rect class="db-lo" x="510" y="309" width="10.9" height="14"/>
+        <text class="lbl-mono halo" x="526.9" y="320">+0,02</text>
+        <line class="db-zero" x1="510" y1="36" x2="510" y2="334"/>
+        <line class="tl-axis" x1="341" y1="334" x2="679" y2="334"/>
+        <text class="lbl-mono-mute" x="347.1" y="352" text-anchor="middle">−0,3</text>
+        <text class="lbl-mono-mute" x="401.4" y="352" text-anchor="middle">−0,2</text>
+        <text class="lbl-mono-mute" x="455.7" y="352" text-anchor="middle">−0,1</text>
+        <text class="lbl-mono-mute" x="510" y="352" text-anchor="middle">0</text>
+        <text class="lbl-mono-mute" x="564.3" y="352" text-anchor="middle">+0,1</text>
+        <text class="lbl-mono-mute" x="618.6" y="352" text-anchor="middle">+0,2</text>
+        <text class="lbl-mono-mute" x="672.9" y="352" text-anchor="middle">+0,3</text>
+      </svg>
+    </div>
+    <figcaption>Differenze standardizzate esce meno tiene, sulle 5.383 situazioni del confronto, tutte misurate al rilascio. In verde quelle oltre 0,1 in valore assoluto (linee tratteggiate). Non sono esiti: descrivono le situazioni prima della scelta.</figcaption>
+  </figure>
+  <ul class="plain">
+    <li><strong>Il ricevitore che arretra è lo sbilanciamento più forte.</strong> Quando si esce, il ricevitore va verso la propria porta (mediana −0,65 m/s, contro −0,10 quando si tiene). Riceve spesso spalle alla porta, il momento classico per pressare.</li>
+    <li><strong>Si esce di più</strong> sulla fascia, con passaggi più lunghi, più lontano dalla propria porta e in costruzione bassa (17% delle situazioni "esce" contro 8% delle "tiene").</li>
+    <li><strong>Il difensore più vicino è vicino uguale nei due gruppi</strong> (τ_p minimo 1,69 s in tutti e due). A parità di "qualcuno poteva arrivarci", a volte si esce e a volte no. È questo che rende possibile il confronto.</li>
+    <li><strong>Squadre:</strong> la quota di situazioni "esce" va dal 28% al 46% per chi difende, dal 29% al 43% per chi attacca. In media è il 35%.</li>
+    <li><strong>Gli sbilanciamenti sono moderati</strong> (il massimo è 0,31): i due gruppi si sovrappongono, e correggere è possibile.</li>
+  </ul>
+
+  <h3>Cosa entra nel modello</h3>
+  <p>Profondità, distanza dal centro, τ_p minimo, difensori sotto soglia, lunghezza del passaggio, durata del volo, direzione del passaggio ricevuto, fase dell'attacco, movimento del ricevitore (verso la porta, verso il passatore, velocità), squadra in difesa, squadra in attacco, stato della partita. Il minuto resta fuori (+0,02). Manca l'orientamento del corpo del ricevitore: il tracking vede la direzione della corsa, non dove guarda.</p>
+
+  <h3>Tipi di situazione</h3>
+  <p>Lo stesso confronto si ripete dentro pochi tipi fissati prima dei risultati. Provare tante divisioni dopo e tenere quella che funziona è il modo più facile di trovare un effetto che non c'è.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tipo</th><th class="r">esce</th><th class="r">tiene</th><th class="r">quota esce</th></tr></thead>
+    <tbody>
+      <tr class="sep"><td colspan="4">Ricevitore al rilascio · principale</td></tr>
+      <tr><td>arretra (sotto −1 m/s verso la porta)</td><td class="r">786</td><td class="r">1.095</td><td class="r">42%</td></tr>
+      <tr><td>fermo</td><td class="r">695</td><td class="r">1.310</td><td class="r">35%</td></tr>
+      <tr><td>avanza (sopra +1 m/s)</td><td class="r">412</td><td class="r">1.085</td><td class="r">27%</td></tr>
+      <tr class="sep"><td colspan="4">Corridoio · principale</td></tr>
+      <tr><td>fascia</td><td class="r">982</td><td class="r">1.507</td><td class="r">39%</td></tr>
+      <tr><td>dentro</td><td class="r">911</td><td class="r">1.983</td><td class="r">32%</td></tr>
+      <tr class="sep"><td colspan="4">Fase · esplorativa</td></tr>
+      <tr><td>costruzione bassa</td><td class="r">326</td><td class="r">289</td><td class="r">53%</td></tr>
+      <tr><td>altre fasi</td><td class="r">1.567</td><td class="r">3.201</td><td class="r">33%</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><strong>Ricevitore:</strong> la sua velocità al rilascio lungo l'asse della porta. La soglia di 1 m/s è stata scelta prima di contare ed è sotto il passo: sopra, il giocatore si sta spostando davvero. È la domanda più concreta per un allenatore: "conviene uscire su chi riceve spalle alla porta?".</li>
+    <li><strong>Corridoio:</strong> l'etichetta <code>channel_start</code> di SkillCorner. Fascia vuol dire oltre circa 20 m dal centro. Nessuna soglia scelta da noi.</li>
+    <li><strong>Costruzione bassa:</strong> esplorativa, perché ha solo 615 situazioni e l'intervallo sarà largo. Dichiararlo adesso evita che diventi principale solo perché viene bene.</li>
+    <li>I tipi non si incrociano fra loro e si riportano tutti. Si sovrappongono poco: la quota di fascia va dal 43% al 53% fra i tre tipi di ricevitore; la costruzione bassa è il 17% delle situazioni in cui il ricevitore arretra e il 5% di quelle in cui avanza.</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="stima" class="prose">
+  <div class="sec-head"><h2><span class="n">§7</span>Come si stima e quanto siamo sicuri</h2><span class="badge b-fatto">fatto · 02/12</span></div>
+  <p>Di ogni situazione vediamo una sola scelta. Per sapere se uscire conviene serve una stima di cosa sarebbe successo con l'altra. Lo stimatore si chiama <strong>AIPW</strong> e usa due modelli.</p>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-w" viewBox="0 0 720 230" role="img" aria-label="Flusso dello stimatore: dai confondenti al rilascio si costruiscono un modello della scelta e un modello dell'esito; AIPW combina le previsioni del secondo con l'esito osservato, pesato dal primo, e dà la differenza esce meno tiene per palle perse, giocate in avanti e metri.">
+        <defs>
+          <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+        </defs>
+        <rect class="j-box" x="10" y="85" width="150" height="60" rx="6"/>
+        <text class="j-title" x="85" y="111" text-anchor="middle">situazione</text>
+        <text class="j-sub" x="85" y="130" text-anchor="middle">confondenti al rilascio</text>
+        <rect class="j-box" x="215" y="20" width="200" height="62" rx="6"/>
+        <text class="j-title" x="315" y="45" text-anchor="middle">modello della scelta</text>
+        <text class="j-sub" x="315" y="65" text-anchor="middle">quanto era probabile uscire</text>
+        <rect class="j-box" x="215" y="148" width="200" height="62" rx="6"/>
+        <text class="j-title" x="315" y="173" text-anchor="middle">modello dell'esito</text>
+        <text class="j-sub" x="315" y="193" text-anchor="middle">uno per esce, uno per tiene</text>
+        <rect class="j-box main" x="470" y="85" width="110" height="60" rx="6"/>
+        <text class="j-title" x="525" y="111" text-anchor="middle">AIPW</text>
+        <text class="j-sub" x="525" y="130" text-anchor="middle">combina</text>
+        <rect class="j-box" x="610" y="70" width="104" height="90" rx="6"/>
+        <text class="j-title" x="662" y="93" text-anchor="middle">esce − tiene</text>
+        <text class="j-sub" x="662" y="113" text-anchor="middle">palle perse</text>
+        <text class="j-sub" x="662" y="130" text-anchor="middle">in avanti</text>
+        <text class="j-sub" x="662" y="147" text-anchor="middle">metri</text>
+        <path class="j-edge" d="M160 105 L213 55" marker-end="url(#fa)"/>
+        <path class="j-edge" d="M160 125 L213 175" marker-end="url(#fa)"/>
+        <path class="j-edge" d="M415 55 L468 103" marker-end="url(#fa)"/>
+        <path class="j-edge" d="M415 175 L468 127" marker-end="url(#fa)"/>
+        <path class="j-edge" d="M525 34 V83" marker-end="url(#fa)"/>
+        <path class="j-edge main" d="M580 115 H608" marker-end="url(#fa)"/>
+        <text class="j-key" x="452" y="70" text-anchor="end">pesi</text>
+        <text class="j-key" x="452" y="168" text-anchor="end">previsioni</text>
+        <text class="j-key" x="525" y="26" text-anchor="middle">esito osservato</text>
+        <text class="lbl-mute" x="525" y="170" text-anchor="middle">basta che uno dei</text>
+        <text class="lbl-mute" x="525" y="186" text-anchor="middle">due modelli sia giusto</text>
+      </svg>
+    </div>
+    <figcaption>Le frecce dicono che cosa passa da un pezzo all'altro. Il risultato si calcola per tutte le situazioni e poi dentro ogni tipo.</figcaption>
+  </figure>
+  <ul class="plain">
+    <li><strong>Modello della scelta</strong> (regressione logistica): quanto era probabile che qualcuno uscisse, dati i confondenti. Serve a pesare: un'uscita dove di solito si tiene è rara, quindi rappresenta molte situazioni simili e conta di più.</li>
+    <li><strong>Modello dell'esito</strong>: cosa ci si aspetta uscendo e cosa tenendo, in quella situazione. Due modelli separati, uno sulle situazioni "esce" e uno sulle "tiene" (logistici per le quote, lineari per i metri).</li>
+    <li><strong>AIPW li combina:</strong> parte dalla previsione del modello dell'esito e la corregge con quello che è successo davvero, pesato dal modello della scelta. Se almeno uno dei due modelli è giusto, la stima è corretta. Con una regressione sola, un modello sbagliato non lascia segnali.</li>
+  </ul>
+  <div class="note"><span class="lbl">Sovrapposizione</span><p>Restano fuori le situazioni con probabilità di uscita sotto il 5% o sopra il 95%. Dove si esce quasi sempre, o quasi mai, manca un termine di paragone. Quante sono lo diremo.</p></div>
+
+  <h3>Quanto siamo sicuri: bootstrap per partita</h3>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-w" viewBox="0 0 720 196" role="img" aria-label="Bootstrap per partita: dalle 20 partite se ne estraggono 20 con reinserimento, per cui alcune entrano più volte e altre mancano; si rifà tutto e si ottiene una stima; ripetuto 2.000 volte, l'intervallo va dal 2,5 al 97,5 percentile.">
+        <defs>
+          <marker id="ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+        </defs>
+        <text class="lbl-svg" x="10" y="35">le 20 partite</text>
+        <g class="lbl-mono-mute" text-anchor="middle">
+          <rect class="chip" x="120" y="20" width="26" height="22" rx="3"/><text x="133" y="35">1</text>
+          <rect class="chip" x="149" y="20" width="26" height="22" rx="3"/><text x="162" y="35">2</text>
+          <rect class="chip" x="178" y="20" width="26" height="22" rx="3"/><text x="191" y="35">3</text>
+          <rect class="chip" x="207" y="20" width="26" height="22" rx="3"/><text x="220" y="35">4</text>
+          <rect class="chip" x="236" y="20" width="26" height="22" rx="3"/><text x="249" y="35">5</text>
+          <rect class="chip" x="265" y="20" width="26" height="22" rx="3"/><text x="278" y="35">6</text>
+          <rect class="chip" x="294" y="20" width="26" height="22" rx="3"/><text x="307" y="35">7</text>
+          <rect class="chip" x="323" y="20" width="26" height="22" rx="3"/><text x="336" y="35">8</text>
+          <rect class="chip" x="352" y="20" width="26" height="22" rx="3"/><text x="365" y="35">9</text>
+          <rect class="chip" x="381" y="20" width="26" height="22" rx="3"/><text x="394" y="35">10</text>
+          <rect class="chip" x="410" y="20" width="26" height="22" rx="3"/><text x="423" y="35">11</text>
+          <rect class="chip" x="439" y="20" width="26" height="22" rx="3"/><text x="452" y="35">12</text>
+          <rect class="chip" x="468" y="20" width="26" height="22" rx="3"/><text x="481" y="35">13</text>
+          <rect class="chip" x="497" y="20" width="26" height="22" rx="3"/><text x="510" y="35">14</text>
+          <rect class="chip" x="526" y="20" width="26" height="22" rx="3"/><text x="539" y="35">15</text>
+          <rect class="chip" x="555" y="20" width="26" height="22" rx="3"/><text x="568" y="35">16</text>
+          <rect class="chip" x="584" y="20" width="26" height="22" rx="3"/><text x="597" y="35">17</text>
+          <rect class="chip" x="613" y="20" width="26" height="22" rx="3"/><text x="626" y="35">18</text>
+          <rect class="chip" x="642" y="20" width="26" height="22" rx="3"/><text x="655" y="35">19</text>
+          <rect class="chip" x="671" y="20" width="26" height="22" rx="3"/><text x="684" y="35">20</text>
+        </g>
+        <path class="j-edge" d="M408 48 V80" marker-end="url(#ba)"/>
+        <text class="lbl-mute" x="418" y="69">estrai 20 partite con reinserimento</text>
+        <text class="lbl-svg" x="10" y="103">un'estrazione</text>
+        <g class="lbl-mono-mute" text-anchor="middle">
+          <rect class="chip" x="120" y="88" width="26" height="22" rx="3"/><text x="133" y="103">1</text>
+          <rect class="chip" x="149" y="88" width="26" height="22" rx="3"/><text x="162" y="103">2</text>
+          <rect class="chip rep" x="178" y="88" width="26" height="22" rx="3"/><text x="191" y="103">3</text>
+          <rect class="chip rep" x="207" y="88" width="26" height="22" rx="3"/><text x="220" y="103">3</text>
+          <rect class="chip" x="236" y="88" width="26" height="22" rx="3"/><text x="249" y="103">5</text>
+          <rect class="chip" x="265" y="88" width="26" height="22" rx="3"/><text x="278" y="103">6</text>
+          <rect class="chip" x="294" y="88" width="26" height="22" rx="3"/><text x="307" y="103">7</text>
+          <rect class="chip" x="323" y="88" width="26" height="22" rx="3"/><text x="336" y="103">8</text>
+          <rect class="chip" x="352" y="88" width="26" height="22" rx="3"/><text x="365" y="103">9</text>
+          <rect class="chip" x="381" y="88" width="26" height="22" rx="3"/><text x="394" y="103">10</text>
+          <rect class="chip" x="410" y="88" width="26" height="22" rx="3"/><text x="423" y="103">11</text>
+          <rect class="chip" x="439" y="88" width="26" height="22" rx="3"/><text x="452" y="103">12</text>
+          <rect class="chip rep" x="468" y="88" width="26" height="22" rx="3"/><text x="481" y="103">14</text>
+          <rect class="chip rep" x="497" y="88" width="26" height="22" rx="3"/><text x="510" y="103">14</text>
+          <rect class="chip rep" x="526" y="88" width="26" height="22" rx="3"/><text x="539" y="103">14</text>
+          <rect class="chip" x="555" y="88" width="26" height="22" rx="3"/><text x="568" y="103">16</text>
+          <rect class="chip" x="584" y="88" width="26" height="22" rx="3"/><text x="597" y="103">18</text>
+          <rect class="chip" x="613" y="88" width="26" height="22" rx="3"/><text x="626" y="103">19</text>
+          <rect class="chip rep" x="642" y="88" width="26" height="22" rx="3"/><text x="655" y="103">20</text>
+          <rect class="chip rep" x="671" y="88" width="26" height="22" rx="3"/><text x="684" y="103">20</text>
+        </g>
+        <text class="lbl-mute" x="120" y="128">mancano 4, 13, 15, 17 · ripetute 3, 14, 20 (in verde)</text>
+        <path class="j-edge" d="M408 134 V160" marker-end="url(#ba)"/>
+        <text class="lbl-mute" x="418" y="152">rifai tutto: modelli e stima</text>
+        <text class="lbl-svg" x="408" y="186" text-anchor="middle">una stima · ripetuto 2.000 volte · intervallo dal 2,5° al 97,5° percentile</text>
+      </svg>
+    </div>
+    <figcaption>Un'estrazione di esempio. Ogni replica ha le sue partite: alcune entrano più volte, altre mancano.</figcaption>
+  </figure>
+  <ul class="plain">
+    <li><strong>Per partita, non per situazione.</strong> Le situazioni della stessa partita si somigliano: stesse squadre, stesso campo, stesso arbitro. Ricampionare le singole situazioni darebbe intervalli troppo stretti.</li>
+    <li><strong>La soglia di 2,18 s resta fissa</strong>: è una regola del protocollo, non una stima da rifare in ogni replica.</li>
+    <li><strong>Venti partite sono pochi gruppi.</strong> Con pochi gruppi il bootstrap tende comunque a stringere un po' gli intervalli. Lo dichiariamo.</li>
+    <li><strong>Una partita tolta alla volta:</strong> 20 stime. Se una sola partita sposta il risultato, si vede.</li>
+    <li><strong>Dallo stesso bootstrap esce anche la differenza fra tipi</strong>, per esempio l'effetto quando il ricevitore arretra meno l'effetto quando avanza, con il suo intervallo. "Dove conviene" lo dice questa differenza, non i tipi presi uno per uno.</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="potenza" class="prose">
+  <div class="sec-head"><h2><span class="n">§8</span>Simulazione di potenza</h2><span class="badge b-fatto">fatto · 02/12</span></div>
+  <p>Prima di guardare i risultati: quanto deve essere grande un effetto perché lo stimatore lo veda con queste 20 partite? Si prendono le situazioni vere, con le loro scelte e le loro partite. Si inventano esiti con un effetto noto, per esempio 3 punti di palle perse in più quando si esce, e si conta quante volte lo stimatore lo trova.</p>
+  <p>Serve a leggere un risultato nullo: "non si vede" dice poco se l'effetto doveva essere enorme per vedersi. Fatta dopo aver visto i risultati, varrebbe meno.</p>
+  <div class="note"><span class="lbl">Stima a occhio, prima della simulazione</span><p>Sul totale si dovrebbero vedere differenze di 4–5 punti. Nel tipo più piccolo (ricevitore che avanza, 412 uscite) ne servono 7–9.</p></div>
+  <div id="potenza-risultati">
+    <h3>Cosa è uscito</h3>
+    <p>500 simulazioni per ogni effetto. Dai dati veri sono entrate solo grandezze di esce e tiene insieme, mai divise fra i due gruppi: la quota di palle perse (17,5%), quanto cambia da una partita all'altra, la distribuzione dei metri.</p>
+    <p><strong>L'effetto più piccolo che lo stimatore trova 8 volte su 10</strong>, sulle palle perse, in punti percentuali:</p>
+    <div class="bars">
+      <span>totale</span><span class="track"><span class="fill" style="width:32%;display:block"></span></span><span class="v">3,2</span>
+      <span>fascia</span><span class="track"><span class="fill" style="width:45%;display:block"></span></span><span class="v">4,5</span>
+      <span>dentro</span><span class="track"><span class="fill" style="width:47%;display:block"></span></span><span class="v">4,7</span>
+      <span>ricevitore arretra</span><span class="track"><span class="fill" style="width:53%;display:block"></span></span><span class="v">5,3</span>
+      <span>ricevitore fermo</span><span class="track"><span class="fill" style="width:57%;display:block"></span></span><span class="v">5,7</span>
+      <span>ricevitore avanza</span><span class="track"><span class="fill" style="width:57%;display:block"></span></span><span class="v">5,7</span>
+      <span>differenza fra due tipi</span><span class="track"><span class="fill mute" style="width:90%;display:block"></span></span><span class="v">~9</span>
+      <span>costruzione bassa</span><span class="track"><span class="fill mute" style="width:100%;display:block"></span></span><span class="v">oltre 8</span>
+    </div>
+    <p class="bars-cap">Scala da 0 a 10 punti. Più la barra è corta, più piccolo è l'effetto che riusciamo a vedere. Per le giocate in avanti (22,5% di partenza) servono circa un decimo di punti in più. Sui metri: 1,2 m sul totale, 1,6–2,4 m nei tipi, oltre 3 m in costruzione bassa.</p>
+    <h3>Come si legge</h3>
+    <ul class="plain">
+      <li><strong>Sul totale si vedono effetti medio-piccoli.</strong> 3,2 punti vuol dire passare dal 17,5% al 20,7% di palle perse. È meglio della stima a occhio: la correzione toglie anche una parte della variabilità, e le partite si somigliano più del previsto.</li>
+      <li><strong>Nei tipi principali servono 4,5–5,7 punti.</strong> La costruzione bassa non arriva all'80% nemmeno con 8 punti (65%): resta esplorativa, come deciso.</li>
+      <li><strong>La differenza fra tipi è la parte debole.</strong> Per dire "uscire rende di più su chi arretra che su chi avanza" serve una differenza di circa 9 punti. Se non la vediamo, non vuol dire che non c'è.</li>
+      <li><strong>La correzione funziona.</strong> Sugli esiti inventati il confronto senza correzione sbaglia di 5,1 punti, lo stimatore di 0,3–0,4.</li>
+      <li><strong>Gli intervalli sono un po' ottimisti.</strong> Contengono il valore vero il 92–94% delle volte invece del 95%, e trovano un effetto che non c'è il 6–9% delle volte invece del 5%. Il bootstrap per partita, quello dei risultati veri, fa uguale o poco meglio (93,5% e 6,5%). È il prezzo di 20 partite: lo dichiariamo, e un intervallo che sfiora lo zero va letto come incerto.</li>
+    </ul>
+    <div class="note"><span class="lbl">Cosa vorrà dire "non si vede"</span><p>Sul totale, un effetto sotto i 3 punti (o 1,2 m). In un tipo, sotto i 5–6 punti (o 2 m). Fra due tipi, sotto i 9 punti.</p></div>
+    <p class="bars-cap">Fonti: <code>explorations/10-potenza.ipynb</code>, <code>scripts/potenza.py</code>, <code>lib/confronto.py</code>. La simulazione controlla la potenza e che lo stimatore tolga il confondimento che vede; non può dire se nei dati veri manca un confondente.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section id="robustezza" class="prose">
+  <div class="sec-head"><h2><span class="n">§9</span>Controlli di robustezza</h2><span class="badge b-fatto">fatto · 02/12</span></div>
+  <p>Lo stesso confronto, cambiando una regola alla volta. Le varianti sono state fissate prima di calcolarle. Ognuna rifà tutto: gruppi, modelli, 2.000 repliche del bootstrap.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Variante</th><th>Cosa cambia</th><th>Totale</th><th>Dentro</th><th>Fascia</th></tr></thead>
+    <tbody>
+      <tr><td>base</td><td>il confronto principale</td><td class="good">conviene</td><td class="good">conviene</td><td>non si vede</td></tr>
+      <tr><td>A</td><td>"poteva uscire" = entro 15,8 m, senza velocità</td><td class="good">conviene</td><td class="good">conviene</td><td>non si vede</td></tr>
+      <tr><td>B</td><td>le uscite già in corso contano come uscita</td><td class="good">conviene</td><td class="good">conviene</td><td>non si vede</td></tr>
+      <tr><td>C</td><td>le 192 miste con le "esce"</td><td class="good">conviene</td><td class="good">conviene</td><td>non si vede</td></tr>
+      <tr><td>D</td><td>contano anche rincorse e contropressioni</td><td class="good">conviene</td><td class="good">conviene</td><td>non si vede</td></tr>
+      <tr><td>E</td><td>solo situazioni tutte osservate al rilascio (78%)</td><td>non si vede</td><td class="good">conviene</td><td>non si vede</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li><strong>Reggono sempre:</strong> i metri tolti all'attacco (da −2,9 a −4,4 m in ogni variante e in ogni tipo), "conviene" dentro al campo, "non si vede" in fascia, e la differenza fra fascia e dentro.</li>
+    <li><strong>Osservato contro stimato:</strong> le stime sulle situazioni osservate e su quelle con posizioni stimate non si distinguono, in 20 confronti su 21. Un'eccezione su 21 è quella che ci si aspetta per caso.</li>
+    <li><strong>Regge meno "conviene" sul totale.</strong> Sulle sole situazioni osservate la stima delle giocate in avanti è simile (−2,2 contro −2,8), ma l'intervallo arriva a +0,3 perché le situazioni sono meno. Anche "conviene" quando il ricevitore arretra cade nella variante D.</li>
+    <li><strong>Conseguenza:</strong> la tesi si appoggia su quello che regge sempre. Non "uscire conviene in media", ma "toglie terreno ovunque, e ruba palloni solo dentro al campo".</li>
+  </ul>
+  <p class="bars-cap">Fonte: <code>explorations/12-robustezza.ipynb</code>, <code>scripts/robustezza.py</code>. La partita al posto delle squadre, controllata con i risultati, non cambiava niente.</p>
+</section>
+
+<!-- 10 -->
+<section id="limiti" class="prose">
+  <div class="sec-head"><h2><span class="n">§10</span>Limiti</h2></div>
+  <p>Quelli che vanno dichiarati nel README, anche se lo spazio è poco.</p>
+  <div class="limits">
+    <div class="limit"><div><h4>Tracking da broadcast</h4><p>Fuori inquadratura le posizioni sono stimate. Fra le coppie sotto soglia è osservato il 90–91%, uguale in tutti i gruppi.</p></div><p class="imp"><b>Cosa facciamo</b>Il controllo "osservato contro stimato" del §9.</p></div>
+    <div class="limit"><div><h4>Orientamento del corpo</h4><p>Il tracking vede la direzione della corsa, non dove guarda il ricevitore. Il body pose c'è solo per 2 partite.</p></div><p class="imp"><b>Cosa facciamo</b>Limite dichiarato. Il pose resta un'analisi aggiuntiva, solo se resta tempo.</p></div>
+    <div class="limit"><div><h4>Confronto osservazionale</h4><p>AIPW corregge solo per quello che misuriamo. Istruzioni dell'allenatore, stanchezza e qualità dei singoli non sono nel modello, salvo quello che passa dalle squadre.</p></div><p class="imp"><b>Cosa facciamo</b>Parliamo di differenze a parità di situazione misurata, non di effetto garantito.</p></div>
+    <div class="limit"><div><h4>Venti partite, un campionato</h4><p>A-League 2024/25. Pochi gruppi per il bootstrap; le squadre hanno da 1 a 7 partite.</p></div><p class="imp"><b>Cosa facciamo</b>Intervalli per partita, la simulazione di potenza, conclusioni limitate a quel campionato.</p></div>
+    <div class="limit"><div><h4>Eventi derivati da modelli SkillCorner</h4><p>Pressure, pressing, l'inizio a 2 frame delle uscite già in corso, il possesso perso: sono definizioni loro, non annotazioni a mano.</p></div><p class="imp"><b>Cosa facciamo</b>Dichiarato. Le regole nostre sono scritte e riproducibili.</p></div>
+    <div class="limit"><div><h4>Un gol mancante</h4><p>Nella partita 1899585 manca un gol negli eventi: il punteggio si ferma all'1-1, il finale è 2-1. Lo stato della partita è sbagliato per una parte di quella partita.</p></div><p class="imp"><b>Cosa facciamo</b>Effetto minimo, segnalato.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section id="registro" class="prose">
+  <div class="sec-head"><h2><span class="n">§11</span>Registro</h2></div>
+  <p>Decisioni e correzioni, con la data. Le correzioni restano scritte: fanno parte del lavoro.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Data</th><th>Cosa</th><th>Tipo</th></tr></thead>
+    <tbody>
+      <tr><td class="num">30/11</td><td>Scelta la pista esce o tiene, sulle 20 partite. Il body pose solo se resta tempo.</td><td>decisione</td></tr>
+      <tr><td class="num">30/11</td><td>Il notebook 06 contava come uscita un ingaggio in qualsiasi momento del possesso: aggiunta la finestra del volo.</td><td>correzione</td></tr>
+      <tr><td class="num">30/11</td><td>L'ipotesi "con la vecchia soglia entrano difensori lontani" era sbagliata: τ_p limita già la distanza.</td><td>correzione</td></tr>
+      <tr><td class="num">30/11</td><td>Soglia τ_p sotto 2,18 s; le uscite già in corso fuori dal confronto.</td><td>decisione</td></tr>
+      <tr><td class="num">30/11</td><td>La nota sulla rotazione delle coordinate degli eventi era sbagliata per gli ingaggi: corretta e verificata sui dati.</td><td>correzione</td></tr>
+      <tr><td class="num">01/12</td><td>Contano come uscita solo pressure e pressing.</td><td>decisione</td></tr>
+      <tr><td class="num">01/12</td><td>Esito principale e secondario.</td><td>decisione</td></tr>
+      <tr><td class="num">01/12</td><td>I metri seguivano il pallone dopo la perdita: misura fermata alla perdita.</td><td>correzione</td></tr>
+      <tr><td class="num">01/12</td><td>Con il pallone vagante la perdita non scattava (548 casi): ora si legge anche dagli eventi dell'attacco.</td><td>correzione</td></tr>
+      <tr><td class="num">01/12</td><td>L'attesa che "perde palla" avesse i metri più bassi era sbagliata: chi gioca indietro perde terreno per costruzione.</td><td>correzione</td></tr>
+      <tr><td class="num">01/12</td><td>Il confronto si fa fra situazioni, non fra coppie difensore × passaggio.</td><td>decisione</td></tr>
+      <tr><td class="num">02/12</td><td>Gruppi assegnati alla situazione; esiti affiancati, senza pesi.</td><td>decisione</td></tr>
+      <tr><td class="num">02/12</td><td>Confondenti, tipi di situazione, stimatore AIPW, bootstrap per partita, regola di lettura. Simulazione di potenza anticipata prima dei risultati.</td><td>decisione</td></tr>
+      <tr><td class="num">02/12</td><td>Nel notebook 09 le squadre con due partite erano quattro, non cinque.</td><td>correzione</td></tr>
+      <tr><td class="num">02/12</td><td>Simulazione di potenza: sul totale si vedono 3,2 punti di palle perse e 1,2 m, nei tipi 4,5–5,7 punti, fra due tipi circa 9. Intervalli un po' ottimisti (93,5% invece di 95%).</td><td>risultato</td></tr>
+      <tr><td class="num">02/12</td><td>Le quote di partenza del confronto vero sono 17,5% di palle perse e 22,5% di giocate in avanti, non 20,8% e 20,3%: quelle contavano anche le situazioni messe fuori.</td><td>correzione</td></tr>
+      <tr><td class="num">02/12</td><td>Regola di lettura completata; EPV aggiunto come esito di controllo, dal rilascio alla fine del possesso del ricevitore (non <code>possession_epv_delta_for</code>, che parte dalla ricezione).</td><td>decisione</td></tr>
+      <tr><td class="num">02/12</td><td>Risultati: uscire riduce le giocate in avanti (−2,8 punti) e toglie 4,1 m; palle perse +4,3 punti dentro al campo, nessun effetto in fascia. Lo scambio atteso non si vede: tesi cambiata.</td><td>risultato</td></tr>
+      <tr><td class="num">02/12</td><td>Robustezza: reggono i metri, "conviene" dentro al campo e "non si vede" in fascia; "conviene" sul totale regge meno. Tesi ristretta alle parti solide.</td><td>risultato</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 12 -->
+<section id="glossario" class="prose">
+  <div class="sec-head"><h2><span class="n">§12</span>Glossario</h2></div>
+  <dl class="gloss">
+    <dt>Situazione</dt><dd>Un passaggio riuscito fra compagni con almeno un difensore sotto soglia. È l'unità del confronto.</dd>
+    <dt>Rilascio, volo, ricezione</dt><dd>Il frame in cui il pallone parte, il tempo in cui viaggia, il frame in cui il compagno lo controlla.</dd>
+    <dt>τ_p</dt><dd>Il tempo minimo perché un difensore arrivi al punto di ricezione, partendo da posizione e velocità al rilascio.</dd>
+    <dt>Soglia</dt><dd>2,18 s: sotto, il difensore "poteva uscire". È il 90° percentile di τ_p fra le uscite vere nel volo.</dd>
+    <dt>Uscita nuova</dt><dd>Un ingaggio pressure o pressing che parte durante il volo, oltre 2 frame dopo il rilascio.</dd>
+    <dt>Già in corso</dt><dd>Un'uscita che SkillCorner fa partire entro 2 frame dal rilascio: era cominciata prima del passaggio.</dd>
+    <dt>Confondente</dt><dd>Qualcosa che spinge sia la scelta di uscire sia l'esito, e che quindi va tenuto fermo nel confronto.</dd>
+    <dt>Differenza standardizzata</dt><dd>Differenza fra le medie dei due gruppi divisa per la loro deviazione standard. Sopra 0,1 in valore assoluto c'è sbilanciamento.</dd>
+    <dt>AIPW</dt><dd>Lo stimatore: combina un modello della scelta e un modello dell'esito. Basta che uno dei due sia giusto.</dd>
+    <dt>Sovrapposizione</dt><dd>Avere situazioni simili in tutti e due i gruppi. Dove manca, il confronto non si fa.</dd>
+    <dt>Bootstrap per partita</dt><dd>Rifare la stima molte volte su partite estratte con reinserimento, per vedere quanto cambia.</dd>
+    <dt>Intervallo al 95%</dt><dd>L'intervallo fra il 2,5° e il 97,5° percentile delle stime del bootstrap.</dd>
+    <dt>Simulazione di potenza</dt><dd>Esiti inventati con un effetto noto, per sapere quanto deve essere grande un effetto per vederlo.</dd>
+  </dl>
+</section>
+
+<footer>
+  <p>Pagina del workbench, aggiornata a ogni passo che cambia la struttura della tesi. File: <code>analytics_cup_project/notes/percorso-esce-o-tiene.html</code>.</p>
+</footer>
+</main>
+</div>

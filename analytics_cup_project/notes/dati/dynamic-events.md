@@ -123,10 +123,20 @@ gli altri due tipi è `NaN`, il che non significa "non estrapolato".
 
 ## Le coordinate non sono quelle del tracking
 
-`x_start`/`y_start`/`x_end`/`y_end` sono **normalizzate sulla direzione d'attacco**:
-quando la squadra in possesso attacca `right_to_left` (colonna `attacking_side`)
-sono il tracking ruotato di 180°, cioè x e y cambiano segno. Negli eventi si
-attacca quindi sempre verso +x; nel tracking no.
+`x_start`/`y_start`/`x_end`/`y_end` sono **normalizzate sulla direzione d'attacco
+della squadra del giocatore della riga**: quando quella squadra attacca
+`right_to_left` (colonna `attacking_side`, specifica p. 28) sono il tracking
+ruotato di 180°, cioè x e y cambiano segno.
+
+**Attenzione agli `on_ball_engagement`.** Il giocatore della riga è il
+difensore, quindi le coordinate sono nel sistema della squadra **che difende**,
+opposto a quello del possesso. Chi ruota "per squadra in possesso" sbaglia tutti
+gli ingaggi. Verifica del 30/11/2026 sulla partita 2017461, posizione del
+difensore al `frame_start` contro il tracking: scarto mediano 0,25 m ruotando con
+l'`attacking_side` della riga, 57,9 m ruotando con quello del possesso (834
+ingaggi). Sui `player_possession` le due regole coincidono (0,25 m, 800 possessi).
+*Correzione: fino al 30/11 questa nota diceva "quando la squadra in possesso
+attacca `right_to_left`", che vale solo per i possessi.*
 
 Verificato sui `player_possession` delle 20 partite contro la posizione di tracking
 del portatore al `frame_start`: dopo la rotazione lo scarto mediano è fra 0 e

@@ -25,18 +25,198 @@ del passaggio, conviene uscire o tenere la posizione, e in quali situazioni?
 **Prossimo passo: il protocollo, fissato prima di guardare i risultati.** Da
 decidere insieme:
 
-1. la soglia di distanza al rilascio che restringe "poteva uscire";
+1. la soglia di distanza al rilascio che restringe "poteva uscire".
+   *Numeri del 30/11/2026* (`scripts/situazioni_rilascio.py` →
+   `reports/situazioni_rilascio.csv`, stessi numeri del notebook 06):
+   - sotto S90 la distanza dal punto di ricezione è già limitata (90° percentile
+     16,3 m). A velocità zero τ_p è la distanza riscritta in secondi (Spearman
+     1,000; con le velocità 0,990). Una soglia di distanza equivale a τ_p con
+     velocità azzerate;
+   - ricalcolata sulle uscite `pressure`/`pressing` partite entro la ricezione
+     (4.056), la soglia scende da 2,51 a **2,18 s** (distanza: **15,8 m**). Le
+     coppie sotto soglia passano da 34.084 a 24.377, il 91% delle uscite nel volo
+     resta dentro;
+   - il 36,8% di quelle uscite parte esattamente 2 frame dopo il rilascio: era già
+     in corso quando il pallone è partito. Senza di loro la soglia sale a 2,32 s
+     (17,1 m).
+
+   **Deciso il 30/11/2026** ([`explorations/07`](../explorations/07-soglia-poteva-uscire.ipynb)):
+   "poteva uscire" = **τ_p < 2,18 s** (90° percentile sulle uscite nel volo); la
+   distanza < 15,8 m resta come controllo di robustezza. Le uscite partite entro 2
+   frame dal rilascio sono un terzo gruppo, **"già in uscita"**, fuori dal
+   confronto principale. Gruppi: esce nel volo 3.298 coppie, già in uscita 2.375,
+   copertura 9.967, mantenimento 8.737.
+
+   **Aperto:** il 26% delle uscite nuove è `recovery_press` (rincorsa da dietro) e
+   il 9% `counter_press`. Va deciso se restano nel trattamento;
 2. l'esito, con code leggere (lezione della #8): candidati il recupero o
-   l'interruzione entro 5 s e l'avanzamento del ricevitore;
-3. i confondenti dell'aggiustamento: zona, τ_p, compagni sotto soglia, lunghezza
-   del passaggio;
-4. l'incertezza: bootstrap per partita, poi l'analisi togliendo una partita alla
-   volta;
-5. la robustezza: confronto a parità di posizione della palla fra situazioni
+   l'interruzione entro 5 s e l'avanzamento del ricevitore.
+   **Deciso il 01/12/2026** ([`explorations/08`](../explorations/08-esito.ipynb),
+   `scripts/esiti_situazioni.py`):
+   - **principale:** come finisce il possesso del ricevitore: perde palla 20,8%,
+     gioca indietro o di lato 57,5%, gioca in avanti 20,3% (8.300 situazioni);
+     falli subiti (1,4%) a parte;
+   - **secondario:** metri guadagnati dall'attacco verso la porta fra la ricezione
+     e il primo fra 5 s, gioco fermo e perdita della palla (si ferma a 5 s nel 60%
+     dei casi, alla perdita nel 26%, al gioco fermo nel 14%). Code leggere: il 10%
+     più grande porta il 30% del totale, contro il 64% dell'EPV. Mediane: gioca in
+     avanti +12,8 m, perde palla +1,1 m, indietro o di lato 0,0 m.
+
+   La prima versione seguiva il pallone anche dopo la perdita (perde palla:
+   mediana +4,3 m). Corretta il 01/12 su decisione dell'utente;
+3. **il confronto si fa fra situazioni, non fra coppie** (deciso il 01/12): l'esito
+   è uno per situazione, quindi chi esce e chi copre nella stessa situazione hanno
+   lo stesso esito. Si confrontano le situazioni in cui qualcuno esce (1.893; le 192 miste solo come controllo) con
+   quelle in cui non esce nessuno (3.490);
+4. i confondenti dell'aggiustamento: zona, τ_p, compagni sotto soglia, lunghezza
+   del passaggio.
+   **Deciso il 02/12/2026:** gruppi per situazione come qui sotto, con le 192
+   miste usate solo come controllo; i due esiti si presentano **affiancati, senza
+   pesi**: combinarli richiederebbe pesi arbitrari o un modello di valore (l'EPV
+   scartato), e sceglierli dopo aver visto il confronto non è ammesso.
+   *Primo controllo del 01/12/2026.* Gruppi per situazione:
+   **esce** = almeno un'uscita nuova `pressure`/`pressing` sotto soglia e nessun'altra
+   uscita (1.893); **tiene** = nel volo non esce nessuno (3.490); fuori le 192
+   miste. Differenze standardizzate (esce − tiene), tutte misurate al rilascio:
+   distanza dal centro +0,23, lunghezza del passaggio +0,20, profondità −0,15,
+   difensori sotto soglia −0,15, τ_p minimo +0,06, volo −0,03. Fase `build_up`
+   17,2% contro 8,3%. Da valutare: squadra in difesa, movimento del ricevitore al
+   rilascio, stato della partita.
+   *Secondo controllo del 02/12/2026* (ricevitore al rilascio aggiunto a
+   `scripts/situazioni_rilascio.py`):
+   - squadra in difesa: quota di situazioni "esce" dal 28% (Brisbane) al 46%
+     (Melbourne City), complessiva 35%; squadra in attacco: dal 29% al 43%;
+   - ricevitore al rilascio: velocità −0,05, verso il passatore −0,06, distanza dal
+     punto di ricezione −0,08, ma **componente verso la porta avversaria −0,31**
+     (esce: mediana −0,65 m/s, cioè il ricevitore va verso la propria porta;
+     tiene: −0,10). È lo sbilanciamento più forte trovato;
+   - stato della partita: differenze di 1–2 punti; minuto +0,02. `game_state`
+     coerente con la differenza reti; in 1899585 manca un gol negli eventi (il
+     punteggio si ferma all'1-1, il finale è 2-1).
+
+   **Deciso il 02/12/2026** ([`explorations/09`](../explorations/09-confondenti-e-tipi.ipynb),
+   `scripts/tabella_situazioni.py`):
+   - confondenti nel modello: profondità, distanza dal centro, τ_p minimo,
+     difensori sotto soglia, lunghezza del passaggio, durata del volo, direzione
+     del passaggio ricevuto, fase (fasi rare accorpate in "altra"), ricevitore al
+     rilascio (verso la porta, verso il passatore, velocità), squadra in difesa,
+     squadra in attacco, stato della partita. Escluso il minuto (+0,02). Controllo:
+     la partita al posto delle due squadre. Limite dichiarato: l'orientamento del
+     corpo del ricevitore;
+   - **tipi di situazione**, fissati prima dei risultati: **ricevitore** al
+     rilascio lungo l'asse della porta (arretra sotto −1 m/s 786 esce / 1.095
+     tiene, fermo 695 / 1.310, avanza sopra +1 m/s 412 / 1.085) e **corridoio**
+     (`channel_start` wide: fascia 982 / 1.507, dentro 911 / 1.983). La
+     costruzione bassa (326 / 289) è **esplorativa**. I tipi non si incrociano fra
+     loro, e si riportano tutti;
+5. l'incertezza.
+   **Deciso il 02/12/2026:**
+   - stima: per ogni esito la differenza fra "in tutte le situazioni qualcuno
+     esce" e "in tutte nessuno esce", a parità di confondenti, sulle situazioni
+     esce + tiene e dentro ogni tipo;
+   - stimatore AIPW (doubly robust): modello della scelta logistico, modello
+     dell'esito separato per esce e tiene (logistico per le quote, lineare per i
+     metri), regressioni con una penalità ridge leggera, scritte in numpy
+     (`lib/confronto.py`). Fuori le situazioni con probabilità di uscita sotto il
+     5% o sopra il 95%, contate e dichiarate;
+   - intervalli al 95% con bootstrap per partita (20 partite estratte con
+     reinserimento, tutto rifatto, 2.000 repliche, soglia di 2,18 s fissa) e le
+     20 stime togliendo una partita alla volta. Le differenze fra tipi escono
+     dallo stesso bootstrap;
+   - lettura. "Aumenta" vuol dire intervallo sopra zero: **conviene** se le palle
+     perse aumentano e le giocate in avanti no; **non conviene** se le giocate in
+     avanti aumentano e le palle perse no; **scambio** se aumentano tutte e due;
+     **non si vede** se gli intervalli comprendono lo zero. I metri si riportano
+     accanto, come controllo;
+   - **completamento della regola (confermato il 02/12/2026):** per chi
+     difende sono favorevoli più palle perse e meno giocate in avanti. Conviene se
+     almeno un esito è favorevole e nessuno sfavorevole; non conviene al contrario;
+     scambio se uno è favorevole e l'altro sfavorevole; non si vede se tutti e due
+     comprendono lo zero. Copre le tre combinazioni rimaste fuori;
+   - **EPV come esito di controllo** (confermato il 02/12/2026, dopo la specifica
+     SkillCorner, Dynamic Events CSV Specifications p. 11 e README del repo dei
+     dati): EPV della squadra in attacco alla fine del possesso del ricevitore meno
+     EPV alla fine del possesso del passatore, cioè al rilascio. Non
+     `possession_epv_delta_for`, che parte dalla ricezione e sottrarrebbe l'effetto
+     dell'uscita. Limite dichiarato: il modello (GNN-LSTM sul tracking) vede le
+     posizioni dei difensori, quindi un difensore vicino abbassa il valore per
+     costruzione. Non entra nella regola di lettura: si riporta accanto;
+6. la robustezza: confronto a parità di posizione della palla fra situazioni
    osservate e non (il metodo di `backline`, non la semplice restrizione alle
-   osservate); senza il ~20% di uscite già partite al rilascio;
-6. una simulazione di potenza al campione reale, per leggere un eventuale
-   risultato nullo.
+   osservate); le uscite già in corso al rilascio (36,8% delle uscite nel volo,
+   notebook 07 §6), che i gruppi escludono già dal confronto principale: il
+   controllo va ridefinito prima di farlo, come quello sulle 192 miste;
+7. una simulazione di potenza al campione reale, per leggere un eventuale
+   risultato nullo. **Anticipata prima dei risultati** (deciso il 02/12/2026):
+   fatta dopo, avendo visto il risultato, varrebbe meno.
+   **Fatta il 02/12/2026** ([`explorations/10`](../explorations/10-potenza.ipynb),
+   `scripts/potenza.py`; esiti inventati sulle situazioni vere, dai dati veri solo
+   grandezze di esce e tiene insieme). Effetto trovato 8 volte su 10:
+   - palle perse (17,5% di partenza): 3,2 punti sul totale, 4,5–5,7 nei tipi
+     principali; giocate in avanti (22,5%) circa un decimo in più; costruzione
+     bassa al 65% anche con 8 punti;
+   - metri: 1,2 m sul totale, 1,6–2,4 m nei tipi;
+   - differenza fra due tipi: circa 9 punti;
+   - lo stimatore sbaglia di 0,3–0,4 punti dove il confronto senza correzione
+     sbaglia di 5,1; intervalli un po' ottimisti (copertura 92–94%, bootstrap per
+     partita 93,5%; falsi allarmi 6–9%, bootstrap 6,5%). Da dichiarare.
+   "Non si vede" si legge quindi come: sotto ~3 punti sul totale, sotto 5–6 in un
+   tipo, sotto 9 fra due tipi.
+
+**Risultati del 02/12/2026** ([`explorations/11`](../explorations/11-risultati.ipynb),
+`scripts/risultati.py`), con il protocollo qui sopra senza modifiche. Differenza
+esce − tiene, intervallo al 95% del bootstrap per partita:
+
+| Tipo | Palle perse (punti) | Giocate in avanti (punti) | Lettura | Metri |
+|---|---|---|---|---|
+| totale | +1,6 [−0,5, +3,6] | −2,8 [−4,7, −0,7] | conviene | −4,1 [−5,0, −3,2] |
+| ricevitore arretra | +1,5 [−1,6, +4,6] | −4,6 [−7,2, −1,4] | conviene | −3,0 |
+| ricevitore fermo | +2,2 [−1,2, +5,6] | −1,2 [−3,6, +1,3] | non si vede | −4,0 |
+| ricevitore avanza | +0,9 [−3,9, +5,3] | −2,6 [−7,1, +1,9] | non si vede | −5,7 |
+| dentro | +4,3 [+1,9, +6,4] | −6,5 [−9,0, −3,4] | conviene | −4,0 |
+| fascia | −1,6 [−4,4, +1,6] | +1,7 [−0,7, +4,1] | non si vede | −4,3 |
+| costruzione bassa (esplorativa) | +1,5 [−3,8, +7,5] | −2,1 [−7,9, +4,3] | non si vede | −0,6 |
+
+- fascia − dentro: palle perse −5,8 [−8,7, −2,1], giocate in avanti +8,2 [+4,2, +11,5];
+- tipi di ricevitore: nessuna differenza fuori dal rumore sull'esito principale; metri
+  arretra − avanza +2,7 [+0,8, +4,7];
+- stabile togliendo una partita alla volta e con la partita al posto delle squadre;
+  4 situazioni fuori per sovrapposizione;
+- EPV (controllo, circolare): −0,48 punti di probabilità di segnare, stessa direzione;
+- controlli a posteriori: le giocate di prima sono più frequenti quando si esce (21%
+  contro 15%), non meno; i metri si spostano su tutta la distribuzione, non nelle code.
+
+**Tesi aggiornata (provvisoria fino alla robustezza):** uscire non concede più giocate
+in avanti, le riduce e toglie in media 4 m all'attacco; palloni rubati in più solo
+dentro al campo, in fascia l'uscita non cambia come finisce il possesso. Lo scambio
+atteso non si vede. **Prossimo passo:** robustezza (punto 6).
+
+**Robustezza, varianti fissate il 02/12/2026 prima di calcolarle.** Ognuna cambia una
+regola sola rispetto al confronto principale; la soglia di τ_p resta 2,18 s:
+- A. soglia in metri: "poteva uscire" = entro 15,8 m dal punto di ricezione;
+- B. uscite già in corso (pressure/pressing entro 2 frame dal rilascio) contate come
+  uscita: le situazioni con sole uscite già in corso passano da fuori a esce;
+- C. le 192 miste dentro il gruppo esce;
+- D. tutti i tipi di uscita: anche `recovery_press` e `counter_press`;
+- E. osservato contro stimato: stessa stima, separata, sulle situazioni con ricevitore
+  e difensori sotto soglia tutti osservati al rilascio e sulle altre, con la posizione
+  della palla già nei confondenti; si riporta la differenza fra le due;
+- F. partita al posto delle squadre: fatto con i risultati.
+Esiti: palle perse, giocate in avanti, metri. Si guarda se cambia la lettura sul
+totale, dentro, fascia e nella differenza fascia − dentro.
+
+**Robustezza fatta il 02/12/2026** ([`explorations/12`](../explorations/12-robustezza.ipynb),
+`scripts/robustezza.py`):
+- reggono in tutte le varianti: metri negativi ovunque (da −2,9 m in D a −4,4 m in B);
+  dentro conviene (palle perse da +3,9 a +5,3 punti, giocate in avanti da −5,7 a −8,1);
+  fascia non si vede; differenza fascia − dentro fuori dal rumore su tutti e due gli
+  esiti; osservate contro stimate: 20 differenze su 21 comprendono lo zero;
+- reggono meno: "conviene" sul totale (sulle sole osservate le giocate in avanti
+  arrivano a +0,3) e "conviene" con ricevitore che arretra (cade in D).
+
+**Tesi dopo la robustezza:** uscire durante il volo toglie terreno all'attacco ovunque
+(circa 4 m); solo dentro al campo ruba anche palloni e toglie giocate in avanti; in
+fascia non cambia come finisce il possesso. **Prossimo passo:** il repo pubblico.
 
 Quanto segue è la storia della scelta, lasciata come traccia.
 
@@ -383,8 +563,11 @@ L'ordine di lavoro che ne segue:
 7. **Il body pose**, solo dopo, come dimostrazione di metodo sulle 2 partite
 
 Nota per ogni join fra eventi e tracking: le coordinate degli eventi sono quelle
-del tracking ruotate di 180° quando la squadra attacca `right_to_left`
-([`notes/dati/dynamic-events.md`](../notes/dati/dynamic-events.md)).
+del tracking ruotate di 180° quando **la squadra del giocatore della riga**
+attacca `right_to_left`. Per gli `on_ball_engagement` è la squadra che difende,
+non quella in possesso
+([`notes/dati/dynamic-events.md`](../notes/dati/dynamic-events.md), corretto il
+30/11/2026).
 
 ### Sul metodo: interpretabile per scelta, non per necessità
 
