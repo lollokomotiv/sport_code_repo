@@ -216,7 +216,68 @@ totale, dentro, fascia e nella differenza fascia − dentro.
 
 **Tesi dopo la robustezza:** uscire durante il volo toglie terreno all'attacco ovunque
 (circa 4 m); solo dentro al campo ruba anche palloni e toglie giocate in avanti; in
-fascia non cambia come finisce il possesso. **Prossimo passo:** il repo pubblico.
+fascia non cambia come finisce il possesso.
+
+**Prima del repo (deciso il 02/12/2026):** due analisi aggiuntive, poi l'analisi si
+congela il 05/12. Primo, gli intercetti, qui sotto. Secondo, perché in fascia uscire
+non serve: esplorativa, dichiarata come analisi a posteriori. Insieme si scrivono i
+limiti. Calendario: repo 6–10/12, README e figure 11–13/12, video 14–15/12, consegna 16/12.
+
+**Intercetti, protocollo fissato il 02/12/2026 prima di calcolare.** Il confronto conta
+solo i passaggi arrivati, quindi la tesi vale "quando il passaggio arriva al ricevitore".
+Non sappiamo in che direzione sbaglia: se uscire provoca intercetti, il vantaggio di
+uscire è sottostimato; se intercetta soprattutto chi tiene, è sopravvalutato. Il
+confronto principale non cambia; questo è un controllo dichiarato.
+- *Perimetro.* Passaggio non riuscito, gioco in corso prima e dopo, possesso successivo
+  della squadra senza palla e non del portiere; destinatario (`player_targeted_id`)
+  noto, non portiere, visibile nel tracking al rilascio.
+- *"Poteva uscire".* Il punto di ricezione per un intercetto non esiste
+  (`player_targeted_x_reception` è vuoto su tutti i non riusciti). Al suo posto: la
+  posizione del destinatario al rilascio. τ_p e soglia (2,18 s) come nel confronto. Lo
+  stesso sostituto si calcola sui passaggi riusciti, dove si misura quanto sbaglia
+  rispetto al punto vero. **Se riconosce meno dell'80% delle situazioni vere, ci si
+  ferma e se ne discute.**
+- *Corridoio.* Canale del destinatario al passaggio (`player_targeted_channel_pass`),
+  confrontato con `channel_start` sui riusciti.
+- *Quota di intercetti* r = intercettati / (riusciti + intercettati), fra i passaggi con
+  almeno un difensore sotto soglia secondo il sostituto: totale, dentro, fascia.
+- *Esito esteso.* Palla intercettata = palla persa e nessuna giocata in avanti. Con r1 e
+  r0 le quote di intercetti quando qualcuno esce e quando nessuno esce, μ e q le stime
+  AIPW di palle perse e giocate in avanti in ciascun gruppo:
+  palle perse = r1 − r0 + (1 − r1)μ1 − (1 − r0)μ0; giocate in avanti = (1 − r1)q1 − (1 − r0)q0.
+  Chi esce negli intercetti non si vede, quindi si fa variare k = r0 / r1 (quante volte
+  più spesso si intercetta quando nessuno esce) da 1/4 a 4, tenendo fissa la quota
+  osservata r = π r1 + (1 − π) r0, con π la quota di "esce" fra i riusciti.
+- *Incertezza.* Bootstrap per partita, 2.000 repliche, riusciti e intercetti ricampionati
+  insieme.
+- *Lettura.* Per totale, dentro, fascia e fascia − dentro: il valore di k da cui cambia
+  la lettura (regola del punto 5). Con k = 1 la lettura non può cambiare (le differenze
+  si riducono di 1 − r): conta solo quanto deve essere sbilanciato k.
+- *Descrittivo, fuori dalla stima:* quanti intercetti li fa un difensore che al rilascio
+  era sotto soglia.
+- *Metri esclusi:* l'avanzamento parte dalla ricezione, che qui non c'è.
+
+**Intercetti, fatto il 02/12/2026** ([`explorations/13`](../explorations/13-intercetti.ipynb),
+`scripts/intercetti.py`, `scripts/intercetti_sensibilita.py`):
+- perimetro: 1.411 intercetti (su 2.556 non riusciti: 404 fuori o fallo, 323 recuperati
+  dall'attacco, 296 da gioco fermo, 117 raccolti dal portiere, 5 altro);
+- il sostituto riconosce il 97,4% delle situazioni vere (precisione 88,8%), corridoio
+  giusto nel 92,7%: si prosegue;
+- quota di intercetti r: 12,8% sul totale, 14,9% dentro, 9,5% in fascia;
+- lettura secondo k = r0 / r1: dentro "conviene" fino a k ≈ 1,5, "scambio" 1,6–2,6, "non
+  conviene" da 2,8; totale "conviene" fino a 1,15; fascia "non si vede" fra 0,6 e 1,15;
+  fascia − dentro fuori dal rumore per ogni k sulle giocate in avanti, fino a 1,4 sulle
+  palle perse;
+- k non si conosce. L'82% degli intercetti lo fa un difensore sotto soglia, ma ogni
+  situazione ne ha almeno uno, quindi non separa i gruppi. Intercettare è anch'esso
+  un'azione nel volo: contarlo come uscita (k < 1) o come tenuta (k > 1) è una scelta
+  di definizione.
+
+**Tesi dopo gli intercetti:** quando il passaggio arriva al ricevitore, uscire durante
+il volo toglie terreno all'attacco ovunque (circa 4 m); solo dentro al campo ruba anche
+palloni e toglie giocate in avanti; in fascia non cambia come finisce il possesso.
+Contando gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di
+1,5 volte chi esce. **Aperto:** stimare k dal tracking, oppure dichiararlo e passare alla fascia.
 
 Quanto segue è la storia della scelta, lasciata come traccia.
 

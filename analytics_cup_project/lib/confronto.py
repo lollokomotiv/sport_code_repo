@@ -78,15 +78,25 @@ def propensione(X, t):
     return _expit(X @ logistica(X, t))
 
 
-def punteggi(X, t, y, e, binario):
-    """ψ_i dell'AIPW sulle sole situazioni dentro i LIMITI di e. Restituisce (ψ, maschera)."""
+def punteggi_separati(X, t, y, e, binario):
+    """Le due metà di ψ_i: esito atteso se esce (ψ1) e se non esce nessuno (ψ0).
+
+    La media di ψ1 è l'esito stimato "in tutte le situazioni qualcuno esce", quella di ψ0
+    "in tutte nessuno esce". Solo situazioni dentro i LIMITI di e. Restituisce (ψ1, ψ0, maschera).
+    """
     dentro = (e >= LIMITI[0]) & (e <= LIMITI[1])
     X, t, y, e = X[dentro], t[dentro], y[dentro], e[dentro]
     if binario:
         m1, m0 = _expit(X @ logistica(X[t == 1], y[t == 1])), _expit(X @ logistica(X[t == 0], y[t == 0]))
     else:
         m1, m0 = X @ lineare(X[t == 1], y[t == 1]), X @ lineare(X[t == 0], y[t == 0])
-    return m1 - m0 + t * (y - m1) / e - (1 - t) * (y - m0) / (1 - e), dentro
+    return m1 + t * (y - m1) / e, m0 + (1 - t) * (y - m0) / (1 - e), dentro
+
+
+def punteggi(X, t, y, e, binario):
+    """ψ_i dell'AIPW sulle sole situazioni dentro i LIMITI di e. Restituisce (ψ, maschera)."""
+    psi1, psi0, dentro = punteggi_separati(X, t, y, e, binario)
+    return psi1 - psi0, dentro
 
 
 def errore_per_partita(contributi, partita):

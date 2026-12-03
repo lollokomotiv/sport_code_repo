@@ -205,6 +205,13 @@ figcaption{font-size:.85rem;color:var(--muted);line-height:1.5}
 .q-t{font-family:var(--font-display);font-stretch:88%;font-size:17px;font-weight:700;fill:var(--ink)}
 .q-t.good{fill:var(--st-done)}
 .q-t.bad{fill:var(--warn)}
+/* striscia delle letture al variare di k (§9, intercetti) */
+.seg{stroke:var(--surface);stroke-width:2px}
+.seg-good{fill:var(--st-done-bg)} .seg-bad{fill:var(--warn-bg)} .seg-mid{fill:var(--st-dec-bg)} .seg-none{fill:var(--soft)}
+.seg-t{font-family:var(--font-body);font-size:12px;font-weight:600}
+.seg-t.good{fill:var(--st-done)} .seg-t.bad{fill:var(--warn)} .seg-t.mid{fill:var(--st-dec)} .seg-t.none{fill:var(--muted)}
+.seg-t.small{font-size:11px}
+.k1{stroke:var(--ink);stroke-width:1.5px;stroke-dasharray:4 3}
 .q-s{font-family:var(--font-body);font-size:11.5px;fill:var(--muted)}
 .q-frame{fill:none;stroke:var(--line);stroke-width:1}
 /* barre divergenti */
@@ -271,7 +278,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><a href="#registro"><span class="n">11</span><span>Registro</span><span></span></a></li>
     <li><a href="#glossario"><span class="n">12</span><span>Glossario</span><span></span></a></li>
   </ol>
-  <p class="meta">Aggiornata il 02/12/2026.<br>Prossimo passo: il repo pubblico.</p>
+  <p class="meta">Aggiornata il 02/12/2026.<br>Prossimo passo: decidere se stimare k dal tracking, poi perché in fascia.</p>
 </nav>
 
 <main>
@@ -279,16 +286,16 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
   <p class="eyebrow">Analytics Cup 2.0 · pista scelta il 30/11/2026</p>
   <h1>Esce o tiene</h1>
   <p class="lead">Quando un difensore può arrivare sul ricevitore mentre il pallone è in volo, conviene uscire o tenere la posizione? E in quali situazioni? Qui si segue il lavoro passo per passo: cosa abbiamo deciso, perché, cosa abbiamo trovato e cosa manca.</p>
-  <p class="byline">Aggiornata il 02/12/2026, dopo i risultati e i controlli di robustezza. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>12</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
+  <p class="byline">Aggiornata il 02/12/2026, dopo i risultati, i controlli di robustezza e gli intercetti. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>13</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
 </header>
 
 <!-- 1 -->
 <section id="tesi" class="prose">
   <div class="sec-head"><h2><span class="n">§1</span>La tesi e cosa abbiamo trovato</h2><span class="badge b-prov">provvisoria</span></div>
   <div class="box">
-    <span class="lbl">Tesi, dopo risultati e robustezza (02/12)</span>
-    <p class="q">Quando un difensore può arrivare sul ricevitore, uscire mentre il pallone è in volo toglie all'attacco circa 4 metri, ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia non cambia come finisce il possesso.</p>
-    <p class="sub">Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
+    <span class="lbl">Tesi, dopo robustezza e intercetti (02/12)</span>
+    <p class="q">Quando un difensore può arrivare sul ricevitore e il passaggio arriva, uscire mentre il pallone è in volo toglie all'attacco circa 4 metri, ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia non cambia come finisce il possesso.</p>
+    <p class="sub">Vale per i passaggi arrivati. Contando anche gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce (§9). Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
   </div>
 
   <h3>Cosa misuriamo</h3>
@@ -382,9 +389,12 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><span class="when">02/12</span><span class="what"><b>Simulazione di potenza <span class="pn">punto 7</span></b><span>Sul totale si vede un effetto di 3,2 punti di palle perse, nei tipi 4,5–5,7, fra due tipi circa 9.</span><a href="#potenza">§8</a></span><span class="badge b-fatto">fatto</span></li>
     <li><span class="when">02/12</span><span class="what"><b>Risultati</b><span>Uscire riduce le giocate in avanti e toglie 4 m; ruba palloni solo dentro al campo.</span><a href="#tesi">§1</a></span><span class="badge b-fatto">fatto</span></li>
     <li><span class="when">02/12</span><span class="what"><b>Robustezza <span class="pn">punto 6</span></b><span>Reggono i metri, "conviene" dentro al campo e "non si vede" in fascia; regge meno la media sul totale.</span><a href="#robustezza">§9</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">02/12</span><span class="what"><b>Intercetti</b><span>Contati come palle perse: "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce.</span><a href="#robustezza">§9</a></span><span class="badge b-fatto">fatto</span></li>
     <li class="today">oggi, 02/12</li>
-    <li><span class="when">8–11/12</span><span class="what"><b>Repo pubblico</b><span>Pacchetto in inglese, test, dati scaricati da remoto, prova in un ambiente pulito.</span></span><span class="badge b-fare">da fare</span></li>
-    <li><span class="when">12–15/12</span><span class="what"><b>README e video</b><span>README di al massimo 1000 parole e 2 figure; video di al massimo 3 minuti, con la tua voce.</span></span><span class="badge b-fare">da fare</span></li>
+    <li><span class="when">3/12</span><span class="what"><b>k dal tracking?</b><span>Da decidere: stimare quanto spesso intercetta chi esce e quanto chi tiene, oppure dichiararlo come limite.</span></span><span class="badge b-fare">da decidere</span></li>
+    <li><span class="when">3–5/12</span><span class="what"><b>Perché in fascia uscire non serve</b><span>Analisi esplorativa, dichiarata come analisi a posteriori. Il 05/12 l'analisi si congela.</span></span><span class="badge b-fare">da fare</span></li>
+    <li><span class="when">6–10/12</span><span class="what"><b>Repo pubblico</b><span>Pacchetto in inglese, test, dati scaricati da remoto, prova in un ambiente pulito. Ogni modulo spiegato mentre lo portiamo.</span></span><span class="badge b-fare">da fare</span></li>
+    <li><span class="when">11–15/12</span><span class="what"><b>README e video</b><span>README di al massimo 1000 parole e 2 figure (11–13/12); video di al massimo 3 minuti, con la tua voce (14–15/12).</span></span><span class="badge b-fare">da fare</span></li>
     <li><span class="when">16/12</span><span class="what"><b>Consegna su pretalx</b><span>La chiusura è il 19/12/2026 alle 00:01 UTC (01:01 in Italia). 17 e 18/12 sono margine.</span></span><span class="badge b-fare">da fare</span></li>
   </ol>
 </section>
@@ -832,6 +842,58 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><strong>Conseguenza:</strong> la tesi si appoggia su quello che regge sempre. Non "uscire conviene in media", ma "toglie terreno ovunque, e ruba palloni solo dentro al campo".</li>
   </ul>
   <p class="bars-cap">Fonte: <code>explorations/12-robustezza.ipynb</code>, <code>scripts/robustezza.py</code>. La partita al posto delle squadre, controllata con i risultati, non cambiava niente.</p>
+
+  <h3>Gli intercetti</h3>
+  <p>Il confronto conta solo i passaggi arrivati al ricevitore. Un pallone intercettato non entra, che lo prenda chi è uscito o chi è rimasto sulla linea di passaggio. Fra i passaggi in cui qualcuno poteva uscire ne viene intercettato il 12,8%: il 14,9% dentro al campo, il 9,5% in fascia. Non sono pochi: fra i passaggi arrivati le palle perse sono il 17,5%.</p>
+  <p>Per un intercetto non sappiamo se qualcuno era uscito. Allora contiamo gli intercetti come palle perse e facciamo variare una sola incognita, <strong>k</strong>: quante volte più spesso si intercetta quando nessuno esce rispetto a quando qualcuno esce. Con k = 1, cioè con la stessa frequenza nei due gruppi, nessuna lettura cambia. La figura mostra da quale k cambiano.</p>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-m" viewBox="0 0 600 204" role="img" aria-label="Lettura del confronto esteso agli intercetti al variare di k, da 1/4 a 4. Totale: conviene fino a k 1,15, non si vede fra 1,2 e 1,3, non conviene da 1,4. Dentro: conviene fino a 1,5, scambio fra 1,6 e 2,6, non conviene da 2,8. Fascia: conviene fino a 0,57, non si vede fra 0,6 e 1,15, non conviene da 1,2.">
+        <text class="lbl-svg" x="90" y="51" text-anchor="end">totale</text>
+        <rect class="seg seg-good" x="100" y="30" width="270" height="32" rx="4"/>
+        <rect class="seg seg-none" x="370" y="30" width="24" height="32"/>
+        <rect class="seg seg-bad" x="394" y="30" width="186" height="32" rx="4"/>
+        <text class="seg-t good" x="235" y="51" text-anchor="middle">conviene</text>
+        <text class="seg-t none small" x="382" y="24" text-anchor="middle">non si vede</text>
+        <text class="seg-t bad" x="487" y="51" text-anchor="middle">non conviene</text>
+
+        <text class="lbl-svg" x="90" y="97" text-anchor="end">dentro</text>
+        <rect class="seg seg-good" x="100" y="76" width="318" height="32" rx="4"/>
+        <rect class="seg seg-mid" x="418" y="76" width="96" height="32"/>
+        <rect class="seg seg-bad" x="514" y="76" width="66" height="32" rx="4"/>
+        <text class="seg-t good" x="259" y="97" text-anchor="middle">conviene</text>
+        <text class="seg-t mid" x="466" y="97" text-anchor="middle">scambio</text>
+        <text class="seg-t bad small" x="547" y="72" text-anchor="middle">non conviene</text>
+
+        <text class="lbl-svg" x="90" y="143" text-anchor="end">fascia</text>
+        <rect class="seg seg-good" x="100" y="122" width="150" height="32" rx="4"/>
+        <rect class="seg seg-none" x="250" y="122" width="120" height="32"/>
+        <rect class="seg seg-bad" x="370" y="122" width="210" height="32" rx="4"/>
+        <text class="seg-t good" x="175" y="143" text-anchor="middle">conviene</text>
+        <text class="seg-t none" x="310" y="143" text-anchor="middle">non si vede</text>
+        <text class="seg-t bad" x="475" y="143" text-anchor="middle">non conviene</text>
+
+        <line class="k1" x1="340" y1="26" x2="340" y2="160"/>
+        <text class="lbl-mono-mute" x="100" y="176" text-anchor="middle">1/4</text>
+        <text class="lbl-mono-mute" x="220" y="176" text-anchor="middle">1/2</text>
+        <text class="lbl-mono-mute" x="340" y="176" text-anchor="middle">k = 1</text>
+        <text class="lbl-mono-mute" x="460" y="176" text-anchor="middle">2</text>
+        <text class="lbl-mono-mute" x="580" y="176" text-anchor="middle">4</text>
+        <text class="lbl-svg" x="330" y="198" text-anchor="end">← intercetta di più chi esce</text>
+        <text class="lbl-svg" x="350" y="198" text-anchor="start">intercetta di più chi tiene →</text>
+      </svg>
+    </div>
+    <figcaption>La lettura del confronto, con gli intercetti contati come palle perse, per ogni valore di k (scala logaritmica). La riga tratteggiata è k = 1: chi esce e chi tiene intercettano con la stessa frequenza, e le letture sono quelle dei risultati. Fonte: <code>explorations/13-intercetti.ipynb</code>.</figcaption>
+  </figure>
+  <ul class="plain">
+    <li><strong>Dentro al campo "conviene" regge fino a k ≈ 1,5:</strong> anche se chi tiene intercettasse una volta e mezza più spesso di chi esce. Oltre diventa uno scambio, e da 2,8 "non conviene".</li>
+    <li><strong>Il totale e la fascia sono più fragili:</strong> cambiano già intorno a k = 1,2.</li>
+    <li><strong>Il contrasto fra fascia e dentro sulle giocate in avanti regge per ogni k</strong> fra 1/4 e 4. Sulle palle perse regge fino a 1,4.</li>
+    <li><strong>k non si conosce.</strong> L'82% degli intercetti lo fa un difensore che poteva arrivare sul ricevitore, ma questo non separa i gruppi: ogni situazione, esce o tiene, ne ha almeno uno. E intercettare è anch'esso un'azione durante il volo: contarlo come uscita o come tenuta è una scelta di definizione.</li>
+    <li><strong>Chi "poteva uscire", senza punto di ricezione:</strong> per un intercetto il punto non esiste, quindi si usa la posizione del destinatario al rilascio. Sui riusciti questo sostituto riconosce il 97,4% delle situazioni vere.</li>
+  </ul>
+  <p><strong>Conseguenza:</strong> la tesi vale "quando il passaggio arriva al ricevitore", e il limite va nel README con il suo numero. Si può provare a stimare k dal tracking: è la decisione aperta.</p>
+  <p class="bars-cap">Fonte: <code>explorations/13-intercetti.ipynb</code>, <code>scripts/intercetti.py</code>, <code>scripts/intercetti_sensibilita.py</code>. Protocollo fissato in plans/01 prima di calcolare.</p>
 </section>
 
 <!-- 10 -->
@@ -842,6 +904,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <div class="limit"><div><h4>Tracking da broadcast</h4><p>Fuori inquadratura le posizioni sono stimate. Fra le coppie sotto soglia è osservato il 90–91%, uguale in tutti i gruppi.</p></div><p class="imp"><b>Cosa facciamo</b>Il controllo "osservato contro stimato" del §9.</p></div>
     <div class="limit"><div><h4>Orientamento del corpo</h4><p>Il tracking vede la direzione della corsa, non dove guarda il ricevitore. Il body pose c'è solo per 2 partite.</p></div><p class="imp"><b>Cosa facciamo</b>Limite dichiarato. Il pose resta un'analisi aggiuntiva, solo se resta tempo.</p></div>
     <div class="limit"><div><h4>Confronto osservazionale</h4><p>AIPW corregge solo per quello che misuriamo. Istruzioni dell'allenatore, stanchezza e qualità dei singoli non sono nel modello, salvo quello che passa dalle squadre.</p></div><p class="imp"><b>Cosa facciamo</b>Parliamo di differenze a parità di situazione misurata, non di effetto garantito.</p></div>
+    <div class="limit"><div><h4>Solo passaggi arrivati</h4><p>Un pallone intercettato non entra nel confronto: è il 12,8% dei passaggi in cui qualcuno poteva uscire. Non sappiamo se a intercettare sia più spesso chi esce o chi tiene.</p></div><p class="imp"><b>Cosa facciamo</b>La tesi dice "quando il passaggio arriva". Il controllo del §9: "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce.</p></div>
     <div class="limit"><div><h4>Venti partite, un campionato</h4><p>A-League 2024/25. Pochi gruppi per il bootstrap; le squadre hanno da 1 a 7 partite.</p></div><p class="imp"><b>Cosa facciamo</b>Intervalli per partita, la simulazione di potenza, conclusioni limitate a quel campionato.</p></div>
     <div class="limit"><div><h4>Eventi derivati da modelli SkillCorner</h4><p>Pressure, pressing, l'inizio a 2 frame delle uscite già in corso, il possesso perso: sono definizioni loro, non annotazioni a mano.</p></div><p class="imp"><b>Cosa facciamo</b>Dichiarato. Le regole nostre sono scritte e riproducibili.</p></div>
     <div class="limit"><div><h4>Un gol mancante</h4><p>Nella partita 1899585 manca un gol negli eventi: il punteggio si ferma all'1-1, il finale è 2-1. Lo stato della partita è sbagliato per una parte di quella partita.</p></div><p class="imp"><b>Cosa facciamo</b>Effetto minimo, segnalato.</p></div>
@@ -874,6 +937,9 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
       <tr><td class="num">02/12</td><td>Regola di lettura completata; EPV aggiunto come esito di controllo, dal rilascio alla fine del possesso del ricevitore (non <code>possession_epv_delta_for</code>, che parte dalla ricezione).</td><td>decisione</td></tr>
       <tr><td class="num">02/12</td><td>Risultati: uscire riduce le giocate in avanti (−2,8 punti) e toglie 4,1 m; palle perse +4,3 punti dentro al campo, nessun effetto in fascia. Lo scambio atteso non si vede: tesi cambiata.</td><td>risultato</td></tr>
       <tr><td class="num">02/12</td><td>Robustezza: reggono i metri, "conviene" dentro al campo e "non si vede" in fascia; "conviene" sul totale regge meno. Tesi ristretta alle parti solide.</td><td>risultato</td></tr>
+      <tr><td class="num">02/12</td><td>Prima del repo, due analisi aggiuntive: gli intercetti e perché in fascia uscire non serve. L'analisi si congela il 05/12.</td><td>decisione</td></tr>
+      <tr><td class="num">02/12</td><td>Intercetti: il 12,8% dei passaggi in cui qualcuno poteva uscire. "Dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce; il contrasto fascia-dentro sulle giocate in avanti regge per ogni k. La tesi vale "quando il passaggio arriva".</td><td>risultato</td></tr>
+      <tr><td class="num">02/12</td><td>Stimare k dal tracking, oppure dichiararlo come limite e passare alla fascia.</td><td>aperto</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -894,6 +960,8 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <dt>Sovrapposizione</dt><dd>Avere situazioni simili in tutti e due i gruppi. Dove manca, il confronto non si fa.</dd>
     <dt>Bootstrap per partita</dt><dd>Rifare la stima molte volte su partite estratte con reinserimento, per vedere quanto cambia.</dd>
     <dt>Intervallo al 95%</dt><dd>L'intervallo fra il 2,5° e il 97,5° percentile delle stime del bootstrap.</dd>
+    <dt>Intercetto</dt><dd>Un passaggio non riuscito preso dalla squadra che difende, a gioco in corso. Non entra nel confronto principale.</dd>
+    <dt>k</dt><dd>Quante volte più spesso si intercetta quando nessuno esce rispetto a quando qualcuno esce. Non si osserva: lo si fa variare fra 1/4 e 4.</dd>
     <dt>Simulazione di potenza</dt><dd>Esiti inventati con un effetto noto, per sapere quanto deve essere grande un effetto per vederlo.</dd>
   </dl>
 </section>
