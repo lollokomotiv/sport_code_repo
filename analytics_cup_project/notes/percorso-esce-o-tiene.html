@@ -4,9 +4,9 @@
   Esce o tiene: il percorso della tesi, passo per passo. Pagina del workbench, in italiano.
   File: analytics_cup_project/notes/percorso-esce-o-tiene.html, pubblicato come Artifact.
 
-  Struttura: header (domanda, data) + 13 <section id="...">, ognuna con un badge di stato:
+  Struttura: header (domanda, data) + 14 <section id="...">, ognuna con un badge di stato:
     tesi, percorso, situazione, gruppi, esito, confondenti, stima, potenza, robustezza,
-    occasioni (la metrica), limiti, registro, glossario.
+    occasioni (la metrica), limiti, registro, glossario, studio (notebook e script).
   Stati: b-fatto (deciso e calcolato), b-deciso (regola fissata, calcolo da fare),
          b-corso (in corso), b-fare (da fare), b-prov (tesi provvisoria).
 
@@ -212,6 +212,15 @@ figcaption{font-size:.85rem;color:var(--muted);line-height:1.5}
 .seg-t.good{fill:var(--st-done)} .seg-t.bad{fill:var(--warn)} .seg-t.mid{fill:var(--st-dec)} .seg-t.none{fill:var(--muted)}
 .seg-t.small{font-size:11px}
 .k1{stroke:var(--ink);stroke-width:1.5px;stroke-dasharray:4 3}
+/* §14: dal dato alla tesi, file per file (HTML, va a capo da solo sul telefono) */
+.flow{display:grid;gap:1.25rem;margin:1rem 0 1.5rem}
+.flow-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem;position:relative}
+.flow-row + .flow-row::before{content:"↓";position:absolute;top:-1.2rem;left:50%;transform:translateX(-50%);color:var(--muted);font-size:.95rem;line-height:1}
+.flow-box{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:.6rem .75rem;font-size:.88rem;line-height:1.45}
+.flow-box b{display:block;font-family:var(--font-mono);font-size:.78rem;font-weight:500;margin-bottom:.15rem;word-break:break-word}
+.flow-box.dato{background:var(--soft)}
+.flow-box.fine{border-color:var(--accent);background:var(--st-done-bg)}
+.flow-box .rif{display:block;margin-top:.35rem;font-family:var(--font-mono);font-size:.7rem;color:var(--muted)}
 .q-s{font-family:var(--font-body);font-size:11.5px;fill:var(--muted)}
 .q-frame{fill:none;stroke:var(--line);stroke-width:1}
 /* barre divergenti */
@@ -265,7 +274,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
 <nav class="toc" aria-label="Indice">
   <p class="toc-title">Indice</p>
   <ol>
-    <li><a href="#tesi"><span class="n">1</span><span>La tesi e cosa abbiamo trovato</span><span class="dot d-prov"></span></a></li>
+    <li><a href="#tesi"><span class="n">1</span><span>La tesi e cosa abbiamo trovato</span><span class="dot d-fatto"></span></a></li>
     <li><a href="#percorso"><span class="n">2</span><span>Dove siamo</span><span></span></a></li>
     <li><a href="#situazione"><span class="n">3</span><span>La situazione di scelta</span><span class="dot d-fatto"></span></a></li>
     <li><a href="#gruppi"><span class="n">4</span><span>Chi esce e chi tiene</span><span class="dot d-fatto"></span></a></li>
@@ -274,10 +283,11 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><a href="#stima"><span class="n">7</span><span>Come si stima</span><span class="dot d-fatto"></span></a></li>
     <li><a href="#potenza"><span class="n">8</span><span>Simulazione di potenza</span><span class="dot d-fatto"></span></a></li>
     <li><a href="#robustezza"><span class="n">9</span><span>Controlli di robustezza</span><span class="dot d-fatto"></span></a></li>
-    <li><a href="#occasioni"><span class="n">10</span><span>Occasioni di uscita</span><span class="dot d-corso"></span></a></li>
+    <li><a href="#occasioni"><span class="n">10</span><span>Occasioni di uscita</span><span class="dot d-deciso"></span></a></li>
     <li><a href="#limiti"><span class="n">11</span><span>Limiti</span><span></span></a></li>
     <li><a href="#registro"><span class="n">12</span><span>Registro</span><span></span></a></li>
     <li><a href="#glossario"><span class="n">13</span><span>Glossario</span><span></span></a></li>
+    <li><a href="#studio"><span class="n">14</span><span>Studiarla: notebook e script</span><span></span></a></li>
   </ol>
   <p class="meta">Aggiornata il 03/12/2026.<br>Analisi congelata. Prossimo passo: il repo pubblico, con la specifica della metrica.</p>
 </nav>
@@ -286,18 +296,28 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
 <header class="top">
   <p class="eyebrow">Analytics Cup 2.0 · pista scelta il 30/11/2026</p>
   <h1>Esce o tiene</h1>
-  <p class="lead">Quando un difensore può arrivare sul ricevitore mentre il pallone è in volo, conviene uscire o tenere la posizione? E in quali situazioni? Qui si segue il lavoro passo per passo: cosa abbiamo deciso, perché, cosa abbiamo trovato e cosa manca.</p>
-  <p class="byline">Aggiornata il 03/12/2026, dopo gli intercetti, il tentativo di stimare k, la fascia e la metrica delle occasioni di uscita. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>15</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
+  <p class="lead">Quando un difensore può arrivare sul ricevitore mentre il pallone è in volo, conviene uscire o tenere la posizione? E in quali situazioni? Qui si segue il lavoro passo per passo: cosa abbiamo deciso, perché, cosa abbiamo trovato e cosa manca. Per studiarla con i notebook accanto, la mappa è nel <a href="#studio">§14</a>.</p>
+  <p class="byline">Aggiornata il 03/12/2026, con l'analisi congelata: la tesi finale, la metrica Exit Opportunities, i limiti e la guida ai notebook. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>15</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
 </header>
 
 <!-- 1 -->
 <section id="tesi" class="prose">
-  <div class="sec-head"><h2><span class="n">§1</span>La tesi e cosa abbiamo trovato</h2><span class="badge b-prov">provvisoria</span></div>
+  <div class="sec-head"><h2><span class="n">§1</span>La tesi e cosa abbiamo trovato</h2><span class="badge b-fatto">congelata · 03/12</span></div>
   <div class="box">
-    <span class="lbl">Tesi, dopo robustezza e intercetti (02/12)</span>
+    <span class="lbl">Tesi finale (analisi congelata il 03/12)</span>
     <p class="q">Quando un difensore può arrivare sul ricevitore e il passaggio arriva, uscire mentre il pallone è in volo toglie all'attacco circa 4 metri, ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia non cambia come finisce il possesso.</p>
-    <p class="sub">È il punto fermo del 03/12. Vale per i passaggi arrivati. Contando anche gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce; una stima esplorativa dal tracking indica circa 1,4, vicino al limite (§9). Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
+    <p class="sub">È anche il punto fermo del 03/12 (commit <code>ecdc33c</code>). Vale per i passaggi arrivati. Contando anche gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce; una stima esplorativa dal tracking indica circa 1,4, vicino al limite (§9). Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
   </div>
+
+  <h3>La consegna in tre pezzi</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Pezzo</th><th>Cosa dice</th><th>Dove</th></tr></thead>
+    <tbody>
+      <tr><td><strong>La tesi</strong></td><td>Uscire durante il volo toglie circa 4 m all'attacco ovunque. Dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia no. Un'ipotesi sul perché: in fascia il ricevitore scappa con un passaggio di prima lungo la linea.</td><td>§1, §9</td></tr>
+      <tr><td><strong>La metrica</strong></td><td>Exit Opportunities: per ogni possesso, se un difensore poteva uscire e cosa ha scelto la difesa. Nell'A-League si esce più in fascia (39,5%) che dentro (31,5%): il contrario di dove conviene.</td><td>§10</td></tr>
+      <tr><td><strong>I limiti</strong></td><td>Dodici, in ordine di peso. I più importanti: è un confronto osservazionale, conta solo i passaggi arrivati, gli esiti sono a breve termine.</td><td>§11</td></tr>
+    </tbody>
+  </table></div>
 
   <h3>Cosa misuriamo</h3>
   <ul class="plain">
@@ -921,7 +941,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
 
 <!-- 10 -->
 <section id="occasioni" class="prose">
-  <div class="sec-head"><h2><span class="n">§10</span>La metrica: occasioni di uscita</h2><span class="badge b-corso">in corso · 03/12</span></div>
+  <div class="sec-head"><h2><span class="n">§10</span>La metrica: occasioni di uscita</h2><span class="badge b-deciso">decisa · si costruisce nel repo</span></div>
   <p>Oltre alla tesi, una metrica che si può calcolare su qualsiasi partita in formato SkillCorner. SkillCorner conta le uscite che avvengono e come finiscono. Non conta le volte in cui un difensore <em>poteva</em> uscire e non l'ha fatto. Il nostro contributo è questo denominatore.</p>
   <div class="box">
     <span class="lbl">Per ogni possesso che parte da una ricezione</span>
@@ -1064,6 +1084,76 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <dt>AUC</dt><dd>Quanto bene un punteggio separa due gruppi: 0,5 è come tirare a caso, 1 è perfetto. Qui: quanto bene la regola dal tracking riconosce le uscite di SkillCorner.</dd>
     <dt>Simulazione di potenza</dt><dd>Esiti inventati con un effetto noto, per sapere quanto deve essere grande un effetto per vederlo.</dd>
   </dl>
+</section>
+
+<!-- 14 -->
+<section id="studio" class="prose">
+  <div class="sec-head"><h2><span class="n">§14</span>Studiarla: notebook e script</h2></div>
+  <p>La pagina dice cosa si è deciso e perché. I notebook mostrano i numeri e le figure. Gli script sono il codice che produce i numeri, su tutte le 20 partite. Per ogni passo: prima la sezione della pagina, poi il notebook, e lo script solo se vuoi vedere come è calcolato. I notebook si aprono in VS Code dalla cartella <code>explorations/</code>, con il venv del progetto (<code>.venv/</code>).</p>
+
+  <h3>Dal dato alla tesi, file per file</h3>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="flow-box dato"><b>Tracking, 10 fps</b>Posizioni di giocatori e pallone, osservate o stimate.<span class="rif">notebook 00, 01</span></div>
+      <div class="flow-box dato"><b>Eventi dinamici SkillCorner</b>Possessi, passaggi e uscite (pressure, pressing) già riconosciuti da loro.<span class="rif">notebook 01</span></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box"><b>scripts/situazioni_rilascio.py</b>Una riga per difensore e passaggio riuscito: posizione e velocità al rilascio, τ_p verso il punto di ricezione, se esce durante il volo.<span class="rif">notebook 03, 06, 07 · §3</span></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box"><b>scripts/tabella_situazioni.py</b>Una riga per situazione: il gruppo (esce, tiene, mista, fuori), i confondenti, i tipi di situazione.<span class="rif">notebook 07, 09 · §4, §6</span></div>
+      <div class="flow-box"><b>scripts/esiti_situazioni.py</b>Come finisce il possesso del ricevitore e quanti metri guadagna l'attacco.<span class="rif">notebook 08 · §5</span></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box"><b>lib/confronto.py</b>Lo stimatore AIPW: un modello della scelta e due dell'esito, con il bootstrap per partita.<span class="rif">notebook 09 · §7</span></div>
+      <div class="flow-box"><b>scripts/potenza.py</b>Esiti inventati con un effetto noto, per sapere quanto deve essere grande un effetto per vederlo.<span class="rif">notebook 10 · §8</span></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box"><b>risultati.py</b>Il confronto vero.<span class="rif">notebook 11 · §1</span></div>
+      <div class="flow-box"><b>robustezza.py</b>Una regola cambiata alla volta.<span class="rif">notebook 12 · §9</span></div>
+      <div class="flow-box"><b>intercetti.py, intercetti_sensibilita.py, stima_k.py</b>I passaggi che non arrivano.<span class="rif">notebook 13, 14 · §9</span></div>
+      <div class="flow-box"><b>fascia.py</b>Perché in fascia no.<span class="rif">notebook 15 · §1</span></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box fine"><b>scripts/occasioni.py</b>Exit Opportunities: le colonne per ogni possesso e la tabella per squadra.<span class="rif">§10 · diventa il primo modulo del repo</span></div>
+    </div>
+  </div>
+
+  <h3>I notebook, in ordine di lettura</h3>
+  <p>Se hai poco tempo: 11, 12, 13 e 15, con la pagina accanto. Per il quadro completo, nell'ordine della tabella.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Notebook</th><th>La domanda</th><th>Cosa guardare</th><th>Pagina</th></tr></thead>
+    <tbody>
+      <tr><td colspan="4"><strong>Per capire i dati</strong></td></tr>
+      <tr><td class="num">00</td><td>Quanto del tracking è osservato e quanto stimato?</td><td>In una partita è osservato il 59%: l'87% entro 5 m dal pallone, il 18% oltre 40 m.</td><td>§11</td></tr>
+      <tr><td class="num">01</td><td>Come sono fatti i quattro file di una partita?</td><td>Cosa c'è in ogni file e come si uniscono.</td><td>—</td></tr>
+      <tr><td class="num">03</td><td>Come si calcola il tempo di arrivo di un difensore?</td><td>Il modello di arrivo (α, V_max): è la base di τ_p.</td><td>§3</td></tr>
+      <tr><td colspan="4"><strong>Il cuore della tesi</strong></td></tr>
+      <tr><td class="num">06</td><td>Il gruppo di chi esce è stabile?</td><td>L'insieme dei difensori sotto soglia regge anche azzerando le velocità; il più rapido no, cambia nel 22% dei casi. Per questo la scelta è della difesa, non del singolo.</td><td>§3</td></tr>
+      <tr><td class="num">07</td><td>Chi "poteva uscire"?</td><td>La soglia di 2,18 s, il 90° percentile fra le uscite vere, e come nascono i gruppi.</td><td>§3, §4</td></tr>
+      <tr><td class="num">08</td><td>Con quale esito si confronta?</td><td>Le quattro categorie, i metri, come si riconosce la palla persa.</td><td>§5</td></tr>
+      <tr><td class="num">09</td><td>Chi esce e chi tiene si trovano in situazioni diverse?</td><td>Le differenze standardizzate (il perché dello stimatore) e i tipi di situazione.</td><td>§6</td></tr>
+      <tr><td class="num">10</td><td>Quanto deve essere grande un effetto per vederlo?</td><td>~3 punti sul totale, 5–6 in un tipo, ~9 fra due tipi. Senza correzione si sbaglierebbe di 5,1 punti, con l'AIPW di 0,3–0,4.</td><td>§8</td></tr>
+      <tr><td class="num">11</td><td>Conviene uscire, e dove?</td><td>La figura dei quadranti, la tabella, il contrasto fra dentro e fascia.</td><td>§1</td></tr>
+      <tr><td class="num">12</td><td>Le letture reggono se si cambia una regola?</td><td>Le tre tabelle per variante: cosa regge sempre e cosa no.</td><td>§9</td></tr>
+      <tr><td colspan="4"><strong>Le aggiunte, dopo i risultati</strong></td></tr>
+      <tr><td class="num">13</td><td>Quanto pesa contare solo i passaggi arrivati?</td><td>La quota di intercetti e le letture al variare di k.</td><td>§9</td></tr>
+      <tr><td class="num">14</td><td>Quanto vale k nei dati?</td><td>L'istogramma dei punteggi: "esce" e "tiene" si sovrappongono troppo. AUC 0,73, stop.</td><td>§9</td></tr>
+      <tr><td class="num">15</td><td>Perché in fascia uscire non serve?</td><td>Gioco di prima e passaggio verso il centro. È un'ipotesi.</td><td>§1</td></tr>
+      <tr><td colspan="4"><strong>Storia della scelta, non serve per la tesi</strong></td></tr>
+      <tr><td class="num">02</td><td>Quanto del body pose si può usare?</td><td>2 partite, 45,7% utilizzabile: per questo il pose è rimasto fuori.</td><td>§11</td></tr>
+      <tr><td class="num">04, 05</td><td>Due strumenti della letteratura sui nostri dati.</td><td>Pressing Intensity di unravelsports; una regola di "Blame is easier".</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Quattro domande da farti mentre leggi</h3>
+  <ul class="plain">
+    <li><strong>Perché confrontiamo situazioni e non difensori?</strong> §4 e notebook 06.</li>
+    <li><strong>Perché non basta la differenza grezza fra chi esce e chi tiene?</strong> §6, §7 e notebook 10.</li>
+    <li><strong>Cosa vuol dire esattamente "non si vede"?</strong> §8.</li>
+    <li><strong>Cosa resta vero anche nel caso peggiore per gli intercetti?</strong> §9.</li>
+  </ul>
+  <p>Se sai rispondere a queste quattro, hai il filo della tesi. Le domande della giuria le prepariamo prima del video.</p>
 </section>
 
 <footer>
