@@ -359,7 +359,8 @@ alle righe `player_possession` del file degli eventi SkillCorner, stessa chiave
 - `exit_context`: `central` / `wide`.
 Per squadra: occasioni per partita, quota di uscite `central` e `wide`, differenza fra le
 due. Il valore medio dell'uscita per contesto resta fuori dal file degli eventi: è una
-stima sulla lega, va in una tabella a parte e nel README, con i limiti. È il primo pezzo
+stima sulla lega, va in una tabella a parte e nel README, con i limiti (dal 03/12: con la
+soglia relativa al pallone il valore in fascia cambierebbe, limite 13). È il primo pezzo
 del repo: una funzione che, data una partita SkillCorner, restituisce i possessi con
 queste colonne.
 
@@ -429,11 +430,61 @@ Nella documentazione del repo:
 10. Metrica delle occasioni: per squadra è una descrizione con 1–7 partite, non un voto.
 11. Orientamento del corpo non disponibile (body pose solo su 2 partite).
 12. Partita 1899585: manca un gol negli eventi, punteggio sbagliato per una parte della partita.
+13. Soglia relativa al pallone (variante G, a posteriori, sotto): con τ_p − volo < 0,67 s al
+    posto di τ_p < 2,18 s cambia un quarto delle situazioni. Il nucleo regge; la fascia
+    passa da "non si vede" a "non conviene" (giocate in avanti +3,3, limite inferiore
+    +0,02). Per questo la tesi sulla fascia dice solo che uscire non ruba palloni e non
+    toglie giocate in avanti.
 
 **Analisi congelata il 03/12/2026**, due giorni prima del previsto. Da qui niente analisi
 nuove: il pacchetto deve riprodurre questi numeri, README e video li raccontano. La
 specifica della metrica (nomi delle colonne, definizioni in inglese) si fissa nel repo.
 **Prossimo passo:** il repo pubblico.
+
+**Eccezione al congelamento: variante G, a posteriori (03/12/2026).** Domanda emersa
+studiando τ_p: la soglia di 2,18 s è fissa, non dipende dalla durata del volo. Con un volo
+di 0,7 s entra un difensore che arriverebbe ~1,5 s dopo il pallone, con un volo di 1,7 s
+solo se arriva entro ~0,5 s. Fissata prima di calcolarla:
+- G. "poteva uscire" = τ_p − volo < 90° percentile di τ_p − volo fra le uscite
+  pressure/pressing partite entro la ricezione (le stesse che fissano i 2,18 s): lo stesso
+  margine dopo l'arrivo del pallone per voli corti e lunghi. Il resto come nel confronto
+  principale.
+- Lettura come per le altre varianti: se cambia la lettura su totale, dentro, fascia e
+  fascia − dentro, per palle perse, giocate in avanti e metri.
+- La definizione principale resta la soglia fissa, decisa prima dei risultati. Se le
+  letture reggono: una riga nel limite 7. Se cambiano: un limite nuovo che dice quale
+  lettura dipende dalla soglia.
+- Perché non τ_p < volo: solo il 18% delle uscite reali nel volo arriverebbe prima del
+  pallone (mediana 0,31 s dopo, 90° percentile 0,67 s). La domanda è arrivare sul
+  ricevitore mentre ha la palla (la tiene in mediana 1,1 s dopo la ricezione), non
+  anticipare.
+- `scripts/soglia_relativa.py` → `reports/robustezza_soglia_relativa.csv`, in un file a
+  parte per non toccare i numeri congelati di `reports/robustezza.csv`.
+
+**Variante G fatta il 03/12/2026.** Soglia relativa 0,668 s. Il confronto passa da 5.383 a
+5.450 situazioni, 4.144 in comune: escono 1.239 passaggi brevi (volo mediano 1,1 s),
+entrano 1.306 passaggi lunghi (volo mediano 2,1 s); nessuna situazione cambia gruppo.
+Esce 1.954, tiene 3.473. Base → G, in punti (metri in m):
+- reggono: metri −4,5 [−5,4, −3,6] sul totale, −4,6 dentro, −4,4 in fascia; dentro
+  conviene, palle perse +4,2 [+1,8, +5,9], giocate in avanti −8,9 [−11,5, −6,2] (base −6,5);
+  totale conviene (giocate in avanti −3,2 [−5,3, −1,1]); differenza fascia − dentro fuori
+  dal rumore su tutti e due gli esiti (palle perse −6,4, giocate in avanti +12,2);
+  ricevitore che arretra conviene, fermo e avanza non si vede;
+- cambia: **fascia da "non si vede" a "non conviene"**, giocate in avanti +3,3
+  [+0,02, +6,5] (base +1,7 [−0,8, +4,3]); palle perse −2,2 [−6,3, +1,6]. Stessa direzione
+  della base, intervallo che sfiora lo zero.
+Lettura: il nucleo regge con un quarto delle situazioni diverse. La lettura in fascia
+dipende dalla soglia: con quella fissa uscire non cambia come finisce il possesso, con
+quella relativa al pallone concede qualche giocata in avanti in più, al limite del rumore.
+In tutte e due, in fascia uscire non ruba palloni e non toglie giocate in avanti.
+Notebook: [`explorations/16`](../explorations/16-soglia-relativa.ipynb).
+
+**Tesi finale (03/12/2026, dopo la variante G, frase decisa con l'utente):** quando il
+passaggio arriva al ricevitore, uscire durante il volo toglie all'attacco circa 4 metri,
+ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia
+uscire non ruba palloni e non toglie giocate in avanti. Cambia solo la frase sulla fascia,
+che ora dice ciò che vale con tutte e due le soglie. I numeri restano quelli della soglia
+fissa.
 
 Quanto segue è la storia della scelta, lasciata come traccia.
 

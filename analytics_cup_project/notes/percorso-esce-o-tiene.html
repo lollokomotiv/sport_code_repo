@@ -223,6 +223,13 @@ figcaption{font-size:.85rem;color:var(--muted);line-height:1.5}
 .flow-box .rif{display:block;margin-top:.35rem;font-family:var(--font-mono);font-size:.7rem;color:var(--muted)}
 .q-s{font-family:var(--font-body);font-size:11.5px;fill:var(--muted)}
 .q-frame{fill:none;stroke:var(--line);stroke-width:1}
+/* schema delle due soglie (§9): fissa e relativa al pallone */
+.rg-fissa{stroke:var(--team-a);stroke-width:2.5;fill:none}
+.rg-rel{stroke:var(--team-b);stroke-width:2.5;stroke-dasharray:7 4;fill:none}
+.rg-pari{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:2 3;fill:none}
+.rg-solofissa{fill:var(--st-dec-bg)} .rg-solorel{fill:var(--warn-bg)}
+.rg-ax{stroke:var(--line);stroke-width:1}
+.rg-x{fill:var(--ink)}
 /* barre divergenti */
 .db-hi{fill:var(--accent)}
 .db-lo{fill:var(--bar-low)}
@@ -297,25 +304,25 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
   <p class="eyebrow">Analytics Cup 2.0 · pista scelta il 30/11/2026</p>
   <h1>Esce o tiene</h1>
   <p class="lead">Quando un difensore può arrivare sul ricevitore mentre il pallone è in volo, conviene uscire o tenere la posizione? E in quali situazioni? Qui si segue il lavoro passo per passo: cosa abbiamo deciso, perché, cosa abbiamo trovato e cosa manca. Per studiarla con i notebook accanto, la mappa è nel <a href="#studio">§14</a>.</p>
-  <p class="byline">Aggiornata il 03/12/2026, con l'analisi congelata: la tesi finale, la metrica Exit Opportunities, i limiti e la guida ai notebook. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>15</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
+  <p class="byline">Aggiornata il 03/12/2026, con l'analisi congelata: la tesi finale, la metrica Exit Opportunities, i limiti e la guida ai notebook. Ultima aggiunta: la soglia relativa al pallone (variante G, a posteriori) e la nuova frase sulla fascia. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>16</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
 </header>
 
 <!-- 1 -->
 <section id="tesi" class="prose">
   <div class="sec-head"><h2><span class="n">§1</span>La tesi e cosa abbiamo trovato</h2><span class="badge b-fatto">congelata · 03/12</span></div>
   <div class="box">
-    <span class="lbl">Tesi finale (analisi congelata il 03/12)</span>
-    <p class="q">Quando un difensore può arrivare sul ricevitore e il passaggio arriva, uscire mentre il pallone è in volo toglie all'attacco circa 4 metri, ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia non cambia come finisce il possesso.</p>
-    <p class="sub">È anche il punto fermo del 03/12 (commit <code>ecdc33c</code>). Vale per i passaggi arrivati. Contando anche gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce; una stima esplorativa dal tracking indica circa 1,4, vicino al limite (§9). Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
+    <span class="lbl">Tesi finale (analisi congelata il 03/12, frase sulla fascia aggiornata dopo la variante G)</span>
+    <p class="q">Quando un difensore può arrivare sul ricevitore e il passaggio arriva, uscire mentre il pallone è in volo toglie all'attacco circa 4 metri, ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia uscire non ruba palloni e non toglie giocate in avanti.</p>
+    <p class="sub">La frase sulla fascia dice ciò che vale con tutte e due le soglie di "poteva uscire" (§9): con quella fissa, in fascia l'uscita non cambia come finisce il possesso; con quella relativa al pallone concede qualche giocata in avanti in più, al limite del rumore. Il punto fermo del 03/12 (commit <code>ecdc33c</code>) è la stessa tesi con la frase precedente sulla fascia. Vale per i passaggi arrivati. Contando anche gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce; una stima esplorativa dal tracking indica circa 1,4, vicino al limite (§9). Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
   </div>
 
   <h3>La consegna in tre pezzi</h3>
   <div class="tbl"><table>
     <thead><tr><th>Pezzo</th><th>Cosa dice</th><th>Dove</th></tr></thead>
     <tbody>
-      <tr><td><strong>La tesi</strong></td><td>Uscire durante il volo toglie circa 4 m all'attacco ovunque. Dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia no. Un'ipotesi sul perché: in fascia il ricevitore scappa con un passaggio di prima lungo la linea.</td><td>§1, §9</td></tr>
+      <tr><td><strong>La tesi</strong></td><td>Uscire durante il volo toglie circa 4 m all'attacco ovunque. Dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia no, con nessuna delle due soglie. Un'ipotesi sul perché: in fascia il ricevitore scappa con un passaggio di prima lungo la linea.</td><td>§1, §9</td></tr>
       <tr><td><strong>La metrica</strong></td><td>Exit Opportunities: per ogni possesso, se un difensore poteva uscire e cosa ha scelto la difesa. Nell'A-League si esce più in fascia (39,5%) che dentro (31,5%): il contrario di dove conviene.</td><td>§10</td></tr>
-      <tr><td><strong>I limiti</strong></td><td>Dodici, in ordine di peso. I più importanti: è un confronto osservazionale, conta solo i passaggi arrivati, gli esiti sono a breve termine.</td><td>§11</td></tr>
+      <tr><td><strong>I limiti</strong></td><td>Tredici, in ordine di peso. I più importanti: è un confronto osservazionale, conta solo i passaggi arrivati, gli esiti sono a breve termine.</td><td>§11</td></tr>
     </tbody>
   </table></div>
 
@@ -425,6 +432,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><span class="when">03/12</span><span class="what"><b>Perché in fascia uscire non serve</b><span>Esplorativa: l'uscita è la stessa, ma in fascia il ricevitore gioca di prima lungo la linea. Un'ipotesi, non un risultato.</span><a href="#tesi">§1</a></span><span class="badge b-fatto">fatto</span></li>
     <li><span class="when">03/12</span><span class="what"><b>Occasioni di uscita: definizione e primo controllo</b><span>La lega esce più in fascia (39,5%) che dentro (31,5%): il contrario di dove conviene. Le squadre si distinguono poco.</span><a href="#occasioni">§10</a></span><span class="badge b-fatto">fatto</span></li>
     <li><span class="when">03/12</span><span class="what"><b>Limiti scritti, analisi congelata</b><span>Dodici limiti in ordine di peso, i primi sei per il README. Da qui niente analisi nuove: solo il pacchetto, il README e il video.</span><a href="#limiti">§11</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">03/12</span><span class="what"><b>Soglia relativa al pallone <span class="pn">variante G, a posteriori</span></b><span>Cambia un quarto delle situazioni: il nucleo regge, la fascia passa da "non si vede" a "non conviene", al limite. Nuova frase sulla fascia e limite 13.</span><a href="#soglia-relativa">§9</a></span><span class="badge b-fatto">fatto</span></li>
     <li class="today">oggi, 03/12</li>
     <li><span class="when">6–10/12</span><span class="what"><b>Repo pubblico</b><span>Pacchetto in inglese, test, dati scaricati da remoto, prova in un ambiente pulito. Ogni modulo spiegato mentre lo portiamo.</span></span><span class="badge b-fare">da fare</span></li>
     <li><span class="when">11–15/12</span><span class="what"><b>README e video</b><span>README di al massimo 1000 parole e 2 figure (11–13/12); video di al massimo 3 minuti, con la tua voce (14–15/12).</span></span><span class="badge b-fare">da fare</span></li>
@@ -511,6 +519,8 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><strong>"Poteva uscire" non vuol dire "poteva arrivare prima del pallone".</strong> Da fermo, in 1,3 s si coprono 5,7 m. Vuol dire arrivare sul ricevitore poco dopo il controllo. Uscire vuol dire partire durante il volo.</li>
     <li><strong>Quanti sono:</strong> 24.377 coppie difensore × passaggio sotto soglia, in 8.575 situazioni, su 11.322 passaggi riusciti nelle 20 partite.</li>
     <li><strong>La soglia in metri</strong> (15,8 m, senza velocità) resta come controllo di robustezza.</li>
+    <li><strong>τ_p si misura una volta, al rilascio, e la soglia non dipende dal volo.</strong> Stesso difensore, stesso punto di ricezione: τ_p è lo stesso con un volo di 0,5 o di 1,5 s. Al rilascio, perché "poteva" va misurato prima della scelta: durante il volo chi esce si avvicina e il suo τ_p scende. Il volo entra in altri modi: l'uscita deve partire durante il volo, e la durata del volo è fra i confondenti. Con una soglia relativa al pallone il nucleo della tesi regge (<a href="#soglia-relativa">§9</a>).</li>
+    <li><strong>τ_p non è il τ_opp del paper di Narizuka.</strong> Il modello del moto e i parametri sono gli stessi. Ma τ_opp è un numero solo, il minimo fra tutti gli avversari, verso la posizione del portatore, e misura la pressione. τ_p è calcolato per ogni difensore, verso il punto di ricezione, e serve a decidere chi poteva uscire. τ_opp l'abbiamo replicato nel notebook 03; nel confronto non entra.</li>
   </ul>
 </section>
 
@@ -855,8 +865,8 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
 
 <!-- 9 -->
 <section id="robustezza" class="prose">
-  <div class="sec-head"><h2><span class="n">§9</span>Controlli di robustezza</h2><span class="badge b-fatto">fatto · 02/12</span></div>
-  <p>Lo stesso confronto, cambiando una regola alla volta. Le varianti sono state fissate prima di calcolarle. Ognuna rifà tutto: gruppi, modelli, 2.000 repliche del bootstrap.</p>
+  <div class="sec-head"><h2><span class="n">§9</span>Controlli di robustezza</h2><span class="badge b-fatto">fatto · 02–03/12</span></div>
+  <p>Lo stesso confronto, cambiando una regola alla volta. Le varianti A–E sono state fissate prima di calcolarle. La G è venuta dopo il congelamento, con il protocollo scritto prima di calcolarla. Ognuna rifà tutto: gruppi, modelli, 2.000 repliche del bootstrap.</p>
   <div class="tbl"><table>
     <thead><tr><th>Variante</th><th>Cosa cambia</th><th>Totale</th><th>Dentro</th><th>Fascia</th></tr></thead>
     <tbody>
@@ -866,15 +876,78 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
       <tr><td>C</td><td>le 192 miste con le "esce"</td><td class="good">conviene</td><td class="good">conviene</td><td>non si vede</td></tr>
       <tr><td>D</td><td>contano anche rincorse e contropressioni</td><td class="good">conviene</td><td class="good">conviene</td><td>non si vede</td></tr>
       <tr><td>E</td><td>solo situazioni tutte osservate al rilascio (78%)</td><td>non si vede</td><td class="good">conviene</td><td>non si vede</td></tr>
+      <tr><td>G</td><td>a posteriori: "poteva uscire" relativo al pallone, τ_p − volo sotto 0,67 s</td><td class="good">conviene</td><td class="good">conviene</td><td class="bad">non conviene, al limite</td></tr>
     </tbody>
   </table></div>
   <ul class="plain">
-    <li><strong>Reggono sempre:</strong> i metri tolti all'attacco (da −2,9 a −4,4 m in ogni variante e in ogni tipo), "conviene" dentro al campo, "non si vede" in fascia, e la differenza fra fascia e dentro.</li>
+    <li><strong>Reggono sempre:</strong> i metri tolti all'attacco (sul totale da −2,9 a −4,5 m a seconda della variante, sotto zero in ogni tipo), "conviene" dentro al campo e la differenza fra fascia e dentro. "Non si vede" in fascia regge nelle varianti A–E; nella G diventa "non conviene", al limite (<a href="#soglia-relativa">sotto</a>).</li>
     <li><strong>Osservato contro stimato:</strong> le stime sulle situazioni osservate e su quelle con posizioni stimate non si distinguono, in 20 confronti su 21. Un'eccezione su 21 è quella che ci si aspetta per caso.</li>
     <li><strong>Regge meno "conviene" sul totale.</strong> Sulle sole situazioni osservate la stima delle giocate in avanti è simile (−2,2 contro −2,8), ma l'intervallo arriva a +0,3 perché le situazioni sono meno. Anche "conviene" quando il ricevitore arretra cade nella variante D.</li>
     <li><strong>Conseguenza:</strong> la tesi si appoggia su quello che regge sempre. Non "uscire conviene in media", ma "toglie terreno ovunque, e ruba palloni solo dentro al campo".</li>
   </ul>
   <p class="bars-cap">Fonte: <code>explorations/12-robustezza.ipynb</code>, <code>scripts/robustezza.py</code>. La partita al posto delle squadre, controllata con i risultati, non cambiava niente.</p>
+
+  <h3 id="soglia-relativa">La soglia relativa al pallone (variante G, 03/12, a posteriori)</h3>
+  <p>La domanda è venuta studiando τ_p: la soglia di 2,18 s è fissa e non dipende da quanto dura il volo. Con un volo di 0,7 s entra un difensore che arriverebbe circa 1,5 s dopo il pallone; con un volo di 1,7 s solo chi arriva entro circa 0,5 s. La variante G dà a tutti lo stesso margine dopo l'arrivo del pallone: <strong>τ_p − volo sotto 0,67 s</strong>, calibrato come la soglia fissa, cioè il 90° percentile fra le uscite vere.</p>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-m" viewBox="0 0 600 320" role="img" aria-label="Schema senza dati. In orizzontale la durata del volo, in verticale τ_p al rilascio. La soglia fissa è una linea orizzontale a 2,18 s; la soglia relativa è una diagonale che parte da 0,67 s e sale con il volo. Si incrociano a circa 1,5 s di volo: per i voli più brevi è più larga la fissa, per i più lunghi la relativa.">
+        <polygon class="rg-solofissa" points="70,229.9 255.7,139 70,139"/>
+        <polygon class="rg-solorel" points="255.7,139 478.2,30 560,30 560,139"/>
+        <line class="rg-ax" x1="70" y1="270" x2="560" y2="270"/>
+        <line class="rg-ax" x1="70" y1="30" x2="70" y2="270"/>
+        <line class="rg-pari" x1="70" y1="270" x2="560" y2="30"/>
+        <line class="rg-fissa" x1="70" y1="139" x2="560" y2="139"/>
+        <line class="rg-rel" x1="70" y1="229.9" x2="478.2" y2="30"/>
+        <circle class="rg-x" cx="255.7" cy="139" r="4"/>
+        <text class="lbl-svg halo" x="80" y="160">solo la fissa</text>
+        <text class="lbl-mute halo" x="80" y="176">voli brevi</text>
+        <text class="lbl-svg halo" x="552" y="104" text-anchor="end">solo la relativa</text>
+        <text class="lbl-mute halo" x="552" y="120" text-anchor="end">voli lunghi</text>
+        <text class="lbl-svg halo" x="552" y="158" text-anchor="end">fissa: τ_p sotto 2,18 s</text>
+        <text class="lbl-svg halo" x="330" y="96" text-anchor="end">relativa: τ_p − volo sotto 0,67 s</text>
+        <text class="lbl-mute halo" x="142" y="246" transform="rotate(-26.1 142 246)">arriva col pallone</text>
+        <text class="lbl-mute halo" x="246" y="130" text-anchor="end">si incrociano a 1,5 s</text>
+        <text class="lbl-mono-mute" x="70" y="288" text-anchor="middle">0</text>
+        <text class="lbl-mono-mute" x="192.5" y="288" text-anchor="middle">1</text>
+        <text class="lbl-mono-mute" x="315" y="288" text-anchor="middle">2</text>
+        <text class="lbl-mono-mute" x="437.5" y="288" text-anchor="middle">3</text>
+        <text class="lbl-mono-mute" x="560" y="288" text-anchor="middle">4</text>
+        <text class="lbl-mono-mute" x="62" y="274" text-anchor="end">0</text>
+        <text class="lbl-mono-mute" x="62" y="214" text-anchor="end">1</text>
+        <text class="lbl-mono-mute" x="62" y="154" text-anchor="end">2</text>
+        <text class="lbl-mono-mute" x="62" y="94" text-anchor="end">3</text>
+        <text class="lbl-mono-mute" x="62" y="34" text-anchor="end">4</text>
+        <text class="lbl-svg" x="560" y="310" text-anchor="end">durata del volo (s) →</text>
+        <text class="lbl-svg" x="0" y="0" text-anchor="middle" transform="translate(26 150) rotate(-90)">τ_p al rilascio (s) →</text>
+      </svg>
+    </div>
+    <figcaption>Schema senza dati. Sotto la linea il difensore "poteva uscire". Le zone colorate sono quelle in cui le due regole non coincidono. Quasi tutte le coppie difensore × passaggio stanno sopra la punteggiata: chi esce arriva di solito qualche decimo dopo il pallone. I dati veri, coppia per coppia, sono nel notebook 16.</figcaption>
+  </figure>
+  <ul class="plain">
+    <li><strong>Perché non semplicemente "arriva prima del pallone":</strong> solo il 18% delle uscite vere lo farebbe. In mediana chi esce arriverebbe 0,31 s dopo il pallone, e il ricevitore tiene palla in mediana 1,1 s dopo la ricezione. La tesi riguarda arrivare sul ricevitore mentre ha la palla, non anticiparlo.</li>
+    <li><strong>È il controllo più severo:</strong> cambia circa un quarto delle situazioni. Escono 1.239 passaggi brevi (volo mediano 1,1 s), entrano 1.306 passaggi lunghi (2,1 s), su circa 5.400. Nessuna situazione cambia gruppo.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Tipo</th><th>Soglia</th><th class="r">Palle perse</th><th class="r">Giocate in avanti</th><th class="r">Metri</th><th>Lettura</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2"><strong>totale</strong></td><td>fissa</td><td class="r">+1,6 [−0,5, +3,7]</td><td class="r">−2,8 [−4,7, −0,5]</td><td class="r">−4,1</td><td class="good">conviene</td></tr>
+      <tr><td>relativa</td><td class="r">+1,1 [−1,2, +3,1]</td><td class="r">−3,2 [−5,3, −1,1]</td><td class="r">−4,5</td><td class="good">conviene</td></tr>
+      <tr><td rowspan="2">dentro</td><td>fissa</td><td class="r">+4,3 [+1,8, +6,3]</td><td class="r">−6,5 [−8,9, −3,3]</td><td class="r">−4,0</td><td class="good">conviene</td></tr>
+      <tr><td>relativa</td><td class="r">+4,2 [+1,8, +5,9]</td><td class="r">−8,9 [−11,5, −6,2]</td><td class="r">−4,6</td><td class="good">conviene</td></tr>
+      <tr><td rowspan="2">fascia</td><td>fissa</td><td class="r">−1,5 [−4,5, +1,7]</td><td class="r">+1,7 [−0,8, +4,3]</td><td class="r">−4,3</td><td>non si vede</td></tr>
+      <tr><td>relativa</td><td class="r">−2,2 [−6,3, +1,6]</td><td class="r">+3,3 [+0,02, +6,5]</td><td class="r">−4,4</td><td class="bad">non conviene</td></tr>
+      <tr><td rowspan="2">fascia − dentro</td><td>fissa</td><td class="r">−5,8 [−8,9, −1,9]</td><td class="r">+8,2 [+4,3, +11,5]</td><td class="r">−0,3</td><td>differenza fuori dal rumore</td></tr>
+      <tr><td>relativa</td><td class="r">−6,4 [−10,1, −1,9]</td><td class="r">+12,2 [+7,8, +16,3]</td><td class="r">+0,2</td><td>differenza fuori dal rumore</td></tr>
+    </tbody>
+  </table></div>
+  <p class="bars-cap">Differenza esce − tiene in punti percentuali, metri per l'avanzamento. Le righe "fissa" vengono dal bootstrap della robustezza, quindi gli intervalli differiscono di un decimo da quelli del §1.</p>
+  <ul class="plain">
+    <li><strong>Il nucleo regge</strong> con un quarto delle situazioni diverse: i metri, "dentro conviene", il contrasto fra fascia e dentro.</li>
+    <li><strong>La fascia è il punto fragile.</strong> Con la soglia fissa l'uscita non cambia come finisce il possesso; con quella relativa concede qualche giocata in avanti in più (+3,3 punti), con un intervallo che si stacca dallo zero di due centesimi. La direzione è la stessa. Una spiegazione possibile, non verificata: entrano i cambi di gioco lunghi verso la fascia, dove chi esce può essere saltato.</li>
+    <li><strong>Conseguenza:</strong> la frase sulla fascia nella tesi diventa quella vera con tutte e due le soglie, "in fascia uscire non ruba palloni e non toglie giocate in avanti", e c'è un limite in più, il 13. I numeri principali restano quelli della soglia fissa, decisa prima dei risultati. Il −8,9 della G dentro al campo non si usa: sarebbe scegliere la variante che conviene.</li>
+  </ul>
+  <p class="bars-cap">Fonte: <code>explorations/16-soglia-relativa.ipynb</code>, <code>scripts/soglia_relativa.py</code>. Protocollo in plans/01, scritto prima di calcolare.</p>
 
   <h3>Gli intercetti</h3>
   <p>Il confronto conta solo i passaggi arrivati al ricevitore. Un pallone intercettato non entra, che lo prenda chi è uscito o chi è rimasto sulla linea di passaggio. Fra i passaggi in cui qualcuno poteva uscire ne viene intercettato il 12,8%: il 14,9% dentro al campo, il 9,5% in fascia. Non sono pochi: fra i passaggi arrivati le palle perse sono il 17,5%.</p>
@@ -995,7 +1068,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
       <tr><td><code>exit_context</code></td><td><code>central</code> / <code>wide</code></td></tr>
     </tbody>
   </table></div>
-  <p>Il valore medio dell'uscita per contesto non va su ogni riga: è una stima sulla lega, non una proprietà della singola azione. Sta in una tabella a parte e nel README, con i limiti.</p>
+  <p>Il valore medio dell'uscita per contesto non va su ogni riga: è una stima sulla lega, non una proprietà della singola azione. Sta in una tabella a parte e nel README, con i limiti. Le colonne usano la soglia fissa; con quella relativa al pallone il valore in fascia cambierebbe (§9, limite 13), e la tabella lo dice.</p>
 </section>
 
 <!-- 11 -->
@@ -1018,6 +1091,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><strong>10 · Metrica delle occasioni:</strong> per squadra è una descrizione con 1–7 partite, non un voto.</li>
     <li><strong>11 · Orientamento del corpo:</strong> il tracking vede la corsa, non dove guarda il ricevitore. Il body pose c'è solo per 2 partite.</li>
     <li><strong>12 · Un gol mancante:</strong> nella partita 1899585 il punteggio negli eventi si ferma all'1-1, il finale è 2-1.</li>
+    <li><strong>13 · Soglia relativa al pallone</strong> (variante G, a posteriori): con τ_p − volo sotto 0,67 s al posto di τ_p sotto 2,18 s cambia un quarto delle situazioni. Il nucleo regge; la fascia passa da "non si vede" a "non conviene" (giocate in avanti +3,3, limite inferiore +0,02). Per questo la tesi sulla fascia dice solo che uscire non ruba palloni e non toglie giocate in avanti.</li>
   </ul>
 </section>
 
@@ -1057,6 +1131,9 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
       <tr><td class="num">03/12</td><td>Primo controllo della metrica: la lega esce più in fascia (39,5%) che dentro (31,5%), −8,0 punti [−10,6, −5,7], 12 squadre su 13. Non dipende dalla distanza del difensore. Le squadre si distinguono di circa 5 punti.</td><td>risultato</td></tr>
       <tr><td class="num">03/12</td><td>Limiti in una lista unica, in ordine di peso: i primi sei per il README. Analisi congelata, due giorni prima del previsto.</td><td>decisione</td></tr>
       <tr><td class="num">03/12</td><td>La metrica si chiama Exit Opportunities: cinque colonne sulle righe <code>player_possession</code>, nello stile SkillCorner. Il valore per contesto resta in una tabella a parte.</td><td>decisione</td></tr>
+      <tr><td class="num">03/12</td><td>τ_p non dipende dalla durata del volo: la soglia è fissa. Variante G a posteriori, fissata prima di calcolarla: soglia relativa al pallone, τ_p − volo sotto 0,67 s. La definizione principale resta quella fissa.</td><td>decisione</td></tr>
+      <tr><td class="num">03/12</td><td>Variante G: cambia un quarto delle situazioni. Reggono i metri, "dentro conviene" e il contrasto fra fascia e dentro; la fascia passa da "non si vede" a "non conviene", al limite (giocate in avanti +3,3, limite inferiore +0,02).</td><td>risultato</td></tr>
+      <tr><td class="num">03/12</td><td>Frase sulla fascia nella tesi: "in fascia uscire non ruba palloni e non toglie giocate in avanti", vera con tutte e due le soglie. Limite 13.</td><td>decisione</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1067,8 +1144,9 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
   <dl class="gloss">
     <dt>Situazione</dt><dd>Un passaggio riuscito fra compagni con almeno un difensore sotto soglia. È l'unità del confronto.</dd>
     <dt>Rilascio, volo, ricezione</dt><dd>Il frame in cui il pallone parte, il tempo in cui viaggia, il frame in cui il compagno lo controlla.</dd>
-    <dt>τ_p</dt><dd>Il tempo minimo perché un difensore arrivi al punto di ricezione, partendo da posizione e velocità al rilascio.</dd>
-    <dt>Soglia</dt><dd>2,18 s: sotto, il difensore "poteva uscire". È il 90° percentile di τ_p fra le uscite vere nel volo.</dd>
+    <dt>τ_p</dt><dd>Il tempo minimo perché un difensore arrivi al punto di ricezione, partendo da posizione e velocità al rilascio. Uno per difensore. Non è il τ_opp di Narizuka, che è il minimo fra tutti gli avversari verso il portatore.</dd>
+    <dt>Soglia</dt><dd>2,18 s: sotto, il difensore "poteva uscire". È il 90° percentile di τ_p fra le uscite vere nel volo. Non dipende dalla durata del volo.</dd>
+    <dt>Soglia relativa al pallone</dt><dd>La variante G: τ_p − volo sotto 0,67 s, cioè arrivare entro 0,67 s dall'arrivo del pallone, per voli corti e lunghi. Solo come controllo.</dd>
     <dt>Uscita nuova</dt><dd>Un ingaggio pressure o pressing che parte durante il volo, oltre 2 frame dopo il rilascio.</dd>
     <dt>Già in corso</dt><dd>Un'uscita che SkillCorner fa partire entro 2 frame dal rilascio: era cominciata prima del passaggio.</dd>
     <dt>Confondente</dt><dd>Qualcosa che spinge sia la scelta di uscire sia l'esito, e che quindi va tenuto fermo nel confronto.</dd>
@@ -1110,7 +1188,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     </div>
     <div class="flow-row">
       <div class="flow-box"><b>risultati.py</b>Il confronto vero.<span class="rif">notebook 11 · §1</span></div>
-      <div class="flow-box"><b>robustezza.py</b>Una regola cambiata alla volta.<span class="rif">notebook 12 · §9</span></div>
+      <div class="flow-box"><b>robustezza.py, soglia_relativa.py</b>Una regola cambiata alla volta; la G a posteriori.<span class="rif">notebook 12, 16 · §9</span></div>
       <div class="flow-box"><b>intercetti.py, intercetti_sensibilita.py, stima_k.py</b>I passaggi che non arrivano.<span class="rif">notebook 13, 14 · §9</span></div>
       <div class="flow-box"><b>fascia.py</b>Perché in fascia no.<span class="rif">notebook 15 · §1</span></div>
     </div>
@@ -1120,7 +1198,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
   </div>
 
   <h3>I notebook, in ordine di lettura</h3>
-  <p>Se hai poco tempo: 11, 12, 13 e 15, con la pagina accanto. Per il quadro completo, nell'ordine della tabella.</p>
+  <p>Se hai poco tempo: 11, 12, 13, 15 e 16, con la pagina accanto. Per il quadro completo, nell'ordine della tabella.</p>
   <div class="tbl"><table>
     <thead><tr><th>Notebook</th><th>La domanda</th><th>Cosa guardare</th><th>Pagina</th></tr></thead>
     <tbody>
@@ -1140,20 +1218,22 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
       <tr><td class="num">13</td><td>Quanto pesa contare solo i passaggi arrivati?</td><td>La quota di intercetti e le letture al variare di k.</td><td>§9</td></tr>
       <tr><td class="num">14</td><td>Quanto vale k nei dati?</td><td>L'istogramma dei punteggi: "esce" e "tiene" si sovrappongono troppo. AUC 0,73, stop.</td><td>§9</td></tr>
       <tr><td class="num">15</td><td>Perché in fascia uscire non serve?</td><td>Gioco di prima e passaggio verso il centro. È un'ipotesi.</td><td>§1</td></tr>
+      <tr><td class="num">16</td><td>E se la soglia fosse relativa al pallone?</td><td>τ_p contro volo, la figura delle due regole, base contro G: il nucleo regge, la fascia è il punto fragile.</td><td>§3, §9</td></tr>
       <tr><td colspan="4"><strong>Storia della scelta, non serve per la tesi</strong></td></tr>
       <tr><td class="num">02</td><td>Quanto del body pose si può usare?</td><td>2 partite, 45,7% utilizzabile: per questo il pose è rimasto fuori.</td><td>§11</td></tr>
       <tr><td class="num">04, 05</td><td>Due strumenti della letteratura sui nostri dati.</td><td>Pressing Intensity di unravelsports; una regola di "Blame is easier".</td><td>—</td></tr>
     </tbody>
   </table></div>
 
-  <h3>Quattro domande da farti mentre leggi</h3>
+  <h3>Cinque domande da farti mentre leggi</h3>
   <ul class="plain">
     <li><strong>Perché confrontiamo situazioni e non difensori?</strong> §4 e notebook 06.</li>
+    <li><strong>Perché τ_p si misura al rilascio, e perché la soglia non dipende dal volo?</strong> §3, §9 e notebook 16.</li>
     <li><strong>Perché non basta la differenza grezza fra chi esce e chi tiene?</strong> §6, §7 e notebook 10.</li>
     <li><strong>Cosa vuol dire esattamente "non si vede"?</strong> §8.</li>
     <li><strong>Cosa resta vero anche nel caso peggiore per gli intercetti?</strong> §9.</li>
   </ul>
-  <p>Se sai rispondere a queste quattro, hai il filo della tesi. Le domande della giuria le prepariamo prima del video.</p>
+  <p>Se sai rispondere a queste cinque, hai il filo della tesi. Le domande della giuria le prepariamo prima del video.</p>
 </section>
 
 <footer>

@@ -41,10 +41,17 @@ def soglia_tau(R):
     return R.loc[rif, "tau"].quantile(0.9)
 
 
-def costruisci(R, soglia, in_metri=False, tipi=USCITE_PRINCIPALI, gia_conta=False):
+def soglia_relativa(R):
+    """Variante G: 90° percentile di τ_p - volo sulle stesse uscite di soglia_tau."""
+    rif = R.esce_volo & R.uscita_tipo.isin(USCITE_PRINCIPALI)
+    return (R.tau - R.volo)[rif].quantile(0.9)
+
+
+def costruisci(R, soglia, in_metri=False, tipi=USCITE_PRINCIPALI, gia_conta=False, relativa=False):
     """Tabella per situazione. I parametri diversi dal default sono le varianti della robustezza.
 
     in_metri: "poteva uscire" = distanza dal punto di ricezione < DIST_METRI (variante A);
+    relativa: "poteva uscire" = τ_p - volo < soglia, con soglia da soglia_relativa (variante G);
     gia_conta: un'uscita già in corso dei tipi scelti conta come uscita (variante B);
     tipi: quali sottotipi contano come uscita (variante D: tutti e quattro).
     """
@@ -53,7 +60,12 @@ def costruisci(R, soglia, in_metri=False, tipi=USCITE_PRINCIPALI, gia_conta=Fals
     del_tipo = R.esce_volo & R.uscita_tipo.isin(tipi)
     nuova = del_tipo if gia_conta else del_tipo & ~gia
     R["tipo_uscita"] = np.select([nuova, gia, R.esce_volo], ["nuova", "già in corso", "altra"], "nessuna")
-    R["sotto"] = R.dist_bersaglio < DIST_METRI if in_metri else R.tau < soglia
+    if in_metri:
+        R["sotto"] = R.dist_bersaglio < DIST_METRI
+    elif relativa:
+        R["sotto"] = R.tau - R.volo < soglia
+    else:
+        R["sotto"] = R.tau < soglia
     R["nuova_sotto"] = (R.tipo_uscita == "nuova") & R.sotto
     R["altra_uscita"] = R.tipo_uscita.isin(["già in corso", "altra"])
     R["nuova_sopra"] = (R.tipo_uscita == "nuova") & ~R.sotto
