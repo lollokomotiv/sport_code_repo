@@ -279,6 +279,162 @@ palloni e toglie giocate in avanti; in fascia non cambia come finisce il possess
 Contando gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di
 1,5 volte chi esce. **Aperto:** stimare k dal tracking, oppure dichiararlo e passare alla fascia.
 
+**Punto fermo (03/12/2026).** La tesi qui sopra, dopo gli intercetti, è la versione a
+cui si torna se la stima di k non regge. In git è il commit `ecdc33c`. La stima di k è
+un'aggiunta: script, notebook e report nuovi, nessun file esistente sovrascritto.
+
+**Stima di k dal tracking, protocollo fissato il 03/12/2026 prima di calcolare.**
+Definizione (decisa con l'utente): chi si muove verso il pallone e lo prende è uscito;
+chi se lo trova addosso restando sulla linea ha tenuto. La stessa regola vale per
+riusciti e intercetti, e si tara sui riusciti, dove sappiamo da SkillCorner chi esce.
+- *Fine del volo:* il primo frame, oltre 2 dal rilascio, con il pallone entro 1,5 m da
+  chi lo prende (ricevitore o intercettore); se non c'è, l'inizio del suo possesso. Il
+  possesso di chi intercetta parte quando controlla, spesso dopo una deviazione: la sua
+  posizione a quel punto conterebbe la corsa dietro al pallone vagante.
+- *Punto d'arrivo:* la posizione del pallone a fine volo.
+- *Difensori valutati:* quelli sotto soglia secondo il sostituto (come per r), più
+  sempre chi intercetta.
+- *Velocità di avvicinamento* di un difensore: di quanto si riduce la sua distanza dal
+  punto d'arrivo fra 2 frame dopo il rilascio e la fine del volo, divisa per il tempo.
+  Finestre sotto 0,2 s escluse e contate. Punteggio della situazione: il massimo fra i
+  difensori valutati.
+- *Taratura:* sui riusciti del confronto (esce contro tiene di SkillCorner), soglia di
+  velocità che massimizza sensibilità + specificità − 1. **Se l'AUC del punteggio è sotto
+  0,80, ci si ferma e k resta un limite dichiarato.**
+- *Stima:* tutti i passaggi con un difensore sotto soglia, riusciti e intercettati,
+  classificati con la stessa regola. r1 = intercetti "esce" / passaggi "esce", r0 lo
+  stesso per "tiene", k = r0 / r1: totale, dentro, fascia. Bootstrap per partita, 2.000
+  repliche, con la soglia ritarata in ogni replica.
+- *Varianti:* (a) senza aggiungere chi intercetta quando non era sotto soglia;
+  (b) fine del volo all'inizio del possesso, senza il pallone.
+- *Lettura:* dove cadono k e il suo intervallo sulle letture di explorations/13.
+  "Dentro conviene" regge anche con gli intercetti se tutto l'intervallo di k sta sotto
+  1,52, l'ultimo valore della griglia in cui regge.
+- *Limite già noto:* per chi intercetta ogni spostamento verso il pallone conta, anche
+  un aggiustamento di un passo; la soglia decide cosa è "muoversi verso il pallone".
+
+**Stima di k, fatta il 03/12/2026: stop** ([`explorations/14`](../explorations/14-stima-k.ipynb),
+`scripts/stima_k.py`):
+- AUC 0,73 [0,71, 0,75], sotto lo 0,80 fissato (soglia 3,0 m/s, sensibilità 74%,
+  specificità 62%): **ci si ferma, k resta un limite dichiarato**. Velocità di
+  avvicinamento da sola: in molte situazioni "tiene" un difensore accorcia lo stesso;
+- solo come indicazione: k ≈ 1,4 [1,2, 1,6] sul totale, dentro e in fascia, e nelle due
+  varianti (1,57 in (a), 1,39 in (b)). Il 52% degli intercetti cade fra gli "esce", contro
+  il 63% dei riusciti;
+- contatto dal pallone trovato nel 49% degli intercetti e nel 71% dei riusciti.
+
+**Si torna al punto fermo.** La tesi resta quella dopo gli intercetti. Nel README:
+"dentro conviene" regge fino a k ≈ 1,5; una stima esplorativa indica k ≈ 1,4, vicino al
+limite, con una regola che non supera il controllo fissato. **Prossimo passo:** perché in
+fascia uscire non serve (esplorativa), poi i limiti scritti e il congelamento il 05/12.
+
+**Metrica "occasioni di uscita" (versione B, decisa con l'utente il 03/12/2026).** Per
+ogni `player_possession` che parte da una ricezione: c'era un'occasione di uscita (un
+difensore poteva arrivare sul ricevitore)? Qualcuno è uscito? In che tipo di situazione?
+Accanto il valore medio dell'uscita in quel tipo, dai risultati. Per squadra: occasioni,
+quota di uscite dentro e in fascia, con l'intervallo. Una descrizione, non un voto; niente
+classifiche di giocatori. Primo controllo: se le squadre si distinguono. Si costruisce
+nel repo pubblico come funzione del pacchetto.
+
+*Primo controllo, fatto il 03/12/2026* (`scripts/occasioni.py` → `reports/occasioni_possessi.csv`,
+`reports/occasioni_squadre.csv`):
+- 11.322 possessi da ricezione, 8.575 occasioni (76%), circa 214 per squadra e partita;
+- la lega esce il 31,5% [29,0, 34,1] delle volte dentro e il 39,5% [37,2, 41,7] in fascia:
+  −8,0 punti [−10,6, −5,7], stessa direzione per 12 squadre su 13. Non dipende dalla
+  distanza del difensore (τ mediano 1,66 dentro, 1,72 in fascia; differenza in tutte le
+  fasce di τ). Con un solo difensore sotto soglia: 31% dentro, 46% in fascia;
+- fra squadre la quota di uscite varia di circa 5 punti oltre il caso (stima grezza: con
+  2–3 partite il bootstrap per squadra stringe troppo). Valori per squadra indicativi.
+- Lettura: le squadre escono di più dove l'analisi non trova vantaggio. Descrizione, non
+  voto: tenere dentro può proteggere da rischi oltre i 5 s che gli esiti non vedono.
+
+*Specifica, decisa con l'utente il 03/12/2026: "Exit Opportunities".* Colonne aggiunte
+alle righe `player_possession` del file degli eventi SkillCorner, stessa chiave
+(`match_id`, `event_id`), nomi nel loro stile:
+- `exit_opportunity`: vero se alla ricezione almeno un difensore poteva arrivare sul
+  ricevitore (τ_p < 2,18 s);
+- `n_defenders_in_time`: quanti difensori potevano arrivare;
+- `fastest_defender_arrival_time`: τ_p del più rapido, in secondi;
+- `exit_choice`: `exit` / `hold` / `mixed` / `other`, vuoto senza occasione;
+- `exit_context`: `central` / `wide`.
+Per squadra: occasioni per partita, quota di uscite `central` e `wide`, differenza fra le
+due. Il valore medio dell'uscita per contesto resta fuori dal file degli eventi: è una
+stima sulla lega, va in una tabella a parte e nel README, con i limiti. È il primo pezzo
+del repo: una funzione che, data una partita SkillCorner, restituisce i possessi con
+queste colonne.
+
+**Perché in fascia uscire non serve: ipotesi scritte il 03/12/2026 prima di guardare.**
+Analisi esplorativa e a posteriori (il risultato è già noto): può suggerire una
+spiegazione, non dimostrarla. Per ogni misura, la differenza esce − tiene dentro, in
+fascia e fascia − dentro, con lo stesso stimatore e lo stesso bootstrap per partita.
+- H1, l'uscita arriva meno vicino: in fascia chi esce è più lontano dal ricevitore alla
+  ricezione, o parte più tardi nel volo (solo gruppo esce, dentro contro fascia);
+- H2, una via di fuga all'indietro: in fascia l'uscita sposta le giocate verso indietro o
+  di lato invece che verso la palla persa;
+- H3, il gioco di prima: in fascia l'uscita fa giocare di prima più che dentro;
+- H4, le opzioni di passaggio: dentro l'uscita toglie opzioni al ricevitore, in fascia no
+  (`n_passing_options_at_start`, misurata dopo la scelta: descrive, non spiega da sola);
+- H5, il pallone torna dentro: in fascia, dopo un'uscita, il passaggio successivo va più
+  spesso verso il centro.
+
+**Fascia, fatto il 03/12/2026** ([`explorations/15`](../explorations/15-fascia.ipynb),
+`scripts/fascia.py`), differenze esce − tiene salvo H1:
+- H1 no: chi esce arriva a 5,7 m dal ricevitore dentro e 5,8 m in fascia, parte dopo 0,8
+  e 0,9 s. L'uscita è la stessa;
+- H2 no per la fascia: indietro o di lato +2,8 punti [+0,1, +5,9] dentro, −0,0 in fascia;
+- H3 in parte: gioco di prima +5,0 dentro, +9,2 [+6,5, +11,6] in fascia, differenza +4,2
+  [−0,0, +8,2], al limite; durata del possesso −0,65 e −0,74 s, uguale;
+- H4 no: con l'uscita le opzioni salgono un po' (+0,17 e +0,13), uguali;
+- H5 al contrario: in fascia il passaggio successivo va *meno* verso il centro (−7,0
+  [−10,5, −3,3]; dentro +0,7), differenza −7,8 [−13,5, −1,7].
+
+Spiegazione compatibile, non dimostrata: in fascia l'uscita fa giocare di prima con un
+compagno sulla stessa fascia; il ricevitore perde l'opzione centrale, non il pallone. Una
+differenza su 8 fuori dal rumore potrebbe essere caso: nel README come ipotesi, con i due
+numeri.
+
+**Limiti, lista unica (03/12/2026).** In ordine di peso. I primi sei vanno nel README
+(circa 150 parole in inglese), gli altri nella documentazione del repo.
+1. *Confronto osservazionale.* AIPW corregge per ciò che misuriamo: posizione, distanze e
+   tempi dei difensori, movimento del ricevitore, passaggio, fase, punteggio, squadre.
+   Istruzioni, stanchezza, qualità dei singoli e copertura alle spalle restano fuori. Si
+   parla di differenze a parità di situazione misurata, non di effetto garantito.
+2. *Solo passaggi arrivati.* Il 12,8% dei passaggi in cui qualcuno poteva uscire viene
+   intercettato. "Dentro conviene" regge finché chi tiene non intercetta più di ~1,5 volte
+   chi esce; una stima esplorativa dal tracking dà ~1,4, con una regola che non supera il
+   controllo fissato (AUC 0,73, serviva 0,80).
+3. *Esiti a breve.* Gli esiti si chiudono con il possesso del ricevitore (i metri entro 5 s).
+   Un costo che arriva dopo, come essere saltati e subire un tiro, non si vede. L'EPV va
+   nella stessa direzione ma è circolare.
+4. *L'uscita sono gli eventi SkillCorner.* Pressure e pressing sono loro definizioni,
+   derivate da modelli; il margine di 2 frame decide cosa è "già in corso". Il 37% delle
+   occasioni (uscite già in corso, rincorse e contropressioni, uscite di difensori lontani,
+   miste) è fuori dal confronto: la tesi riguarda l'uscita che parte durante il volo
+   contro nessuna uscita.
+5. *Poco campione, un campionato.* 20 partite di A-League 2024/25, squadre con 1–7
+   partite. Si vedono effetti di ~3 punti sul totale, 5–6 in un tipo, ~9 fra due tipi:
+   "non si vede" vuol dire sotto queste soglie. Intervalli un po' ottimisti (copertura del
+   bootstrap 93,5% invece di 95%).
+6. *Tracking da broadcast.* Fuori inquadratura le posizioni sono stimate. Fra i difensori
+   sotto soglia è osservato il 90–91%; le stime su situazioni osservate e stimate non si
+   distinguono (20 differenze su 21 nel rumore).
+
+Nella documentazione del repo:
+7. Soglia di τ_p (2,18 s) e parametri del modello di arrivo (α = 1, V_max = 10 m/s, da
+   Narizuka): la variante con la soglia in metri dà le stesse letture.
+8. Le parti meno solide: "conviene" sul totale (sulle sole situazioni osservate
+   l'intervallo delle giocate in avanti tocca lo zero) e con il ricevitore che arretra
+   (cade nella variante D).
+9. Fascia: la spiegazione è un'ipotesi a posteriori (una differenza su 8 fuori dal rumore).
+10. Metrica delle occasioni: per squadra è una descrizione con 1–7 partite, non un voto.
+11. Orientamento del corpo non disponibile (body pose solo su 2 partite).
+12. Partita 1899585: manca un gol negli eventi, punteggio sbagliato per una parte della partita.
+
+**Analisi congelata il 03/12/2026**, due giorni prima del previsto. Da qui niente analisi
+nuove: il pacchetto deve riprodurre questi numeri, README e video li raccontano. La
+specifica della metrica (nomi delle colonne, definizioni in inglese) si fissa nel repo.
+**Prossimo passo:** il repo pubblico.
+
 Quanto segue è la storia della scelta, lasciata come traccia.
 
 ---

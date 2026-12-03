@@ -4,9 +4,9 @@
   Esce o tiene: il percorso della tesi, passo per passo. Pagina del workbench, in italiano.
   File: analytics_cup_project/notes/percorso-esce-o-tiene.html, pubblicato come Artifact.
 
-  Struttura: header (domanda, data) + 12 <section id="...">, ognuna con un badge di stato:
+  Struttura: header (domanda, data) + 13 <section id="...">, ognuna con un badge di stato:
     tesi, percorso, situazione, gruppi, esito, confondenti, stima, potenza, robustezza,
-    limiti, registro, glossario.
+    occasioni (la metrica), limiti, registro, glossario.
   Stati: b-fatto (deciso e calcolato), b-deciso (regola fissata, calcolo da fare),
          b-corso (in corso), b-fare (da fare), b-prov (tesi provvisoria).
 
@@ -274,11 +274,12 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><a href="#stima"><span class="n">7</span><span>Come si stima</span><span class="dot d-fatto"></span></a></li>
     <li><a href="#potenza"><span class="n">8</span><span>Simulazione di potenza</span><span class="dot d-fatto"></span></a></li>
     <li><a href="#robustezza"><span class="n">9</span><span>Controlli di robustezza</span><span class="dot d-fatto"></span></a></li>
-    <li><a href="#limiti"><span class="n">10</span><span>Limiti</span><span></span></a></li>
-    <li><a href="#registro"><span class="n">11</span><span>Registro</span><span></span></a></li>
-    <li><a href="#glossario"><span class="n">12</span><span>Glossario</span><span></span></a></li>
+    <li><a href="#occasioni"><span class="n">10</span><span>Occasioni di uscita</span><span class="dot d-corso"></span></a></li>
+    <li><a href="#limiti"><span class="n">11</span><span>Limiti</span><span></span></a></li>
+    <li><a href="#registro"><span class="n">12</span><span>Registro</span><span></span></a></li>
+    <li><a href="#glossario"><span class="n">13</span><span>Glossario</span><span></span></a></li>
   </ol>
-  <p class="meta">Aggiornata il 02/12/2026.<br>Prossimo passo: decidere se stimare k dal tracking, poi perché in fascia.</p>
+  <p class="meta">Aggiornata il 03/12/2026.<br>Analisi congelata. Prossimo passo: il repo pubblico, con la specifica della metrica.</p>
 </nav>
 
 <main>
@@ -286,7 +287,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
   <p class="eyebrow">Analytics Cup 2.0 · pista scelta il 30/11/2026</p>
   <h1>Esce o tiene</h1>
   <p class="lead">Quando un difensore può arrivare sul ricevitore mentre il pallone è in volo, conviene uscire o tenere la posizione? E in quali situazioni? Qui si segue il lavoro passo per passo: cosa abbiamo deciso, perché, cosa abbiamo trovato e cosa manca.</p>
-  <p class="byline">Aggiornata il 02/12/2026, dopo i risultati, i controlli di robustezza e gli intercetti. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>13</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
+  <p class="byline">Aggiornata il 03/12/2026, dopo gli intercetti, il tentativo di stimare k, la fascia e la metrica delle occasioni di uscita. Fonti: il protocollo in <code>plans/01-scegliere-la-domanda.md</code>, i notebook <code>explorations/07</code>–<code>15</code>, gli script in <code>scripts/</code>, lo stimatore in <code>lib/confronto.py</code>.</p>
 </header>
 
 <!-- 1 -->
@@ -295,7 +296,7 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
   <div class="box">
     <span class="lbl">Tesi, dopo robustezza e intercetti (02/12)</span>
     <p class="q">Quando un difensore può arrivare sul ricevitore e il passaggio arriva, uscire mentre il pallone è in volo toglie all'attacco circa 4 metri, ovunque. Solo dentro al campo ruba anche palloni e toglie giocate in avanti; in fascia non cambia come finisce il possesso.</p>
-    <p class="sub">Vale per i passaggi arrivati. Contando anche gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce (§9). Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
+    <p class="sub">È il punto fermo del 03/12. Vale per i passaggi arrivati. Contando anche gli intercetti, "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce; una stima esplorativa dal tracking indica circa 1,4, vicino al limite (§9). Si appoggia sulle parti che reggono in tutti i controlli di robustezza (§9). "Uscire conviene in media" regge meno, quindi non è nella frase. La prima versione parlava di uno "scambio fra palloni rubati e rischio di essere saltati": con questi dati il rischio di essere saltati non si vede, quindi l'abbiamo cambiata.</p>
   </div>
 
   <h3>Cosa misuriamo</h3>
@@ -368,6 +369,16 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     </tbody>
   </table></div>
   <p>Completata il 02/12, prima dei risultati: la prima versione non copriva tre combinazioni. I metri e l'EPV si riportano accanto e non entrano nella regola.</p>
+
+  <h3>Perché in fascia uscire non serve: un'ipotesi (03/12)</h3>
+  <p>Analisi esplorativa e a posteriori: il risultato era già noto, le ipotesi sono state scritte prima di guardare. Può suggerire una spiegazione, non dimostrarla.</p>
+  <ul class="plain">
+    <li><strong>L'uscita è la stessa.</strong> Chi esce arriva a 5,7 m dal ricevitore dentro al campo e a 5,8 m in fascia, e parte dopo 0,8–0,9 s. La differenza sta in cosa fa l'attacco.</li>
+    <li><strong>Dentro, il ricevitore viene costretto:</strong> gioca più spesso indietro o di lato (+2,8 punti), perde più palloni, gioca meno in avanti.</li>
+    <li><strong>In fascia, scappa lungo la linea:</strong> gioca di prima molto più spesso (+9,2 punti, contro +5,0 dentro) e il passaggio dopo va meno verso il centro (−7,0 punti). Perde l'opzione centrale, non il pallone.</li>
+    <li><strong>Quanto fidarsi:</strong> la differenza fra fascia e dentro è fuori dal rumore solo per il passaggio verso il centro (−7,8 [−13,5, −1,7]); il gioco di prima è al limite. Su 8 misure, una potrebbe essere caso. Nel README va come ipotesi.</li>
+  </ul>
+  <p class="bars-cap">Fonte: <code>explorations/15-fascia.ipynb</code>, <code>scripts/fascia.py</code>.</p>
 </section>
 
 <!-- 2 -->
@@ -390,9 +401,11 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><span class="when">02/12</span><span class="what"><b>Risultati</b><span>Uscire riduce le giocate in avanti e toglie 4 m; ruba palloni solo dentro al campo.</span><a href="#tesi">§1</a></span><span class="badge b-fatto">fatto</span></li>
     <li><span class="when">02/12</span><span class="what"><b>Robustezza <span class="pn">punto 6</span></b><span>Reggono i metri, "conviene" dentro al campo e "non si vede" in fascia; regge meno la media sul totale.</span><a href="#robustezza">§9</a></span><span class="badge b-fatto">fatto</span></li>
     <li><span class="when">02/12</span><span class="what"><b>Intercetti</b><span>Contati come palle perse: "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce.</span><a href="#robustezza">§9</a></span><span class="badge b-fatto">fatto</span></li>
-    <li class="today">oggi, 02/12</li>
-    <li><span class="when">3/12</span><span class="what"><b>k dal tracking?</b><span>Da decidere: stimare quanto spesso intercetta chi esce e quanto chi tiene, oppure dichiararlo come limite.</span></span><span class="badge b-fare">da decidere</span></li>
-    <li><span class="when">3–5/12</span><span class="what"><b>Perché in fascia uscire non serve</b><span>Analisi esplorativa, dichiarata come analisi a posteriori. Il 05/12 l'analisi si congela.</span></span><span class="badge b-fare">da fare</span></li>
+    <li><span class="when">03/12</span><span class="what"><b>k dal tracking</b><span>La regola non supera il controllo fissato (AUC 0,73, serviva 0,80): ci si ferma, k resta un limite. Indicazione: k ≈ 1,4.</span><a href="#robustezza">§9</a></span><span class="badge b-fatto">fatto · stop</span></li>
+    <li><span class="when">03/12</span><span class="what"><b>Perché in fascia uscire non serve</b><span>Esplorativa: l'uscita è la stessa, ma in fascia il ricevitore gioca di prima lungo la linea. Un'ipotesi, non un risultato.</span><a href="#tesi">§1</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">03/12</span><span class="what"><b>Occasioni di uscita: definizione e primo controllo</b><span>La lega esce più in fascia (39,5%) che dentro (31,5%): il contrario di dove conviene. Le squadre si distinguono poco.</span><a href="#occasioni">§10</a></span><span class="badge b-fatto">fatto</span></li>
+    <li><span class="when">03/12</span><span class="what"><b>Limiti scritti, analisi congelata</b><span>Dodici limiti in ordine di peso, i primi sei per il README. Da qui niente analisi nuove: solo il pacchetto, il README e il video.</span><a href="#limiti">§11</a></span><span class="badge b-fatto">fatto</span></li>
+    <li class="today">oggi, 03/12</li>
     <li><span class="when">6–10/12</span><span class="what"><b>Repo pubblico</b><span>Pacchetto in inglese, test, dati scaricati da remoto, prova in un ambiente pulito. Ogni modulo spiegato mentre lo portiamo.</span></span><span class="badge b-fare">da fare</span></li>
     <li><span class="when">11–15/12</span><span class="what"><b>README e video</b><span>README di al massimo 1000 parole e 2 figure (11–13/12); video di al massimo 3 minuti, con la tua voce (14–15/12).</span></span><span class="badge b-fare">da fare</span></li>
     <li><span class="when">16/12</span><span class="what"><b>Consegna su pretalx</b><span>La chiusura è il 19/12/2026 alle 00:01 UTC (01:01 in Italia). 17 e 18/12 sono margine.</span></span><span class="badge b-fare">da fare</span></li>
@@ -892,28 +905,105 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <li><strong>k non si conosce.</strong> L'82% degli intercetti lo fa un difensore che poteva arrivare sul ricevitore, ma questo non separa i gruppi: ogni situazione, esce o tiene, ne ha almeno uno. E intercettare è anch'esso un'azione durante il volo: contarlo come uscita o come tenuta è una scelta di definizione.</li>
     <li><strong>Chi "poteva uscire", senza punto di ricezione:</strong> per un intercetto il punto non esiste, quindi si usa la posizione del destinatario al rilascio. Sui riusciti questo sostituto riconosce il 97,4% delle situazioni vere.</li>
   </ul>
-  <p><strong>Conseguenza:</strong> la tesi vale "quando il passaggio arriva al ricevitore", e il limite va nel README con il suo numero. Si può provare a stimare k dal tracking: è la decisione aperta.</p>
+  <p><strong>Conseguenza:</strong> la tesi vale "quando il passaggio arriva al ricevitore", e il limite va nel README con il suo numero.</p>
   <p class="bars-cap">Fonte: <code>explorations/13-intercetti.ipynb</code>, <code>scripts/intercetti.py</code>, <code>scripts/intercetti_sensibilita.py</code>. Protocollo fissato in plans/01 prima di calcolare.</p>
+
+  <h3>Il tentativo di stimare k (03/12)</h3>
+  <p>La definizione l'abbiamo decisa insieme: <strong>chi si muove verso il pallone e lo prende è uscito; chi se lo trova addosso restando sulla linea ha tenuto.</strong> In pratica: un difensore "esce" se durante il volo si avvicina in fretta al punto in cui il pallone viene toccato. La stessa regola vale per riusciti e intercetti. La soglia di velocità si tara sui riusciti, dove SkillCorner ci dice già chi esce.</p>
+  <p>Prima di calcolare avevamo fissato un controllo: la regola deve riconoscere le uscite di SkillCorner con un'AUC di almeno 0,80. <strong>Non lo supera: 0,73 [0,71, 0,75].</strong> Con la soglia migliore (3 m/s) riconosce il 74% delle uscite, ma scambia per uscita anche il 38% delle situazioni "tiene": accorciare verso il ricevitore o seguire un taglio somiglia a un'uscita, se si guarda solo la velocità. Come previsto dal protocollo, ci si ferma: k resta un limite dichiarato e la tesi resta quella del punto fermo.</p>
+  <ul class="plain">
+    <li><strong>Solo come indicazione:</strong> la regola dà k ≈ 1,4 [1,2, 1,6], uguale dentro e in fascia. Gli intercetti sarebbero un po' più frequenti quando nessuno esce. Con k = 1,4 dentro al campo "conviene" ancora, ma è vicino al limite di 1,5.</li>
+    <li><strong>Una regola che sbaglia spesso tende a spingere k verso 1,</strong> quindi lo squilibrio vero potrebbe essere anche più grande. Non è garantito, perché gli errori possono essere diversi fra riusciti e intercetti.</li>
+    <li><strong>Nel README:</strong> il limite con il suo numero (1,5) e l'indicazione esplorativa (1,4), dicendo che la regola non supera il controllo che ci eravamo dati.</li>
+  </ul>
+  <p class="bars-cap">Fonte: <code>explorations/14-stima-k.ipynb</code>, <code>scripts/stima_k.py</code>. Il punto fermo in git è il commit <code>ecdc33c</code>.</p>
 </section>
 
 <!-- 10 -->
-<section id="limiti" class="prose">
-  <div class="sec-head"><h2><span class="n">§10</span>Limiti</h2></div>
-  <p>Quelli che vanno dichiarati nel README, anche se lo spazio è poco.</p>
-  <div class="limits">
-    <div class="limit"><div><h4>Tracking da broadcast</h4><p>Fuori inquadratura le posizioni sono stimate. Fra le coppie sotto soglia è osservato il 90–91%, uguale in tutti i gruppi.</p></div><p class="imp"><b>Cosa facciamo</b>Il controllo "osservato contro stimato" del §9.</p></div>
-    <div class="limit"><div><h4>Orientamento del corpo</h4><p>Il tracking vede la direzione della corsa, non dove guarda il ricevitore. Il body pose c'è solo per 2 partite.</p></div><p class="imp"><b>Cosa facciamo</b>Limite dichiarato. Il pose resta un'analisi aggiuntiva, solo se resta tempo.</p></div>
-    <div class="limit"><div><h4>Confronto osservazionale</h4><p>AIPW corregge solo per quello che misuriamo. Istruzioni dell'allenatore, stanchezza e qualità dei singoli non sono nel modello, salvo quello che passa dalle squadre.</p></div><p class="imp"><b>Cosa facciamo</b>Parliamo di differenze a parità di situazione misurata, non di effetto garantito.</p></div>
-    <div class="limit"><div><h4>Solo passaggi arrivati</h4><p>Un pallone intercettato non entra nel confronto: è il 12,8% dei passaggi in cui qualcuno poteva uscire. Non sappiamo se a intercettare sia più spesso chi esce o chi tiene.</p></div><p class="imp"><b>Cosa facciamo</b>La tesi dice "quando il passaggio arriva". Il controllo del §9: "dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce.</p></div>
-    <div class="limit"><div><h4>Venti partite, un campionato</h4><p>A-League 2024/25. Pochi gruppi per il bootstrap; le squadre hanno da 1 a 7 partite.</p></div><p class="imp"><b>Cosa facciamo</b>Intervalli per partita, la simulazione di potenza, conclusioni limitate a quel campionato.</p></div>
-    <div class="limit"><div><h4>Eventi derivati da modelli SkillCorner</h4><p>Pressure, pressing, l'inizio a 2 frame delle uscite già in corso, il possesso perso: sono definizioni loro, non annotazioni a mano.</p></div><p class="imp"><b>Cosa facciamo</b>Dichiarato. Le regole nostre sono scritte e riproducibili.</p></div>
-    <div class="limit"><div><h4>Un gol mancante</h4><p>Nella partita 1899585 manca un gol negli eventi: il punteggio si ferma all'1-1, il finale è 2-1. Lo stato della partita è sbagliato per una parte di quella partita.</p></div><p class="imp"><b>Cosa facciamo</b>Effetto minimo, segnalato.</p></div>
+<section id="occasioni" class="prose">
+  <div class="sec-head"><h2><span class="n">§10</span>La metrica: occasioni di uscita</h2><span class="badge b-corso">in corso · 03/12</span></div>
+  <p>Oltre alla tesi, una metrica che si può calcolare su qualsiasi partita in formato SkillCorner. SkillCorner conta le uscite che avvengono e come finiscono. Non conta le volte in cui un difensore <em>poteva</em> uscire e non l'ha fatto. Il nostro contributo è questo denominatore.</p>
+  <div class="box">
+    <span class="lbl">Per ogni possesso che parte da una ricezione</span>
+    <p><strong>Occasione di uscita:</strong> quando il pallone arrivava, almeno un difensore poteva raggiungere il ricevitore (τ_p sotto 2,18 s). <strong>Scelta:</strong> esce, tiene, mista o altro. <strong>Tipo:</strong> dentro o fascia. <strong>Accanto:</strong> il valore medio dell'uscita in quel tipo, dai risultati (dentro +4,3 punti di palle perse e −6,5 di giocate in avanti; in fascia nessuna differenza). Il valore è quello del tipo di situazione, non una stima per la singola azione: per quella i dati non bastano.</p>
   </div>
+  <ul class="plain">
+    <li><strong>Quante sono:</strong> su 11.322 possessi da ricezione, 8.575 sono occasioni (76%): circa 214 per squadra e per partita.</li>
+    <li><strong>Cosa ne fa la lega:</strong> fra le occasioni in cui o si esce o si tiene, dentro al campo si esce il 31,5% delle volte [29,0, 34,1], in fascia il 39,5% [37,2, 41,7]. <strong>Differenza −8,0 punti [−10,6, −5,7]</strong>, nella stessa direzione per 12 squadre su 13. Le squadre escono di più dove la nostra analisi non trova vantaggio, e di meno dove lo trova.</li>
+    <li><strong>Non è perché in fascia uscire sia più facile:</strong> il difensore non è più vicino (τ mediano 1,72 s contro 1,66) e la differenza c'è in tutte le fasce di distanza. Con un solo difensore che può uscire, in fascia esce il 46% delle volte, dentro il 31%.</li>
+    <li><strong>Le squadre si distinguono, ma poco:</strong> la quota di uscite varia fra squadre di circa 5 punti oltre il caso. Con 2–3 partite per squadra gli intervalli non sono affidabili: i valori per squadra sono indicativi.</li>
+  </ul>
+  <figure>
+    <div class="fig-scroll">
+      <svg class="svg-m" viewBox="0 0 600 392" role="img" aria-label="Quota di uscite dentro al campo e in fascia per ogni squadra, ordinate dalla più selettiva. Per 12 squadre su 13 la quota in fascia è più alta di quella dentro. Lega: 31,5% dentro, 39,5% in fascia.">
+        <circle cx="160" cy="16" r="5" fill="#e24d8b" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg" x="170" y="20">dentro (uscire conviene)</text>
+        <circle cx="350" cy="16" r="5" fill="#257de0" stroke="var(--surface)" stroke-width="2"/><text class="lbl-svg" x="360" y="20">fascia (non cambia l'esito)</text>
+        <line x1="210" y1="38" x2="210" y2="356" stroke="var(--line)" stroke-width="1"/><line x1="330" y1="38" x2="330" y2="356" stroke="var(--line)" stroke-width="1"/><line x1="450" y1="38" x2="450" y2="356" stroke="var(--line)" stroke-width="1"/><line x1="570" y1="38" x2="570" y2="356" stroke="var(--line)" stroke-width="1"/>
+        <g class="lbl-svg">
+          <text x="140" y="54" text-anchor="end">Adelaide United</text><text x="140" y="76" text-anchor="end">Melbourne City</text><text x="140" y="98" text-anchor="end">Brisbane</text><text x="140" y="120" text-anchor="end">CC Mariners</text><text x="140" y="142" text-anchor="end">Newcastle (1 partita)</text><text x="140" y="164" text-anchor="end">Wellington Phoenix</text><text x="140" y="186" text-anchor="end">Macarthur</text><text x="140" y="208" text-anchor="end">Western United</text><text x="140" y="230" text-anchor="end">Auckland</text><text x="140" y="252" text-anchor="end">Perth Glory</text><text x="140" y="274" text-anchor="end">Melbourne Victory</text><text x="140" y="296" text-anchor="end">Sydney FC</text><text x="140" y="318" text-anchor="end">Western Sydney</text>
+        </g>
+        <text class="lbl-svg" x="140" y="348" text-anchor="end" font-weight="700">Lega</text>
+        <g stroke="var(--bar-low)" stroke-width="2">
+          <line x1="349.2" y1="50" x2="375.6" y2="50"/><line x1="512.4" y1="72" x2="520.8" y2="72"/><line x1="297.6" y1="94" x2="324" y2="94"/><line x1="324" y1="116" x2="388.8" y2="116"/><line x1="428.4" y1="138" x2="495.6" y2="138"/><line x1="295.2" y1="160" x2="378" y2="160"/><line x1="346.8" y1="182" x2="454.8" y2="182"/><line x1="411.6" y1="204" x2="538.8" y2="204"/><line x1="397.2" y1="226" x2="532.8" y2="226"/><line x1="304.8" y1="248" x2="441.6" y2="248"/><line x1="304.8" y1="270" x2="460.8" y2="270"/><line x1="284.4" y1="292" x2="488.4" y2="292"/><line x1="218.4" y1="314" x2="424.8" y2="314"/><line x1="348" y1="344" x2="444" y2="344"/>
+        </g>
+        <g fill="#257de0" stroke="var(--surface)" stroke-width="2">
+          <circle cx="349.2" cy="50" r="5"/><circle cx="520.8" cy="72" r="5"/><circle cx="324" cy="94" r="5"/><circle cx="388.8" cy="116" r="5"/><circle cx="495.6" cy="138" r="5"/><circle cx="378" cy="160" r="5"/><circle cx="454.8" cy="182" r="5"/><circle cx="538.8" cy="204" r="5"/><circle cx="532.8" cy="226" r="5"/><circle cx="441.6" cy="248" r="5"/><circle cx="460.8" cy="270" r="5"/><circle cx="488.4" cy="292" r="5"/><circle cx="424.8" cy="314" r="5"/><circle cx="444" cy="344" r="6"/>
+        </g>
+        <g fill="#e24d8b" stroke="var(--surface)" stroke-width="2">
+          <circle cx="375.6" cy="50" r="5"/><circle cx="512.4" cy="72" r="5"/><circle cx="297.6" cy="94" r="5"/><circle cx="324" cy="116" r="5"/><circle cx="428.4" cy="138" r="5"/><circle cx="295.2" cy="160" r="5"/><circle cx="346.8" cy="182" r="5"/><circle cx="411.6" cy="204" r="5"/><circle cx="397.2" cy="226" r="5"/><circle cx="304.8" cy="248" r="5"/><circle cx="304.8" cy="270" r="5"/><circle cx="284.4" cy="292" r="5"/><circle cx="218.4" cy="314" r="5"/><circle cx="348" cy="344" r="6"/>
+        </g>
+        <text class="lbl-mono-mute" x="210" y="372" text-anchor="middle">20%</text><text class="lbl-mono-mute" x="330" y="372" text-anchor="middle">30%</text><text class="lbl-mono-mute" x="450" y="372" text-anchor="middle">40%</text><text class="lbl-mono-mute" x="570" y="372" text-anchor="middle">50%</text>
+        <text class="lbl-svg" x="570" y="390" text-anchor="end">quota di uscite sulle occasioni (esce / esce + tiene) →</text>
+      </svg>
+    </div>
+    <figcaption>Ogni riga è una squadra in difesa, ordinate da chi esce relativamente di più dentro al campo. Solo Adelaide esce più dentro che in fascia. Con 1–7 partite per squadra i valori sono indicativi; la riga della lega è quella solida. Fonte: <code>scripts/occasioni.py</code>, <code>reports/occasioni_squadre.csv</code>.</figcaption>
+  </figure>
+  <ul class="plain">
+    <li><strong>È una descrizione, non un voto.</strong> La tesi è una media sulla lega: non dice che una squadra che tiene dentro sbaglia. Tenere dentro al campo può proteggere da rischi che i nostri esiti, misurati nei 5 secondi dopo la ricezione, non vedono. E c'è il limite degli intercetti (§9).</li>
+    <li><strong>Cosa dà a un allenatore:</strong> per ogni partita, l'elenco delle occasioni dentro al campo in cui la squadra ha tenuto, con minuto e giocatori. È la lista di clip da rivedere. Niente classifiche di giocatori.</li>
+    <li><strong>Prossimo passo:</strong> la metrica diventa una funzione del pacchetto nel repo pubblico. Nel README può essere la seconda figura.</li>
+  </ul>
+  <h3>Il nome e le colonne: Exit Opportunities (decisi il 03/12)</h3>
+  <p>Colonne in più sulle righe <code>player_possession</code> del file degli eventi SkillCorner, con la stessa chiave (<code>match_id</code>, <code>event_id</code>) e nomi nel loro stile, così chi usa i loro dati le aggiunge con un join.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Colonna</th><th>Cosa contiene</th></tr></thead>
+    <tbody>
+      <tr><td><code>exit_opportunity</code></td><td>vero se alla ricezione almeno un difensore poteva arrivare sul ricevitore (τ_p sotto 2,18 s)</td></tr>
+      <tr><td><code>n_defenders_in_time</code></td><td>quanti difensori potevano arrivare</td></tr>
+      <tr><td><code>fastest_defender_arrival_time</code></td><td>τ_p del difensore più rapido, in secondi</td></tr>
+      <tr><td><code>exit_choice</code></td><td><code>exit</code> / <code>hold</code> / <code>mixed</code> / <code>other</code>; vuoto se non c'era occasione</td></tr>
+      <tr><td><code>exit_context</code></td><td><code>central</code> / <code>wide</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Il valore medio dell'uscita per contesto non va su ogni riga: è una stima sulla lega, non una proprietà della singola azione. Sta in una tabella a parte e nel README, con i limiti.</p>
+</section>
+
+<!-- 11 -->
+<section id="limiti" class="prose">
+  <div class="sec-head"><h2><span class="n">§11</span>Limiti</h2></div>
+  <p>Lista unica, scritta il 03/12 insieme al congelamento dell'analisi. In ordine di peso: i primi sei vanno nel README (circa 150 parole in inglese), gli altri nella documentazione del repo.</p>
+  <div class="limits">
+    <div class="limit"><div><h4>1 · Confronto osservazionale</h4><p>AIPW corregge per ciò che misuriamo: posizione, distanze e tempi dei difensori, movimento del ricevitore, passaggio, fase, punteggio, squadre. Istruzioni dell'allenatore, stanchezza, qualità dei singoli e copertura alle spalle restano fuori.</p></div><p class="imp"><b>Cosa diciamo</b>Differenze a parità di situazione misurata, non effetto garantito.</p></div>
+    <div class="limit"><div><h4>2 · Solo passaggi arrivati</h4><p>Il 12,8% dei passaggi in cui qualcuno poteva uscire viene intercettato, e non sappiamo se a intercettare sia più spesso chi esce o chi tiene.</p></div><p class="imp"><b>Cosa diciamo</b>"Dentro conviene" regge finché chi tiene non intercetta più di ~1,5 volte chi esce. Una stima esplorativa dà ~1,4, con una regola che non supera il controllo fissato (§9).</p></div>
+    <div class="limit"><div><h4>3 · Esiti a breve</h4><p>Gli esiti si chiudono con il possesso del ricevitore, i metri entro 5 secondi. Un costo che arriva dopo, come essere saltati e subire un tiro, non si vede.</p></div><p class="imp"><b>Cosa diciamo</b>Dichiarato. L'EPV va nella stessa direzione, ma è circolare.</p></div>
+    <div class="limit"><div><h4>4 · L'uscita sono gli eventi SkillCorner</h4><p>Pressure e pressing sono loro definizioni, derivate da modelli. Il 37% delle occasioni (uscite già in corso, rincorse, uscite di difensori lontani, miste) è fuori dal confronto.</p></div><p class="imp"><b>Cosa diciamo</b>La tesi riguarda l'uscita che parte durante il volo contro nessuna uscita. Le nostre regole sono scritte e riproducibili.</p></div>
+    <div class="limit"><div><h4>5 · Poco campione, un campionato</h4><p>20 partite di A-League 2024/25, squadre con 1–7 partite. Si vedono effetti di ~3 punti sul totale, 5–6 in un tipo, ~9 fra due tipi. Intervalli un po' ottimisti (93,5% invece di 95%).</p></div><p class="imp"><b>Cosa diciamo</b>"Non si vede" vuol dire sotto queste soglie. Conclusioni limitate a quel campionato.</p></div>
+    <div class="limit"><div><h4>6 · Tracking da broadcast</h4><p>Fuori inquadratura le posizioni sono stimate. Fra i difensori sotto soglia è osservato il 90–91%.</p></div><p class="imp"><b>Cosa diciamo</b>Le stime su situazioni osservate e stimate non si distinguono: 20 differenze su 21 nel rumore (§9).</p></div>
+  </div>
+  <h3>Nella documentazione del repo</h3>
+  <ul class="plain">
+    <li><strong>7 · Soglia e modello di arrivo:</strong> τ_p sotto 2,18 s, con α = 1 e V_max = 10 m/s dal paper di Narizuka. La variante con la soglia in metri dà le stesse letture.</li>
+    <li><strong>8 · Le parti meno solide:</strong> "conviene" sul totale (sulle sole situazioni osservate l'intervallo tocca lo zero) e con il ricevitore che arretra (cade nella variante D).</li>
+    <li><strong>9 · Fascia:</strong> la spiegazione è un'ipotesi a posteriori, con una differenza su 8 fuori dal rumore.</li>
+    <li><strong>10 · Metrica delle occasioni:</strong> per squadra è una descrizione con 1–7 partite, non un voto.</li>
+    <li><strong>11 · Orientamento del corpo:</strong> il tracking vede la corsa, non dove guarda il ricevitore. Il body pose c'è solo per 2 partite.</li>
+    <li><strong>12 · Un gol mancante:</strong> nella partita 1899585 il punteggio negli eventi si ferma all'1-1, il finale è 2-1.</li>
+  </ul>
 </section>
 
 <!-- 11 -->
 <section id="registro" class="prose">
-  <div class="sec-head"><h2><span class="n">§11</span>Registro</h2></div>
+  <div class="sec-head"><h2><span class="n">§12</span>Registro</h2></div>
   <p>Decisioni e correzioni, con la data. Le correzioni restano scritte: fanno parte del lavoro.</p>
   <div class="tbl"><table>
     <thead><tr><th>Data</th><th>Cosa</th><th>Tipo</th></tr></thead>
@@ -940,13 +1030,20 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
       <tr><td class="num">02/12</td><td>Prima del repo, due analisi aggiuntive: gli intercetti e perché in fascia uscire non serve. L'analisi si congela il 05/12.</td><td>decisione</td></tr>
       <tr><td class="num">02/12</td><td>Intercetti: il 12,8% dei passaggi in cui qualcuno poteva uscire. "Dentro conviene" regge finché chi tiene non intercetta più di 1,5 volte chi esce; il contrasto fascia-dentro sulle giocate in avanti regge per ogni k. La tesi vale "quando il passaggio arriva".</td><td>risultato</td></tr>
       <tr><td class="num">02/12</td><td>Stimare k dal tracking, oppure dichiararlo come limite e passare alla fascia.</td><td>aperto</td></tr>
+      <tr><td class="num">03/12</td><td>Punto fermo: la tesi dopo gli intercetti (commit <code>ecdc33c</code>). Definizione per gli intercetti: chi si muove verso il pallone e lo prende è uscito, chi se lo trova addosso ha tenuto. Stop fissato: AUC sotto 0,80.</td><td>decisione</td></tr>
+      <tr><td class="num">03/12</td><td>Stima di k: AUC 0,73, sotto lo 0,80 fissato. Ci si ferma, k resta un limite; si torna al punto fermo. Solo come indicazione, k ≈ 1,4.</td><td>risultato</td></tr>
+      <tr><td class="num">03/12</td><td>Fascia, esplorativa: l'uscita è la stessa; in fascia il ricevitore gioca di prima e il passaggio dopo va meno verso il centro (−7,8 punti rispetto a dentro). Un'ipotesi, non un risultato.</td><td>risultato</td></tr>
+      <tr><td class="num">03/12</td><td>Metrica "occasioni di uscita" per possesso (versione B): una descrizione accanto al valore medio del tipo di situazione, niente punteggio per singola azione, niente classifiche di giocatori.</td><td>decisione</td></tr>
+      <tr><td class="num">03/12</td><td>Primo controllo della metrica: la lega esce più in fascia (39,5%) che dentro (31,5%), −8,0 punti [−10,6, −5,7], 12 squadre su 13. Non dipende dalla distanza del difensore. Le squadre si distinguono di circa 5 punti.</td><td>risultato</td></tr>
+      <tr><td class="num">03/12</td><td>Limiti in una lista unica, in ordine di peso: i primi sei per il README. Analisi congelata, due giorni prima del previsto.</td><td>decisione</td></tr>
+      <tr><td class="num">03/12</td><td>La metrica si chiama Exit Opportunities: cinque colonne sulle righe <code>player_possession</code>, nello stile SkillCorner. Il valore per contesto resta in una tabella a parte.</td><td>decisione</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<!-- 12 -->
+<!-- 13 -->
 <section id="glossario" class="prose">
-  <div class="sec-head"><h2><span class="n">§12</span>Glossario</h2></div>
+  <div class="sec-head"><h2><span class="n">§13</span>Glossario</h2></div>
   <dl class="gloss">
     <dt>Situazione</dt><dd>Un passaggio riuscito fra compagni con almeno un difensore sotto soglia. È l'unità del confronto.</dd>
     <dt>Rilascio, volo, ricezione</dt><dd>Il frame in cui il pallone parte, il tempo in cui viaggia, il frame in cui il compagno lo controlla.</dd>
@@ -962,6 +1059,9 @@ footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
     <dt>Intervallo al 95%</dt><dd>L'intervallo fra il 2,5° e il 97,5° percentile delle stime del bootstrap.</dd>
     <dt>Intercetto</dt><dd>Un passaggio non riuscito preso dalla squadra che difende, a gioco in corso. Non entra nel confronto principale.</dd>
     <dt>k</dt><dd>Quante volte più spesso si intercetta quando nessuno esce rispetto a quando qualcuno esce. Non si osserva: lo si fa variare fra 1/4 e 4.</dd>
+    <dt>Occasione di uscita</dt><dd>Un possesso che parte da una ricezione in cui almeno un difensore poteva arrivare sul ricevitore. È l'unità della metrica.</dd>
+    <dt>Quota di uscite</dt><dd>Fra le occasioni in cui o qualcuno esce o nessuno esce, la parte in cui qualcuno esce.</dd>
+    <dt>AUC</dt><dd>Quanto bene un punteggio separa due gruppi: 0,5 è come tirare a caso, 1 è perfetto. Qui: quanto bene la regola dal tracking riconosce le uscite di SkillCorner.</dd>
     <dt>Simulazione di potenza</dt><dd>Esiti inventati con un effetto noto, per sapere quanto deve essere grande un effetto per vederlo.</dd>
   </dl>
 </section>

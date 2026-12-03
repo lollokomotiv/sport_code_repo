@@ -16,7 +16,7 @@ sta nei notebook, a cui la pagina rimanda.
 
 - File, fonte di verità: `analytics_cup_project/notes/percorso-esce-o-tiene.html`
 - Artifact: https://claude.ai/artifact/DnGhvhYXdFYdREd4qWw7PL
-- Struttura e classi CSS: commento HTML in cima al file. Dodici sezioni con id
+- Struttura e classi CSS: commento HTML in cima al file. Tredici sezioni con id
   stabili, ognuna con un badge di stato.
 
 ## Passi
