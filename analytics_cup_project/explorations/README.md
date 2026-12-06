@@ -30,6 +30,7 @@ per capire la tesi, con le sezioni corrispondenti, è nella pagina del percorso
 | [14](14-stima-k.ipynb) | Quanto vale k nei dati? | Non si sa: la regola dal tracking ha AUC **0,73**, sotto lo 0,80 fissato prima, quindi stop e k resta un limite. Solo come indicazione, k ≈ 1,4. |
 | [15](15-fascia.ipynb) | Perché in fascia uscire non serve? | Esplorativa, a posteriori. L'uscita è la stessa; in fascia il ricevitore gioca di prima (+9,2 punti) e il passaggio dopo va meno verso il centro (−7,0). Un'ipotesi, non un risultato. |
 | [16](16-soglia-relativa.ipynb) | E se "poteva uscire" fosse relativo al pallone (τ_p − volo)? | Variante G, a posteriori: margine di **0,67 s** dopo il pallone, cambia un quarto delle situazioni. Il nucleo regge; la fascia passa da "non si vede" a "non conviene", al limite. Da qui la frase sulla fascia nella tesi. |
+| [17](17-esce-nel-tracking.ipynb) | "Esce nel volo" (etichetta SkillCorner) si vede nel tracking? | Sì: chi esce accelera verso il ricevitore nel volo (**+1,6 m/s**, arriva a 5,7 m), chi tiene no (9,1 m). Meno dell'1% delle situazioni *tiene* ha un difensore che accelera come chi esce. Il `frame_start` arriva circa **0,5 s** dopo lo scatto: 3,9% delle *tiene* ha un'uscita con lo sforzo nel volo, e nel 29% delle uscite lo sforzo era già in corso al rilascio. |
 
 ## Come eseguirli
 
