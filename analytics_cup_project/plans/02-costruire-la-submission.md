@@ -1,19 +1,103 @@
 # 02 — Costruire la submission
 
 **Pista scelta il 30/11/2026: esce o tiene** ([01](01-scegliere-la-domanda.md)).
-Consegna entro il **19/12/2026 00:01 UTC** (01:01 ora italiana), su
-[pretalx](https://pretalx.pysport.org/analytics-cup-2/cfp).
+Analisi congelata il 03/12/2026. Consegna entro il **19/12/2026 00:01 UTC** (01:01 ora
+italiana), su [pretalx](https://pretalx.pysport.org/analytics-cup-2/cfp).
+
+## Decisioni (08/12/2026)
+
+| | Deciso |
+|---|---|
+| **Nome** | repo `step-out-or-hold`, pacchetto `step_out_or_hold`. "Step out" è il difensore che lascia la linea, "hold" chi tiene la posizione |
+| **Licenza** | MIT, in `LICENSE.md` |
+| **Perimetro** | analisi principale (soglia, gruppi, esiti, confondenti e tipi, AIPW con bootstrap per partita) più la robustezza, varianti A–G e osservate contro stimate, come comando separato. Potenza (10), intercetti e k (13–14), fascia (15) e verifica col tracking (17) restano nel workbench, citati nel README |
+| **Dati** | loader nostro, una funzione sola, che legge da GitHub a un commit fissato, con cache locale, i tre file che servono: tracking, eventi dinamici, `match.json` (le fasi di gioco arrivano già negli eventi). Niente kloppy: vedi sotto |
+
+### Perché non kloppy
+
+Verificato il 07/12/2026 su kloppy 3.19.0 (ultima su PyPI: 3.19.1) e su main:
+
+- `skillcorner.load_open_data` **non conserva `is_detected`**: `PlayerData.other_data` è
+  vuoto. La PR che lo aggiunge ([PySport/kloppy#668](https://github.com/PySport/kloppy/pull/668))
+  è approvata ma non inclusa in un rilascio;
+- `load_open_data` legge sempre il branch `master`: **non si può fissare il commit**;
+- kloppy **non legge gli eventi dinamici** SkillCorner: quelli si leggono comunque con pandas.
+
+I file si scaricano senza git-lfs, a un commit fissato, con lo stesso
+schema (GitHub reindirizza i file LFS a `media.githubusercontent.com`):
+
+```
+https://github.com/SkillCorner/opendata/raw/{SHA}/data/matches/{id}/{id}{suffisso}
+suffissi: _tracking_extrapolated.jsonl (≈ 89 MB), _dynamic_events.csv (≈ 5 MB),
+          _phases_of_play.csv, _match.json
+SHA al 07/12/2026: 4340d274572876239c154c90bc507a9b3250a656
+```
+
+Download di una partita ≈ 18 s, parsing ≈ 1 s. Venti partite ≈ 2 GB: la cache evita di
+riscaricarle. Frase per il README: *kloppy drops `is_detected` (open PR #668) and
+`load_open_data` cannot pin a data commit, so we read the same files with pandas at a
+fixed commit.*
 
 ## Calendario
 
 | Date | Cosa | Uscita |
 |---|---|---|
-| 30/11–1/12 | chiudere la #6, aggiornare le regole, **fissare il protocollo prima dei risultati**; verificare come leggere `is_detected` da remoto | protocollo in [01](01-scegliere-la-domanda.md) |
-| 2–7/12 | analisi: le tre condizioni della #9, esiti dalle code leggere, confronto aggiustato, bootstrap per partita, robustezza | numeri, letti insieme |
-| 8–11/12 | repo pubblico: pacchetto, test, script che rigenera le figure, prova in un venv pulito | repo che gira da zero |
+| 30/11–7/12 | protocollo, analisi, robustezza, variante G, verifiche (notebook 06–17) | fatto |
+| 8/12 | passo 0 (questo piano), repo creato, scheletro (`pyproject.toml`, `LICENSE.md`, pacchetto vuoto), loader dati con test | `load_match` che gira da remoto |
+| 9–10/12 | port dei moduli 1–6, uno per volta, ciascuno spiegato all'utente | numeri del pacchetto = numeri del workbench |
+| 11/12 | robustezza, le 2 figure, comando unico, prova in un venv pulito | repo che gira da zero |
 | 12–15/12 | README, testo del video, registrazione | README e video |
 | 16/12 | consegna | — |
 | 17–18/12 | margine | — |
+
+## Struttura proposta del pacchetto
+
+Da confermare al primo modulo, con la skill `mattpocock-skills:codebase-design`: il
+criterio "potenziale open source" chiede moduli con un'interfaccia piccola e leggibile.
+
+```
+step-out-or-hold/
+  README.md, LICENSE.md, pyproject.toml
+  src/step_out_or_hold/
+    data.py           load_match(match_id): tracking, eventi, match.json; commit fissato, cache
+    arrival.py        tempo di arrivo τ_p (lib/pressione.py)
+    opportunities.py  difensore × passaggio al rilascio, soglia, gruppi esce/tiene
+                      (scripts/situazioni_rilascio.py, tabella_situazioni.py)
+    outcomes.py       esito del possesso e metri (scripts/esiti_situazioni.py)
+    estimate.py       confondenti, AIPW, bootstrap per partita, tipi (lib/confronto.py,
+                      scripts/risultati.py)
+    robustness.py     varianti A–G, osservate contro stimate (scripts/robustezza.py,
+                      soglia_relativa.py)
+    figures.py        le 2 figure del README
+    __main__.py       python -m step_out_or_hold run | robustness
+  tests/
+```
+
+## Ordine del port
+
+Un modulo per volta: tradotto in inglese, test scritti prima (skill
+`mattpocock-skills:tdd`), spiegato all'utente prima di passare al successivo.
+
+1. `data.py`: loader remoto. Test: una partita scaricata ha le colonne attese e
+   `is_detected`, e coincide con il clone locale.
+2. `arrival.py`: test su casi noti (difensore fermo, in corsa verso il punto, in corsa
+   opposta), già in `tests/test_tempo_arrivo.py`.
+3. `opportunities.py`: test di equivalenza con `reports/situazioni_rilascio.csv` e
+   `reports/tabella_situazioni.csv` (113.220 coppie; esce 1.893, tiene 3.490, mista 192,
+   fuori 3.000).
+4. `outcomes.py`: equivalenza con `reports/esiti_situazioni.csv`.
+5. `estimate.py`: stesse stime e intervalli di `scripts/risultati.py` con lo stesso seme.
+6. `robustness.py`: stesse righe di `reports/robustezza.csv` e
+   `reports/robustezza_soglia_relativa.csv`.
+7. `figures.py` e `__main__.py`.
+
+I test di equivalenza girano **nel workbench**, perché i `reports/` non vanno nel repo
+pubblico. Nel repo vanno i test unitari e una prova su una partita. Quando un test di
+equivalenza ha un criterio deterministico ("le righe coincidono"), il port del modulo si
+può affidare a un `/goal` (CLAUDE.md §1).
+
+Da sistemare durante il port: la docstring di `lib/data.py` dice ancora che la consegna
+userà `load_open_data()`.
 
 ## Checklist dei requisiti formali
 
@@ -24,7 +108,7 @@ e dalla pagina di consegna, letti il 30/11/2026. Dettagli in
 - [ ] **Video YouTube** pubblico, **max 3 minuti**, con la voce dell'utente:
       cosa, perché, come, implicazioni e potenziale open source
 - [ ] **Repo GitHub pubblico** con tutto il codice (dati esclusi)
-- [ ] **`LICENSE.md`** con licenza open source (MIT o Apache 2.0)
+- [ ] **`LICENSE.md`** con licenza MIT
 - [ ] **`README.md` max 1000 parole**, **max 2 figure o tabelle in totale**,
       coerente con il video
 - [ ] Il README contiene le istruzioni per riprodurre i risultati in un
@@ -32,8 +116,7 @@ e dalla pagina di consegna, letti il 30/11/2026. Dettagli in
 - [ ] Il progetto **gira out of the box**, testato da zero e non sul venv del
       workbench (codice che non gira = squalifica)
 - [ ] **Nessun file di dati** nel repo: i dati si scaricano da
-      [SkillCorner/opendata](https://github.com/SkillCorner/opendata), a un
-      commit fissato
+      [SkillCorner/opendata](https://github.com/SkillCorner/opendata), al commit fissato
 - [ ] Solo dati SkillCorner della gara (niente video, niente altre partite)
 - [ ] Nessun software proprietario
 - [ ] Tutto in **inglese**
@@ -46,26 +129,11 @@ Cinque criteri, 20% ciascuno: rilevanza, metodo, originalità, comunicazione,
 pacchetto installabile con un'API leggibile, non un notebook con funzioni
 dentro.
 
-## Il passaggio dal workbench alla submission
+## Repo separato
 
-Il codice nasce in `explorations/` e `lib/` e si trasferisce nel pacchetto della
-consegna quando è maturo, tradotto in inglese. **Il caricamento dati va
-riscritto di proposito:**
-
-```python
-# workbench — clone locale, veloce
-pd.read_json(DATA / "matches" / str(mid) / f"{mid}_tracking_extrapolated.jsonl", lines=True)
-
-# submission — da GitHub, riproducibile ovunque
-skillcorner.load_open_data(match_id=mid, coordinates="skillcorner")
-```
-
-Isolalo in una funzione sola invece di spargere percorsi nel codice: così la
-riscrittura tocca un punto solo.
-
-**Da verificare per primo:** kloppy non espone `is_detected`, che serve al
-controllo di robustezza. Se resta così, il caricatore della consegna deve
-leggere il JSONL grezzo da remoto.
+`submission/` sta dentro questa cartella ma è un repo git a sé, in `.gitignore` di
+`sport_code_repo` (CLAUDE.md §2). Il repo GitHub pubblico lo crea l'utente, o Claude
+dopo un ok esplicito. I commit li fa l'utente.
 
 ## Verifica finale dell'ambiente pulito
 
