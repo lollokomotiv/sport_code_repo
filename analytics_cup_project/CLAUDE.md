@@ -98,14 +98,15 @@ si cancellano.
 ## 3. I dati non si copiano mai nella submission
 
 Il regolamento è esplicito: *"Make sure your GitHub repository does **not**
-contain big data files."* Nella submission i dati si caricano da remoto, in una
-riga:
+contain big data files."* Nella submission i dati si caricano da remoto, con una
+funzione sola che legge i file da GitHub **a un commit fissato**:
 
-```python
-from kloppy import skillcorner
-
-dataset = skillcorner.load_open_data(match_id=1886347, coordinates="skillcorner")
 ```
+https://github.com/SkillCorner/opendata/raw/{SHA}/data/matches/{id}/{id}{suffisso}
+```
+
+Non con `kloppy.skillcorner.load_open_data`: perde `is_detected` e legge sempre
+`master` (deciso l'08/12/2026, motivi in `plans/02`).
 
 Nel workbench invece si usa il **clone locale**, perché iterare su 20 partite
 riscaricando da GitHub ogni volta è lento:
@@ -114,8 +115,8 @@ riscaricando da GitHub ogni volta è lento:
 /Users/lorenzoguercio/Documents/Projects/sport_data/skillcorner-opendata/data/
 ```
 
-Due modalità, due scopi: locale per la velocità, `load_open_data` per la
-riproducibilità. Il codice della consegna deve girare su una macchina pulita che
+Due modalità, due scopi: locale per la velocità, il loader remoto a commit fissato
+per la riproducibilità. Il codice della consegna deve girare su una macchina pulita che
 non ha mai visto il tuo filesystem, ed è un requisito scritto, non una buona
 pratica.
 

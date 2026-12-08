@@ -13,6 +13,29 @@ italiana), su [pretalx](https://pretalx.pysport.org/analytics-cup-2/cfp).
 | **Perimetro** | analisi principale (soglia, gruppi, esiti, confondenti e tipi, AIPW con bootstrap per partita) più la robustezza, varianti A–G e osservate contro stimate, come comando separato. Potenza (10), intercetti e k (13–14), fascia (15) e verifica col tracking (17) restano nel workbench, citati nel README |
 | **Dati** | loader nostro, una funzione sola, che legge da GitHub a un commit fissato, con cache locale, i tre file che servono: tracking, eventi dinamici, `match.json` (le fasi di gioco arrivano già negli eventi). Niente kloppy: vedi sotto |
 
+## Il racconto (08/12/2026)
+
+**La domanda di README e video:**
+
+> *When a pass is in flight and a defender can reach the receiver, should he step out or
+> hold his position? And where on the pitch does stepping out pay off?*
+
+È la domanda di `plans/01`, detta per chi guarda. "Should" è l'aggancio; la risposta è un
+effetto medio, osservazionale, in pochi tipi fissati prima (dentro/fascia, ricevitore che
+arretra/fermo/avanza), non una regola per la singola azione.
+
+**Ogni modulo risponde a un anello della catena.** Quello che non serve alla risposta resta
+nel workbench.
+
+| # | Ragionamento | Serve | Modulo |
+|---|---|---|---|
+| 0 | la domanda | i dati | `data` |
+| 1 | confrontare chi esce con chi **poteva uscire e non l'ha fatto**: SkillCorner registra chi pressa, non chi poteva | chi poteva uscire | `arrival`, `opportunities` |
+| 2 | com'è finita l'azione | palle perse, giocate in avanti, metri | `outcomes` |
+| 3 | non si esce a caso | confronto a parità di situazione | `estimate` |
+| 4 | regge se cambio le regole? | varianti | `robustness` |
+| 5 | mostrarlo in 2 figure | figure | `figures` |
+
 ### Perché non kloppy
 
 Verificato il 07/12/2026 su kloppy 3.19.0 (ultima su PyPI: 3.19.1) e su main:
@@ -61,10 +84,11 @@ step-out-or-hold/
   src/step_out_or_hold/
     data.py           load_match(match_id): tracking, eventi, match.json; commit fissato, cache
     arrival.py        tempo di arrivo τ_p (lib/pressione.py)
-    opportunities.py  difensore × passaggio al rilascio, soglia, gruppi esce/tiene
-                      (scripts/situazioni_rilascio.py, tabella_situazioni.py)
+    opportunities.py  exit_opportunities: difensore × passaggio al rilascio; situations:
+                      soglia, gruppi esce/tiene, confondenti, zone, varianti come parametri
+                      (scripts/situazioni_rilascio.py, tabella_situazioni.py) — fatto 08/12
     outcomes.py       esito del possesso e metri (scripts/esiti_situazioni.py)
-    estimate.py       confondenti, AIPW, bootstrap per partita, tipi (lib/confronto.py,
+    estimate.py       AIPW, bootstrap per partita, effetti per zona (lib/confronto.py,
                       scripts/risultati.py)
     robustness.py     varianti A–G, osservate contro stimate (scripts/robustezza.py,
                       soglia_relativa.py)
