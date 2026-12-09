@@ -93,7 +93,9 @@ step-out-or-hold/
                       scripts/risultati.py) — fatto 09/12; categorie di riferimento
                       fissate come nella tesi (con la ridge spostano fino a 0,02)
     robustness.py     varianti A–G, osservate contro stimate (scripts/robustezza.py,
-                      soglia_relativa.py)
+                      soglia_relativa.py) — fatto 09/12; G marcata post hoc nel nome;
+                      i mancanti delle categoriche sono una categoria "missing" (prima
+                      None e NaN davano riferimenti diversi)
     figures.py        le 2 figure del README
     __main__.py       python -m step_out_or_hold run | robustness
   tests/

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step out or hold — struttura della submission</title>
+<meta name="claude:search" content="Pagina di lavoro che spiega come è strutturata una submission di analytics calcistico: la domanda, la catena del ragionamento, un modulo Python per anello, il loader dei dati, le regole della gara e le decisioni ancora aperte. Si legge come un documento tecnico, con una fascia verde campo in testa che mostra la catena dei moduli e il loro stato.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: documento tecnico da leggere e valutare, asciutto
+   IDEA la lavagna tattica: la catena del ragionamento disegnata come una manovra sul campo
+   PICTURE fascia verde campo con le sei stazioni della catena, modulo e stato su ciascuna
+   COLOUR bianco, inchiostro verde scurissimo, verde campo dominante, vermiglio per ciò che è aperto
+   TYPE Barlow Condensed 700 per i titoli, Barlow per il testo
+   LAYOUT titolo e conclusione in alto sulla fascia, catena sotto a tutta larghezza; su telefono catena verticale */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1712);
+--ink:light-dark(#13201a,#e6efe9);
+--soft:light-dark(#4b5b52,#a9bab0);
+--rule:light-dark(#d9e2dc,#2a3a31);
+--panel:light-dark(#f3f7f4,#15221b);
+--pitch:light-dark(#1d5c3b,#143f29);
+--pitch2:light-dark(#22693f,#184a30);
+--on:#ffffff;
+--done:light-dark(#2f8a52,#5fc287);
+--open:light-dark(#d63b22,#ff7a5c);
+--todo:light-dark(#8a978f,#6f7f76);
+--code:light-dark(#f1f4f2,#111c16)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--pitch);color:var(--on);position:relative;overflow:hidden}
+.hero svg.lines{position:absolute;inset:0;width:100%;height:100%;opacity:.16;pointer-events:none}
+.hero .wrap{position:relative}
+.lead{font-size:18px;max-width:62ch;margin-top:14px;color:#e4f1e8}
+.chain{list-style:none;padding:0;margin:34px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;position:relative}
+.chain::before{content:"";position:absolute;left:4%;right:4%;top:21px;border-top:3px solid rgba(255,255,255,.55)}
+.st{position:relative;padding-top:0}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px "Barlow Condensed",sans-serif;background:var(--pitch);border:3px solid #fff;position:relative}
+.st.done .dot{background:#fff;color:var(--pitch)}
+.st.next .dot{border-color:#ffb3a3;background:#c9361f;color:#fff}
+.st.todo .dot{border-style:dashed}
+.st b{display:block;font-size:17px;line-height:1.25;margin-top:12px}
+.st .mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.st code{font-size:13px;background:rgba(0,0,0,.25);padding:2px 6px;border-radius:4px;color:#fff}
+.st .s{font-size:14px;margin-top:8px;color:#d3e6d9}
+.key{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;font-size:14px;color:#d3e6d9}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff}
+.key .k1::before{background:#fff}.key .k2::before{background:#c9361f;border-color:#ffb3a3}.key .k3::before{border-style:dashed}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--rule);background:var(--bg);padding:8px max(5vw,16px)}
+nav.scroll a{flex:none;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:6px;color:var(--soft)}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);color:var(--ink);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+section{border-bottom:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+blockquote{margin:0 0 16px;padding:16px 20px;border-left:4px solid var(--pitch2);background:var(--panel);font-size:19px;font-style:italic;max-width:60ch}
+.note{font-size:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:18px 18px 14px;background:var(--bg)}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.tag.done{background:color-mix(in srgb,var(--done) 16%,transparent);color:var(--done)}
+.tag.next{background:color-mix(in srgb,var(--open) 16%,transparent);color:var(--open)}
+.tag.todo{background:color-mix(in srgb,var(--todo) 18%,transparent);color:var(--soft)}
+.card dl{margin:10px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:14.5px}
+.card dt{color:var(--soft)}
+.card dd{margin:0}
+.card p{font-size:15.5px}
+.codebox{position:relative;margin:0 0 16px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:16px;margin:0;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:6px 12px;font:600 14px Barlow,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--pitch2)}
+ul.plain{padding-left:20px;margin:0 0 12px;max-width:70ch}
+ul.plain li{margin-bottom:6px}
+.budget{display:grid;gap:6px;margin:6px 0 14px}
+.brow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pitch2)}
+.brow .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.open{border-left:4px solid var(--open);padding:12px 16px;background:color-mix(in srgb,var(--open) 6%,var(--bg));margin-bottom:10px;border-radius:0 6px 6px 0}
+.open b{display:block;margin-bottom:2px}
+.open p{margin:0;font-size:15.5px}
+@media(max-width:760px){
+.chain{grid-template-columns:minmax(0,1fr);gap:18px}
+.chain::before{left:21px;right:auto;top:10px;bottom:10px;border-top:0;border-left:3px solid rgba(255,255,255,.55)}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px}
+.st .dot{grid-row:span 3}
+.st b{margin-top:2px}
+.two{grid-template-columns:minmax(0,1fr)}
+.brow{grid-template-columns:minmax(0,1fr) 4em}.brow .bar{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--soft);text-align:left;flex:none;max-width:45%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<svg class="lines" viewBox="0 0 105 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="#fff" stroke-width=".35">
+<rect x="1" y="1" width="103" height="66"/><line x1="52.5" y1="1" x2="52.5" y2="67"/><circle cx="52.5" cy="34" r="9.15"/>
+<rect x="1" y="13.85" width="16.5" height="40.3"/><rect x="87.5" y="13.85" width="16.5" height="40.3"/>
+<rect x="1" y="24.85" width="5.5" height="18.3"/><rect x="98.5" y="24.85" width="5.5" height="18.3"/>
+</svg>
+<div class="wrap">
+<h1>Step out or hold: come è costruita la submission</h1>
+<p class="lead">Un pacchetto Python con un modulo per ogni anello del ragionamento, e niente che non serva alla risposta. Quattro moduli sono portati e ridanno gli stessi numeri del workbench. Mancano la stima, la robustezza, le figure e il comando unico. Le decisioni ancora aperte sono in fondo.</p>
+<ol class="chain">
+<li class="st done"><span class="dot">0</span><b>La domanda</b><span class="mods"><code>data</code></span><span class="s">fatto 08/12</span></li>
+<li class="st done"><span class="dot">1</span><b>Chi poteva uscire</b><span class="mods"><code>arrival</code><code>opportunities</code></span><span class="s">fatto 08/12</span></li>
+<li class="st done"><span class="dot">2</span><b>Com'è finita l'azione</b><span class="mods"><code>outcomes</code></span><span class="s">fatto 09/12</span></li>
+<li class="st next"><span class="dot">3</span><b>Non si esce a caso</b><span class="mods"><code>estimate</code></span><span class="s">prossimo</span></li>
+<li class="st todo"><span class="dot">4</span><b>Regge se cambio le regole?</b><span class="mods"><code>robustness</code></span><span class="s">da fare</span></li>
+<li class="st todo"><span class="dot">5</span><b>Mostrarlo in 2 figure</b><span class="mods"><code>figures</code><code>__main__</code></span><span class="s">da fare</span></li>
+</ol>
+<div class="key"><span class="k1">portato, equivalenza col workbench verificata</span><span class="k2">prossimo passo, aspetta il tuo ok</span><span class="k3">da fare</span></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sezioni">
+<a href="#domanda">Domanda</a><a href="#catena">Catena</a><a href="#moduli">Moduli</a><a href="#interfaccia">Interfaccia</a><a href="#dati">Dati</a><a href="#regole">Regole</a><a href="#readme">README e video</a><a href="#calendario">Calendario e decisioni</a>
+</nav>
+
+<main>
+<section class="band" id="domanda"><div class="wrap two">
+<div>
+<h2>La domanda decide cosa entra nel pacchetto</h2>
+<blockquote>When a pass is in flight and a defender can reach the receiver, should he step out or hold his position? And where on the pitch does stepping out pay off?</blockquote>
+<p>È la domanda di <code>plans/01</code>, riscritta per chi guarda il video. Fissata in <code>plans/02</code> l'08/12.</p>
+</div>
+<div>
+<h3>Cosa vuol dire "should"</h3>
+<p>"Should" è l'aggancio. La risposta non è una regola per la singola azione, è un <strong>effetto medio</strong>: quanto cambia l'esito quando il difensore esce rispetto a quando tiene, a parità di situazione.</p>
+<p>È un effetto <strong>osservazionale</strong>, perché nessuno ha deciso a caso chi esce. Lo si stima in pochi <strong>tipi fissati prima</strong> dei risultati: corridoio (dentro o fascia) e ricevitore che arretra, è fermo o avanza.</p>
+<p>Quindi "dovrebbe" va letto come: in questo tipo di situazione, in media, uscire ha portato a esiti migliori o peggiori per la difesa. Il README deve dirlo con queste parole, per non promettere di più.</p>
+</div>
+</div></section>
+
+<section class="band" id="catena"><div class="wrap">
+<h2>Ogni modulo risponde a un anello, il resto resta nel workbench</h2>
+<p>La regola: se un pezzo non serve a rispondere alla domanda, nel repo pubblico non c'è. Nel README viene citato in una riga, con il rimando al workbench.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>#</th><th>Ragionamento</th><th>Cosa serve</th><th>Modulo</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>La domanda</td><td>i dati di tracking ed eventi delle 20 partite</td><td><code>data</code></td></tr>
+<tr><td>1</td><td>Confrontare chi esce con chi <strong>poteva uscire e non l'ha fatto</strong>. SkillCorner registra chi pressa, non chi poteva</td><td>il tempo di arrivo sul ricevitore, la soglia, i gruppi esce / tiene</td><td><code>arrival</code>, <code>opportunities</code></td></tr>
+<tr><td>2</td><td>Com'è finita l'azione</td><td>palla persa, giocata in avanti, metri guadagnati</td><td><code>outcomes</code></td></tr>
+<tr><td>3</td><td>Non si esce a caso</td><td>confronto a parità di situazione (AIPW) con incertezza per partita</td><td><code>estimate</code></td></tr>
+<tr><td>4</td><td>Regge se cambio le regole?</td><td>le varianti A–G</td><td><code>robustness</code></td></tr>
+<tr><td>5</td><td>Mostrarlo</td><td>2 figure o tabelle, un comando</td><td><code>figures</code>, <code>__main__</code></td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:28px">Cosa resta fuori, e perché</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Pezzo</th><th>Notebook</th><th>Perché non entra nel pacchetto</th><th>Come compare nel README</th></tr></thead>
+<tbody>
+<tr><td>Simulazione di potenza</td><td>10</td><td>Dice quanto è grande l'effetto più piccolo che si può vedere, non risponde alla domanda</td><td>una frase nei limiti: circa 3,2 punti sul totale, 4,5–5,7 dentro un tipo, circa 9 tra due tipi</td></tr>
+<tr><td>Intercetti e fattore k</td><td>13–14</td><td>Controllo di sensibilità su ciò che il dato non registra; il modello per k si è fermato (AUC 0,73 sotto la soglia 0,80)</td><td>una frase: "dentro conviene" regge finché chi tiene intercetta fino a 1,5 volte di più</td></tr>
+<tr><td>Analisi della fascia</td><td>15</td><td>Approfondimento, non un anello della catena</td><td>rimando al workbench</td></tr>
+<tr><td>Verifica col tracking</td><td>17</td><td>Controlla che le uscite registrate si vedano nel movimento; tenuta così com'è, senza nuove varianti</td><td>una frase nel metodo</td></tr>
+<tr><td>EPV</td><td>11</td><td>Era solo un controllo, non un esito del protocollo</td><td>nessuna</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="moduli"><div class="wrap">
+<h2>Sette moduli, uno per volta, ciascuno con il suo test di equivalenza</h2>
+<p>Ogni modulo si porta così: tradotto in inglese, test unitari scritti prima, poi un test nel workbench che confronta riga per riga con i <code>reports/</code>. I test di equivalenza restano nel workbench perché i <code>reports/</code> non vanno nel repo pubblico. Nel pacchetto oggi: 32 test offline e 2 di rete, tutti passati.</p>
+<div class="cards">
+
+<article class="card"><header><h3><code>data</code></h3><span class="tag done">fatto 08/12</span></header>
+<p>Scarica i tre file di una partita da GitHub a un commit fissato, li mette in cache e li restituisce come tabelle.</p>
+<p class="note">Perché: senza dati non c'è domanda, e il repo non può contenere dati.</p>
+<dl><dt>Da</dt><dd><code>lib/data.py</code> (clone locale → remoto)</dd>
+<dt>Pubblico</dt><dd><code>load_match</code>, <code>match_ids</code>, <code>Match</code>, <code>DATA_COMMIT</code></dd>
+<dt>Verifica</dt><dd>partita 1886347 identica al clone locale</dd></dl></article>
+
+<article class="card"><header><h3><code>arrival</code></h3><span class="tag done">fatto 08/12</span></header>
+<p>Tempo che un difensore impiega a raggiungere un punto, partendo dalla sua posizione e velocità (modello di moto usato da Narizuka et al.).</p>
+<p class="note">Perché: è il modo di dire chi <em>poteva</em> uscire.</p>
+<dl><dt>Da</dt><dd><code>lib/pressione.py</code></dd>
+<dt>Pubblico</dt><dd><code>arrival_time</code>, <code>velocity</code></dd>
+<dt>Verifica</dt><dd>identico al workbench; al CSV entro 1e-12</dd></dl></article>
+
+<article class="card"><header><h3><code>opportunities</code></h3><span class="tag done">fatto 08/12</span></header>
+<p>Una riga per difensore × passaggio riuscito al rilascio; poi la soglia (2,18 s), i gruppi e i confondenti per situazione.</p>
+<p class="note">Perché: costruisce il confronto esce / tiene, che SkillCorner non dà.</p>
+<dl><dt>Da</dt><dd><code>scripts/situazioni_rilascio.py</code>, <code>tabella_situazioni.py</code></dd>
+<dt>Pubblico</dt><dd><code>exit_opportunities</code>, <code>situations</code>, <code>calibrate_threshold</code></dd>
+<dt>Verifica</dt><dd>113.220 coppie; esce 1.893, tiene 3.490, mista 192, fuori 3.000</dd></dl></article>
+
+<article class="card"><header><h3><code>outcomes</code></h3><span class="tag done">fatto 09/12</span></header>
+<p>Come finisce il possesso del ricevitore (perde, indietro o di lato, in avanti, fallo subito) e quanti metri guadagna l'attacco entro 5 s.</p>
+<p class="note">Perché: senza esito non si può dire se uscire conviene.</p>
+<dl><dt>Da</dt><dd><code>scripts/esiti_situazioni.py</code></dd>
+<dt>Pubblico</dt><dd><code>outcomes</code>, <code>outcome_class</code></dd>
+<dt>Verifica</dt><dd>11.322 passaggi, tutte le colonne. Commit ancora da fare</dd></dl></article>
+
+<article class="card"><header><h3><code>estimate</code></h3><span class="tag next">prossimo</span></header>
+<p>Effetto di uscire contro tenere, a parità di confondenti (AIPW), con intervalli da 2.000 bootstrap per partita; per tipo e differenze tra tipi.</p>
+<p class="note">Perché: chi esce non lo fa a caso; il confronto grezzo è distorto (nella simulazione 5,1 punti di distorsione contro 0,3–0,4 con AIPW).</p>
+<dl><dt>Da</dt><dd><code>lib/confronto.py</code>, <code>scripts/risultati.py</code></dd>
+<dt>Pubblico</dt><dd><code>estimate_effects</code> (nome proposto)</dd>
+<dt>Verifica</dt><dd>stesse stime e intervalli di <code>reports/risultati.csv</code>, stesso seme</dd></dl></article>
+
+<article class="card"><header><h3><code>robustness</code></h3><span class="tag todo">da fare</span></header>
+<p>Rifà la stima con le regole cambiate: varianti A–F e G (soglia relativa, 0,668 s, decisa dopo i risultati). Confronto osservate contro stimate.</p>
+<p class="note">Perché: risponde a "regge se cambio le regole?". Non è codice nuovo: richiama <code>situations</code> ed <code>estimate</code> con altri parametri.</p>
+<dl><dt>Da</dt><dd><code>scripts/robustezza.py</code>, <code>soglia_relativa.py</code></dd>
+<dt>Verifica</dt><dd>stesse righe di <code>reports/robustezza.csv</code> e <code>robustezza_soglia_relativa.csv</code></dd></dl></article>
+
+<article class="card"><header><h3><code>figures</code> e <code>__main__</code></h3><span class="tag todo">da fare</span></header>
+<p>Le 2 figure del README con skillcornerviz, e il comando che rifà tutto: <code>python -m step_out_or_hold run</code> e <code>robustness</code>.</p>
+<p class="note">Perché: chi giudica deve poter rifare i numeri con un comando, in un ambiente pulito.</p>
+<dl><dt>Verifica</dt><dd>venv nuovo, <code>pip install .</code>, comandi del README nell'ordine scritto</dd></dl></article>
+
+</div></div></section>
+
+<section class="band" id="interfaccia"><div class="wrap two">
+<div>
+<h2>Un'interfaccia piccola, il lavoro dentro</h2>
+<p>Chi apre il repo deve capire l'analisi leggendo cinque righe. Questo è il percorso completo, dai dati all'effetto.</p>
+<div class="codebox"><button class="copy" type="button" data-for="snip">Copia</button>
+<pre id="snip">from step_out_or_hold import (
+    match_ids, load_match, exit_opportunities,
+    situations, outcomes, estimate_effects,
+)
+import pandas as pd
+
+pairs = pd.concat(exit_opportunities(load_match(i)) for i in match_ids())
+S = situations(pairs)        # threshold 2.18 s computed if not given
+effects = estimate_effects(S, by="corridor")   # AIPW + match bootstrap</pre></div>
+<p class="note"><code>estimate_effects</code> non esiste ancora: il nome e l'argomento <code>by</code> sono proposti. Anche il punto in cui <code>outcomes</code> si unisce alle situazioni va deciso al modulo 5.</p>
+</div>
+<div>
+<h3>La logica del design</h3>
+<ul class="plain">
+<li><strong>Moduli profondi.</strong> Poche funzioni pubbliche, molto lavoro dietro. I dettagli (velocità per tempo di gioco, risoluzione del tempo di arrivo) stanno in funzioni private come <code>_kinematics</code>.</li>
+<li><strong>Le varianti sono parametri.</strong> <code>situations</code> accetta soglia, soglia relativa, tipi di uscita. La robustezza è la stessa funzione chiamata in modo diverso, non una copia del codice: se cambia la regola principale, cambiano anche le varianti.</li>
+<li><strong>La soglia si calcola dai dati</strong> se non la passi, e la si può fissare a mano: chi riusa il pacchetto su altre partite non eredita il nostro 2,18 s.</li>
+<li><strong>Il tempo di arrivo è un mattone a sé.</strong> <code>arrival_time</code> non sa niente di passaggi: serve a chiunque voglia lavorare su pressione o copertura. È il pezzo più riusabile.</li>
+<li><strong>Un solo punto tocca la rete</strong>: <code>data</code>. Il resto prende tabelle e restituisce tabelle, quindi si testa con partite sintetiche.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="dati"><div class="wrap two">
+<div>
+<h2>Il loader legge i file a un commit fissato</h2>
+<p>Tre file per partita: tracking, eventi dinamici, <code>match.json</code>. Le fasi di gioco arrivano già negli eventi. Si scaricano da GitHub senza git-lfs, al commit <code>4340d27</code>, e restano in cache (<code>~/.cache/step_out_or_hold/4340d27</code>, cambiabile con <code>STEP_OUT_OR_HOLD_CACHE</code>). Venti partite fanno circa 2 GB.</p>
+<pre>https://github.com/SkillCorner/opendata/raw/{SHA}/data/matches/{id}/{id}{suffix}</pre>
+<p class="note" style="margin-top:10px">Un file scaricato a metà non resta in cache (scrittura su file temporaneo, poi rinomina). Se GitHub restituisce il puntatore LFS invece del file, il loader si ferma con un errore.</p>
+</div>
+<div>
+<h3>Perché non kloppy</h3>
+<p>kloppy è di PySport e chi giudica lo conosce: non usarlo va giustificato. Verificato il 07/12 su kloppy 3.19.0 e su main:</p>
+<ul class="plain">
+<li><code>load_open_data</code> perde <code>is_detected</code>, che serve a dire quanto del dato è osservato. La PR che lo aggiunge (#668) non è in un rilascio.</li>
+<li><code>load_open_data</code> legge sempre <code>master</code>: non si può fissare il commit dei dati, quindi i numeri potrebbero cambiare sotto i piedi.</li>
+<li>kloppy non legge gli eventi dinamici: quelli vanno letti con pandas comunque.</li>
+</ul>
+<p>Frase per il README:</p>
+<blockquote style="font-size:16px">kloppy drops <code>is_detected</code> (open PR #668) and <code>load_open_data</code> cannot pin a data commit, so we read the same files with pandas at a fixed commit.</blockquote>
+</div>
+</div></section>
+
+<section class="band" id="regole"><div class="wrap">
+<h2>Le regole 2.0 si traducono in scelte di design</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Regola</th><th>Conseguenza nel repo</th></tr></thead>
+<tbody>
+<tr><td>Il codice deve girare out of the box, altrimenti squalifica</td><td>pacchetto installabile con <code>pip install .</code>, due dipendenze (numpy, pandas), prova finale in un venv nuovo</td></tr>
+<tr><td>Niente file di dati grandi nel repo</td><td>loader remoto a commit fissato con cache; nessun CSV dei <code>reports/</code> nel repo</td></tr>
+<tr><td>Solo dati SkillCorner della gara</td><td>nessun dato esterno; EPV e altre fonti fuori</td></tr>
+<tr><td>README ≤ 1000 parole, ≤ 2 figure o tabelle in totale</td><td>il risultato deve stare in una figura; la robustezza va a parole o nel comando, non in una terza tabella</td></tr>
+<tr><td>Istruzioni per un ambiente pulito</td><td>tre comandi nel README, verificati in un venv nuovo; conteggio parole fatto con lo script, non a occhio</td></tr>
+<tr><td>Licenza open source in <code>LICENSE.md</code></td><td>MIT, già nel repo</td></tr>
+<tr><td>Librerie esistenti ammesse se con licenza adatta e dichiarate</td><td>skillcornerviz per le figure, dopo averne verificato la licenza; dichiarata nel README</td></tr>
+<tr><td>Niente software proprietario</td><td>solo Python e librerie open</td></tr>
+<tr><td>Tutto in inglese</td><td>codice, docstring, README; il workbench resta in italiano</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:28px">I cinque criteri, 20% ciascuno</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Criterio</th><th>Cosa lo regge nella submission</th></tr></thead>
+<tbody>
+<tr><td>Rilevanza</td><td>una domanda che un allenatore si fa davvero: esco o tengo, e dove</td></tr>
+<tr><td>Metodo</td><td>protocollo fissato prima dei risultati, gruppo di controllo costruito ("poteva uscire"), AIPW, bootstrap per partita, robustezza, limiti dichiarati</td></tr>
+<tr><td>Originalità</td><td>il confronto con chi poteva uscire e non l'ha fatto, che i dati non danno già pronto</td></tr>
+<tr><td>Comunicazione</td><td>una domanda, una catena, 2 figure, video coerente con il README</td></tr>
+<tr><td>Potenziale open source</td><td>pacchetto con interfaccia piccola, <code>arrival_time</code> riusabile, dati a commit fissato, un comando che rifà tutto. Al vincitore regionale va un contributo per farne un pacchetto o una PR</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="readme"><div class="wrap two">
+<div>
+<h2>README: otto parti, 950 parole, 50 di margine</h2>
+<p>Ripartizione proposta. Titoli, didascalie e comandi contano nelle 1000 parole.</p>
+<div class="budget" id="budget"></div>
+<h3 style="margin-top:22px">Le 2 figure o tabelle: candidate</h3>
+<ul class="plain">
+<li><strong>A. Effetti per tipo con intervalli</strong> (la figura dei quadranti del notebook 11): scatter di skillcornerviz più barre d'errore aggiunte con matplotlib, perché <code>plot_scatter</code> non le ha ma restituisce gli assi.</li>
+<li><strong>B. Tabella dei risultati</strong>: effetti e intervalli per tipo.</li>
+<li><strong>C. Schema esce / tiene</strong>: un passaggio in volo, chi poteva arrivare sul ricevitore, chi è uscito.</li>
+</ul>
+<p>Proposta: <strong>C + A</strong>. C spiega l'idea originale (chi poteva uscire), A porta il risultato; B ripeterebbe A in numeri.</p>
+</div>
+<div>
+<h3>Video: 3 minuti, circa 390 parole</h3>
+<div class="scroll"><table>
+<thead><tr><th>Tempo</th><th>Parte</th><th class="n">Parole</th></tr></thead>
+<tbody>
+<tr><td class="n" style="text-align:left">0:00–0:20</td><td><strong>Cosa</strong>: la domanda, su un fermo immagine</td><td class="n">45</td></tr>
+<tr><td class="n" style="text-align:left">0:20–0:50</td><td><strong>Perché</strong>: SkillCorner registra chi pressa, non chi poteva</td><td class="n">65</td></tr>
+<tr><td class="n" style="text-align:left">0:50–1:50</td><td><strong>Come</strong>: tempo di arrivo, soglia, gruppi, confronto a parità di situazione</td><td class="n">130</td></tr>
+<tr><td class="n" style="text-align:left">1:50–2:30</td><td><strong>Implicazioni</strong>: dove conviene uscire, con i limiti</td><td class="n">90</td></tr>
+<tr><td class="n" style="text-align:left">2:30–3:00</td><td><strong>Open source</strong>: il pacchetto, un comando, cosa si può riusare</td><td class="n">60</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:10px">Stesso ordine del README, così chi giudica passa dall'uno all'altro senza perdersi. I numeri detti nel video sono quelli del README, arrotondati allo stesso modo.</p>
+</div>
+</div></section>
+
+<section class="band" id="calendario"><div class="wrap two">
+<div>
+<h2>Consegna il 16/12, due giorni di margine</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Date</th><th>Cosa</th><th>Uscita</th></tr></thead>
+<tbody>
+<tr><td>30/11–7/12</td><td>protocollo, analisi, robustezza, verifiche (notebook 06–17)</td><td>fatto</td></tr>
+<tr><td>8/12</td><td>piano, scheletro, loader</td><td>fatto</td></tr>
+<tr><td>9–10/12</td><td>moduli 1–6, uno per volta</td><td>4 su 6 fatti</td></tr>
+<tr><td>11/12</td><td>robustezza, 2 figure, comando unico, venv pulito</td><td>repo che gira da zero</td></tr>
+<tr><td>12–15/12</td><td>README, testo del video, registrazione</td><td>README e video</td></tr>
+<tr><td>16/12</td><td>consegna su pretalx</td><td>—</td></tr>
+<tr><td>17–18/12</td><td>margine (scadenza 19/12 00:01 UTC)</td><td>—</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h2>Decisioni aperte</h2>
+<div class="open"><b>Quali 2 figure o tabelle</b><p>Proposta C + A. In alternativa A + B, rinunciando allo schema.</p></div>
+<div class="open"><b>Interfaccia di <code>estimate</code></b><p>Un argomento <code>by</code> per scegliere il tipo (corridoio, ricevitore), o tipi fissi come nel protocollo. Si decide al modulo 5.</p></div>
+<div class="open"><b>Quali varianti nel comando <code>robustness</code></b><p>Tutte, A–G, o solo alcune. G è stata decisa dopo i risultati e va etichettata così.</p></div>
+<div class="open"><b>Licenza di skillcornerviz</b><p>Nei metadati del pacchetto la licenza manca. Va verificata prima di usarla, altrimenti figure con sola matplotlib.</p></div>
+<div class="open"><b>Prova rapida per chi giudica</b><p>Il comando completo scarica circa 2 GB. Un'opzione su una o due partite renderebbe la prova veloce; va bene aggiungerla?</p></div>
+<div class="open"><b>Repo privato fino alla consegna</b><p>Lo crei tu alla fine. Privato fino al 16/12 o pubblico subito.</p></div>
+</div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><p class="note">Fonti: <code>plans/02-costruire-la-submission.md</code>, il codice in <code>submission/</code>, i test di equivalenza in <code>tests/</code>, le regole 2.0 dal sito della gara. Pagina aggiornata il 09/12/2026.</p></div></footer>
+
+<script>
+{
+const parts=[["Titolo e domanda",60],["Cosa e perché",150],["Come: metodo",250],["Risultati e figura",180],["Limiti",120],["Riprodurre in ambiente pulito",110],["Riuso e open source",60],["Dati, licenza, crediti",20]];
+const max=Math.max(...parts.map(p=>p[1]));
+const tot=parts.reduce((a,p)=>a+p[1],0);
+const b=document.getElementById('budget');
+b.innerHTML=parts.map(([n,w])=>`<div class="brow"><span>${n}</span><span class="bar"><i style="width:${(w/max*100).toFixed(1)}%"></i></span><span class="n">${w}</span></div>`).join('')+`<div class="brow"><strong>Totale</strong><span></span><strong class="n">${tot}</strong></div>`;
+for(const btn of document.querySelectorAll('.copy')){
+btn.addEventListener('click',async()=>{
+const t=document.getElementById(btn.dataset.for).textContent;
+try{await navigator.clipboard.writeText(t);btn.textContent='Copiato'}catch(e){btn.textContent='Non copiato'}
+setTimeout(()=>{btn.textContent='Copia'},1600);
+});
+}
+}
+</script>
+</body>
+</html>
