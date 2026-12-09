@@ -87,9 +87,11 @@ step-out-or-hold/
     opportunities.py  exit_opportunities: difensore × passaggio al rilascio; situations:
                       soglia, gruppi esce/tiene, confondenti, zone, varianti come parametri
                       (scripts/situazioni_rilascio.py, tabella_situazioni.py) — fatto 08/12
-    outcomes.py       esito del possesso e metri (scripts/esiti_situazioni.py)
+    outcomes.py       esito del possesso e metri (scripts/esiti_situazioni.py) — fatto 09/12;
+                      l'EPV, solo controllo nell'11, resta fuori
     estimate.py       AIPW, bootstrap per partita, effetti per zona (lib/confronto.py,
-                      scripts/risultati.py)
+                      scripts/risultati.py) — fatto 09/12; categorie di riferimento
+                      fissate come nella tesi (con la ridge spostano fino a 0,02)
     robustness.py     varianti A–G, osservate contro stimate (scripts/robustezza.py,
                       soglia_relativa.py)
     figures.py        le 2 figure del README
