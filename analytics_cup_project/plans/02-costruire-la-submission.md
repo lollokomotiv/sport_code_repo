@@ -96,8 +96,12 @@ step-out-or-hold/
                       soglia_relativa.py) — fatto 09/12; G marcata post hoc nel nome;
                       i mancanti delle categoriche sono una categoria "missing" (prima
                       None e NaN davano riferimenti diversi)
-    figures.py        le 2 figure del README
-    __main__.py       python -m step_out_or_hold run | robustness
+    figures.py        le 2 figure del README — fatto 10/12: effects_figure (bozza A4) e
+                      opportunity_figure (bozza C2 scura, "Same chance, two decisions");
+                      numeri e frasi dai dati, identiche alle bozze approvate
+    __main__.py       python -m step_out_or_hold run | robustness — fatto 10/12; run
+                      ridà reports/risultati.csv entro 3e-15, file delle figure per
+                      contenuto (who_could_step_out.png, effects.png)
   tests/
 ```
 
@@ -141,8 +145,8 @@ e dalla pagina di consegna, letti il 30/11/2026. Dettagli in
       coerente con il video
 - [ ] Il README contiene le istruzioni per riprodurre i risultati in un
       **ambiente pulito**
-- [ ] Il progetto **gira out of the box**, testato da zero e non sul venv del
-      workbench (codice che non gira = squalifica)
+- [x] Il progetto **gira out of the box**, testato da zero e non sul venv del
+      workbench (codice che non gira = squalifica) — 10/12, vedi sotto
 - [ ] **Nessun file di dati** nel repo: i dati si scaricano da
       [SkillCorner/opendata](https://github.com/SkillCorner/opendata), al commit fissato
 - [ ] Solo dati SkillCorner della gara (niente video, niente altre partite)
@@ -166,6 +170,14 @@ dopo un ok esplicito. I commit li fa l'utente.
 ## Verifica finale dell'ambiente pulito
 
 Non basta che giri sul tuo venv: quello ha dentro mezzo workbench.
+
+**Fatta il 10/12** dall'utente, fuori dalle cartelle git: clone da GitHub (repo privata),
+venv nuovo con Python 3.12, `pip install`, cache dei dati nuova
+(`STEP_OUT_OR_HOLD_CACHE`), `python -m step_out_or_hold run`. Esito: soglia 2,18 s, esce
+1.893, tiene 3.490, i quattro file in `results/`. **884 s in tutto**, quasi tutti di
+download delle 20 partite (circa 2 GB); il calcolo vero è circa 1 minuto (66 s di CPU),
+come sulla cache già piena. Per il README: Python ≥ 3.10 (il `python3` di sistema del Mac
+è il 3.9 e pip lo rifiuta), circa 15 minuti e 2 GB al primo run, circa 1 minuto dopo.
 
 ```bash
 python3 -m venv /tmp/ac-clean
