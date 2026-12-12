@@ -68,6 +68,7 @@ def main(readme: Path, results: Path) -> int:
     number("metri, avanza contro arretra", f"{fmt(v)} m [{fmt(lo)}, {fmt(hi)}]")
     v, lo, hi = get("loses ball", "central")
     number("palle vinte, dentro", f"{fmt(v)} percentage points more often [{fmt(lo, True)}, {fmt(hi, True)}]")
+    number("palle vinte, dentro, nei limiti", f"Central balls won ({fmt(v)})")
     v, lo, hi = get("forward", "all", -1)
     number("giocate in avanti, totale", f"{fmt(v)} points of forward plays [{fmt(lo)}, {fmt(hi)}]")
     v, lo, hi = get("forward", "central", -1)
