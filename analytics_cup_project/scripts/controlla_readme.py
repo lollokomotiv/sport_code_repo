@@ -58,7 +58,7 @@ def main(readme: Path, results: Path) -> int:
     number("soglia", f"{float(m.group(1)):.2f} s")
     number("passaggi esce", f"({int(m.group(2)):,} passes)")
     number("passaggi tiene", f"({int(m.group(3)):,})")
-    number("partite", f"the {n_matches} A-League")
+    number("partite", f"over {n_matches} A-League matches")
     number("repliche bootstrap", f"{int(boot.group(1)):,} bootstrap")
 
     # numeri da effects.csv, scritti come nel README
