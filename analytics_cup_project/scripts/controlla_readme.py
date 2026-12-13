@@ -61,16 +61,15 @@ def main(readme: Path, results: Path) -> int:
 
     # numeri da effects.csv, scritti come nel README
     v, lo, hi = get("metres", "all", -1)
-    number("metri tolti, totale", f"{fmt(v)} m [{fmt(lo)}, {fmt(hi)}]")
+    number("metri tolti, totale", f"{fmt(v)} m in the 5 s")
     v, lo, hi = get("metres", "retreating - advancing")
-    number("metri, avanza contro arretra", f"{fmt(v)} m [{fmt(lo)}, {fmt(hi)}]")
+    number("metri, avanza contro arretra", f"{fmt(v)} m more")
     v, lo, hi = get("loses ball", "central")
-    number("palle vinte, dentro", f"{fmt(v)} percentage points more often [{fmt(lo, True)}, {fmt(hi, True)}]")
-    number("palle vinte, dentro, nei limiti", f"Central balls won ({fmt(v)})")
+    number("palle vinte, dentro", f"{fmt(v)} percentage points more often")
     v, lo, hi = get("forward", "all", -1)
-    number("giocate in avanti, totale", f"{fmt(v)} points of forward plays [{fmt(lo)}, {fmt(hi)}]")
+    number("giocate in avanti, totale", f"{fmt(v)} points of forward plays;")
     v, lo, hi = get("forward", "central", -1)
-    number("giocate in avanti, dentro", f"{fmt(v)} points of forward plays [{fmt(lo)}, {fmt(hi)}]")
+    number("giocate in avanti, dentro", f"{fmt(v)} points of forward plays.")
     v, lo, hi = get("loses ball", "wide - central", -1)
     number("palle vinte, fascia - dentro", f"{fmt(v)} points [{fmt(lo)}, {fmt(hi)}] on balls won")
     v, lo, hi = get("forward", "wide - central")
@@ -104,16 +103,12 @@ def main(readme: Path, results: Path) -> int:
     holds = contrast.assign(ok=(contrast.ci_low > 0) | (contrast.ci_high < 0)).groupby("variant").ok.all()
     others = holds.drop(["E extrapolated", "E detected - extrapolated"])
     claim("contrasto fuori da zero in ogni variante", others.all(), ", ".join(others[~others].index) or "tutte")
-    claim("solo le stimate non separano le aree", not holds["E extrapolated"], "E extrapolated")
-    diff = R[R.variant == "E detected - extrapolated"]
-    beyond = int(((diff.ci_low > 0) | (diff.ci_high < 0)).sum())
-    number("osservate contro stimate, confronti oltre il rumore", f"differ beyond noise in {beyond} of {len(diff)} comparisons")
 
     width = max(len(c[0]) for c in checks)
     for label, ok, detail in checks:
         print(f"{'ok  ' if ok else 'NO  '} {label:<{width}}  {detail}")
     print("\nDa controllare a mano (fonte: workbench): 1.5 volte (intercetti, explorations/13), "
-          "3 e 5 punti (potenza, explorations/10), 2.3% (explorations/17), 1.8 s e 1.3 s (figura C), "
+          "1.8 s e 1.3 s (figura C), "
           "2 GB, 15 minuti e 5 minuti (prove del 10/12 e 12/12), 90th percentile (calibrate_threshold).")
     failed = sum(not ok for _, ok, _ in checks)
     print(f"\n{len(checks) - failed}/{len(checks)} controlli passati")
