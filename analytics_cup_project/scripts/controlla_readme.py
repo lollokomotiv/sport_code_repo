@@ -61,7 +61,7 @@ def main(readme: Path, results: Path) -> int:
 
     # numeri da effects.csv, scritti come nel README
     v, lo, hi = get("metres", "all", -1)
-    number("metri tolti, totale", f"{fmt(v)} m in the 5 s")
+    number("metri tolti, totale", f"{fmt(v)} m, with no")
     v, lo, hi = get("metres", "retreating - advancing")
     number("metri, avanza contro arretra", f"{fmt(v)} m more")
     v, lo, hi = get("loses ball", "central")
