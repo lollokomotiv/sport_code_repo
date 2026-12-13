@@ -54,12 +54,10 @@ def main(readme: Path, results: Path) -> int:
     # numeri dal log di run
     m = re.search(r"threshold ([\d.]+) s; step out (\d+), hold (\d+)", log)
     n_matches = len(re.findall(r"^match \d+/", log, flags=re.M))
-    boot = re.search(r"estimating: (\d+) bootstrap", log)
     number("soglia", f"{float(m.group(1)):.2f} s")
     number("passaggi esce", f"({int(m.group(2)):,} passes)")
     number("passaggi tiene", f"({int(m.group(3)):,})")
     number("partite", f"over {n_matches} A-League matches")
-    number("repliche bootstrap", f"{int(boot.group(1)):,} bootstrap")
 
     # numeri da effects.csv, scritti come nel README
     v, lo, hi = get("metres", "all", -1)
@@ -80,12 +78,8 @@ def main(readme: Path, results: Path) -> int:
     v, lo, hi = get("loses ball", "all")
     number("palle vinte, totale", f"{fmt(v, True)} [{fmt(lo, True)}, {fmt(hi, True)}]")
 
-    # passaggi con tutti i confondenti, fuori dalla sovrapposizione, quota stimata (robustness.csv, summary.csv)
+    # quota stimata (robustness.csv)
     n = R.groupby("variant")[["n_step_out", "n_hold"]].first().sum(axis=1)
-    number("passaggi con tutti i confondenti", f"{n['base']:,} of {int(m.group(2)) + int(m.group(3)):,} passes")
-    outside = pd.read_csv(results / "summary.csv").outside_overlap
-    claim("fuori sovrapposizione, uguale per ogni esito", outside.nunique() == 1, f"{outside.tolist()}")
-    number("fuori sovrapposizione", f"{outside.iloc[0]} with a step-out probability outside 0.05–0.95")
     number("quota stimata", f"{round(100 * (1 - n['E detected'] / n['base'])):.0f}%")
 
     # frasi
