@@ -41,5 +41,9 @@ analytics_cup_project/.venv/
 # Analytics Cup: i video dei post si rigenerano dallo script che li produce.
 analytics_cup_project/figures/post/*.mp4
 
+# Analytics Cup: slide, clip, fotogrammi di controllo, font, loghi e tabelle del video, rigenerabili con
+# scripts/video_slide.py, video_animazione.py e video_risultati.py.
+analytics_cup_project/figures/video/
+
 # Analytics Cup: dati intermedi dei report, rigenerabili con scripts/ (~6 MB l'uno).
 analytics_cup_project/reports/*.csv
