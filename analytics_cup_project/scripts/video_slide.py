@@ -3,6 +3,7 @@
 Tre PNG 1920x1080 in figures/video/slide/, da mettere in Keynote o Google Slides attorno alle
 clip di scripts/video_animazione.py e scripts/video_risultati.py:
 
+- 0-apertura.png: la 0a senza titolo; in Keynote la faccia va dentro il cerchio della zona;
 - 0a-titolo.png: "Step out or hold" su una riga, sopra il passaggio d'esempio scurito (la zona
   piena, senza scritte), con i loghi di SkillCorner e PySport;
 - 0b-regola.png: la regola sul campo. La fascia centrale è quella dell'analisi (centre e
@@ -222,7 +223,8 @@ def sfondo_azione() -> np.ndarray:
     return img
 
 
-def slide_titolo(sfondo: np.ndarray, variante: str = VARIANTE):
+def slide_titolo(sfondo: np.ndarray, variante: str = VARIANTE, titolo: bool = True):
+    """Senza titolo è la slide d'apertura: la faccia va nel cerchio della zona, poi arriva il titolo."""
     fig = nuova_figura()
     ax = fig.add_axes([0, 0, 1, 1])
     alza = 0.06                             # il fondo del cerchio sopra i loghi
@@ -233,7 +235,8 @@ def slide_titolo(sfondo: np.ndarray, variante: str = VARIANTE):
     ax.set_ylim(0, 1)
     ax.set_axis_off()
 
-    riga(fig, FONT_TITOLO[variante], 0.80, 1240)
+    if titolo:
+        riga(fig, FONT_TITOLO[variante], 0.80, 1240)
 
     # loghi in basso, centrati: SkillCorner × PySport, sotto il nome della gara
     sc, py = logo("skillcorner"), logo("pysport")
@@ -496,8 +499,8 @@ def slide_open_source():
     fig = nuova_figura()
     fig.text(0.035, 0.935, "Every step is a function you can reuse", color=va._FG, fontsize=40, weight="bold",
              va="top")
-    fig.text(0.035, 0.855, "An open-source Python package, MIT licence. Two commands reproduce every number, "
-             "from SkillCorner open data at a pinned commit.", color=va._SOFT, fontsize=21, va="top")
+    fig.text(0.035, 0.855, "An open-source Python package, under MIT licence. Two commands reproduce every number, "
+             "from SkillCorner open data at a pinned commit.", color=va._SOFT, fontsize=20, va="top")
 
     # tre colonne: un disegno dai dati veri, il nome della funzione, cosa fa
     larghe, gap, x0 = [480, 730, 480], 48, 67
@@ -530,7 +533,7 @@ def slide_open_source():
                       fontproperties=mono(16), va="baseline")
     xn = 0.64
     fig.text(xn, 0.215, "Next", color=va._FG, fontsize=19, weight="bold", va="baseline")
-    for k, testo in enumerate(["A full season, the same code:", "sharper estimates, team comparisons,",
+    for k, testo in enumerate(["Evaluate a full season, with the same code:", "sharper estimates, team comparisons,",
                                "the threshold recalibrated on the new data."]):
         fig.text(xn, 0.168 - 0.04 * k, testo, color=va._FG if k == 0 else va._SOFT, fontsize=18, va="baseline")
 
@@ -572,6 +575,7 @@ def main(argv=None):
         foglio.save(USCITA / "0a-titolo-varianti.png")
         print(USCITA / "0a-titolo-varianti.png")
         return
+    salva(slide_titolo(sfondo, titolo=False), "0-apertura")
     salva(slide_titolo(sfondo), "0a-titolo")
     salva(slide_regola(), "0b-regola")
     salva(slide_open_source(), "8-open-source")
