@@ -65,7 +65,9 @@ FPS_TRACKING = 10
 DURATE = {
     "step out": dict(apertura=1.5, lead=3.3, ferma=1.0, zona=7.0, soglia=3.0, volo=5.2, dopo=2.5,
                      fine=2.0, dissolvenza=0.8),
-    "hold": dict(apertura=0.0, lead=2.5, ferma=0.8, zona=4.0, soglia=2.5, volo=5.2, dopo=2.0,
+    # secondo passaggio accorciato il 15/12 (era lead 2.5, zona 4.0, soglia 2.5): la voce ci sta
+    # in meno tempo e il video deve stare nei 3 minuti
+    "hold": dict(apertura=0.0, lead=1.8, ferma=0.8, zona=3.0, soglia=1.8, volo=5.2, dopo=2.0,
                  fine=2.0, dissolvenza=0.8),
     "figura": dict(dissolvenza=1.5, fermo=11.0),
 }

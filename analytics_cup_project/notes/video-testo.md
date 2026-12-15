@@ -12,9 +12,9 @@ Ogni numero detto a voce è nel README; la colonna "fonte" dice dove.
 
 **[FACCIA]** *presentazione, l'ambito, poi la domanda: il titolo arriva come risposta.*
 
-> Hi, I'm Lorenzo Guercio. My project is about defending, and about one decision in
-> particular. A pass is in the air, and a defender can reach the receiver. Step out, and he
-> might win the ball. Step out, and he might leave a gap behind him. So: step out, or hold?
+> Hi, I'm Lorenzo Guercio. My project is about one decision in defending. A pass is in the
+> air, and a defender can reach the receiver. Step out, and he might win the ball. Step out,
+> and he might leave a gap behind him. So: step out, or hold?
 
 **[SLIDE 0a — titolo]** *2-3 s, senza voce: la domanda appena fatta diventa il titolo.*
 
@@ -104,10 +104,9 @@ in verde, `exits` True e False), `situations` (i tempi di arrivo di chi è uscit
 2.18 s). Sotto: i comandi per riprodurre, con il link al repo, e "Next" con le prospettive
 della chiusura in faccia.*
 
-> It's all an open-source Python package: two commands reproduce every number, from pinned
-> open data. The arrival-time model works with any tracking data, and one function lists
-> every defender who could step out, on every pass, with frame numbers: clips ready for a
-> video session.
+> It's all an open-source Python package: two commands reproduce every number. The
+> arrival-time model works with any tracking data, and one function lists every defender who
+> could step out, on every pass: clips ready for a video session.
 
 **[FACCIA]**
 

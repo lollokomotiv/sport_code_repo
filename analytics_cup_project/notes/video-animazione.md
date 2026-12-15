@@ -28,6 +28,9 @@ Codice in [`scripts/video_animazione.py`](../scripts/video_animazione.py), outpu
 
 Le durate stanno in `DURATE`, i testi in `TESTI`: si allineano alla voce senza toccare il resto.
 
+15/12: secondo passaggio accorciato (lead 1.8 s, zona 3.0, soglia 1.8): la clip 4 passa da
+9.8 a 7.4 s, per stare nei 3 minuti. La tabella sopra ha ancora le durate di prima.
+
 ## Scelte fatte senza l'utente, da rivedere
 
 - **Dati e calcoli dalla submission.** I due passaggi (`EXAMPLES`), la palette, il modello
