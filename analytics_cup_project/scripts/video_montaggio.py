@@ -63,7 +63,7 @@ APERTURA = dict(file=FINALE / "intro_final.mov", ritaglio=(660, 310, 20), inizio
                 titolo=2.5)
 # in chiusura la faccia è più vicina alla camera: ritaglio più largo, perché abbia la misura dell'apertura
 CHIUSURA = dict(file=FINALE / "video_chiusura.mov", ritaglio=(720, 290, 0), attesa=0.6, dopo_voce=0.6,
-                titolo=2.0, nero=0.8)
+                titolo=1.5, nero=0.6)
 
 # nome, immagine, tratto della clip (da, a) o None per le slide, fermo (s dall'inizio del tratto in cui
 # l'animazione si ferma), registrazione, frase di clip7
