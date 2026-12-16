@@ -153,3 +153,53 @@ Cronometrarsi leggendo ad alta voce prima di registrare: l'obiettivo è stare so
 **Non nel README, detti come possibilità:** i numeri di frame per le clip della sessione
 video (veri: la tabella ha `release_frame` e `reception_frame`), e il confronto fra
 squadre con una stagione intera.
+
+## Testo registrato (16/12/2026)
+
+Quello che è stato detto davvero, dalla trascrizione sul Mac (riconoscimento vocale di
+macOS, solo sul dispositivo) corretta a mano. Fra parentesi quadre i punti dove la
+trascrizione non basta a esserne sicuri. Registrazioni in `figures/video/finale/`: in
+camera `intro_final.mov` e `video_chiusura.mov`, la voce delle slide in `voce/`.
+
+- **Apertura:** Hi, I'm Lorenzo Guercio, and my project for the second edition of the
+  Analytics Cup is about one decision in defending. When the ball is in the air and the
+  defender can reach the receiver, should he step out and try to win the ball, or should he
+  hold and protect the space behind him?
+- **0b:** A common defending rule says: step out centrally and show the attacker wide. In
+  order to test it, we need both decisions, but SkillCorner data only records who presses,
+  and not who could have pressed and held.
+- **Clip 1:** So I decided to find them myself. Take this pass, for example.
+- **Clip 2:** From his position and speed, the motion model shows where the defender can get
+  in time: 1.8 seconds to the receiver. In the challenge [database?], nine in ten defenders
+  who stepped out needed under 2.18 seconds, so he could step out.
+- **Clip 3:** And as we can see, he does: SkillCorner records the pressing four tenths of a
+  second after the pass.
+- **Clip 4:** Here we can see another pass, but the same chance: in fact, the defender is
+  also at 1.8 seconds to the receiver.
+- **Clip 5:** As we can see, this time he holds. So the same chance, but two different
+  decisions: the comparison the data was missing.
+- **Figura C:** Over 20 A-League matches, we have almost 2,000 step outs and almost 3,500
+  holds. But we know that step outs aren't random, so an AIPW estimator compares each one
+  with holds in similar situations.
+- **Clip 7:** But eventually, does stepping out pay off? / For territory, everywhere: we can
+  see that stepping out denies the attack about 4 metres, centrally and out wide. / How the
+  possession ends depends on the area. Centrally, stepping out wins the ball about four
+  [percentage?] points more often, and stops six and a half points of forward plays. / Out
+  wide, neither effect can be told from zero. The gap between the areas holds in every
+  robustness variant. / So the rule holds, with a nuance: stepping out gains ground
+  everywhere, but wins the ball only centrally. Twenty matches leave the sizes uncertain,
+  but the difference between the areas is a strong indication.
+- **Slide 8:** What I built [for the analysis?] is an open-source Python package: two
+  commands reproduce every number. The arrival-time model works with any tracking data, and
+  one function lists every defender who could step out, on every pass: clips ready for a
+  video session.
+- **Chiusura:** We can say that with a full season, the same code will give sharper
+  estimates and team comparisons, recalibrating the threshold on the new data. So: step out
+  or hold? Now the data will record both.
+
+Coerenza con il README: i numeri sono gli stessi della tabella sopra. "Almost 2,000" e
+"almost 3,500" arrotondano 1,893 e 3,490.
+
+Il video finale è `figures/video/finale/step-out-or-hold.mp4`, da
+`scripts/video_montaggio.py`: 2:59.2, voce a velocità naturale, 4.4 s di pause di esitazione
+tolte, -14 LUFS.
